@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import * as THREE from "three";
+import type * as T from "three";
 
 /** Seeded noise, so the sky is the same on every visit. */
 function rand(seed: number) {
@@ -289,390 +289,422 @@ export function NightSky({
   });
 
   useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    const reduce = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        canvas,
-        antialias: false,
-        alpha: false,
-        powerPreference: "low-power",
-      });
-    } catch {
-      return; // no WebGL: the CSS gradient behind the canvas stands in
-    }
-    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
-    renderer.setPixelRatio(dpr);
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.Camera();
-
-    // ---------------------------------------------------------------- sky
-    const segs = Array.from({ length: MAX_SEGS }, () => new THREE.Vector4());
-    const skyU = {
-      uRes: { value: new THREE.Vector2(1, 1) },
-      uTime: { value: 0 },
-      uNight: { value: 0 },
-      uTop: { value: new THREE.Color() },
-      uMid: { value: new THREE.Color() },
-      uLow: { value: new THREE.Color() },
-      uMoon: { value: new THREE.Vector2() },
-      uMoonA: { value: 1 },
-      uShoot: { value: new THREE.Vector4() },
-      uShootT: { value: -1 },
-      uSegs: { value: segs },
-      uSegN: { value: 0 },
-      uSegGlow: { value: 1 },
-    };
-    const sky = new THREE.Mesh(
-      new THREE.PlaneGeometry(2, 2),
-      new THREE.ShaderMaterial({
-        vertexShader: skyVert,
-        fragmentShader: skyFrag,
-        uniforms: skyU,
-        depthWrite: false,
-      }),
-    );
-    scene.add(sky);
-
-    // ---------------------------------------------------------------- stars
-    const r = rand(1907);
-    const N = 1600;
-    const stars: Star[] = [];
-    const pos = new Float32Array(N * 3);
-    const size = new Float32Array(N);
-    const phase = new Float32Array(N);
-    const bright = new Float32Array(N);
-    const tint = new Float32Array(N * 3);
-    for (let i = 0; i < N; i++) {
-      // wider than the screen, so the slow turn never shows an empty edge
-      const x = (r() * 2 - 1) * 1.6;
-      const y = r() * 2.25 - 1.05;
-      const depth = r();
-      stars.push({ x, y, depth });
-      const big = r() > 0.985;
-      size[i] = big ? 4.5 + r() * 3 : 1.2 + Math.pow(r(), 3) * 3.2;
-      phase[i] = r();
-      bright[i] = big ? 1 : 0.35 + r() * 0.65;
-      const warm = r();
-      const c =
-        warm > 0.9
-          ? [1, 0.86, 0.7]
-          : warm > 0.75
-            ? [0.78, 0.72, 1]
-            : [0.95, 0.95, 1];
-      tint.set(c, i * 3);
-    }
-    const sg = new THREE.BufferGeometry();
-    sg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    sg.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
-    sg.setAttribute("aPhase", new THREE.BufferAttribute(phase, 1));
-    sg.setAttribute("aBright", new THREE.BufferAttribute(bright, 1));
-    sg.setAttribute("aTint", new THREE.BufferAttribute(tint, 3));
-    const starU = {
-      uTime: { value: 0 },
-      uNight: { value: 0 },
-      uDpr: { value: dpr },
-    };
-    const points = new THREE.Points(
-      sg,
-      new THREE.ShaderMaterial({
-        vertexShader: starVert,
-        fragmentShader: starFrag,
-        uniforms: starU,
-        transparent: true,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      }),
-    );
-    points.frustumCulled = false;
-    scene.add(points);
-
-    // ---------------------------------------------------------------- land, drawn over the stars
-    const landU = {
-      uRes: { value: new THREE.Vector2(1, 1) },
-      uTime: { value: 0 },
-      uT: { value: 0 },
-      uNight: { value: 0 },
-      uPar: { value: new THREE.Vector2() },
-      uLow: { value: new THREE.Color() },
-      uSpan: { value: LAND_SPAN },
-      uScale: { value: 1 },
-      uLandA: { value: 1 },
-    };
-    const land = new THREE.Mesh(
-      new THREE.PlaneGeometry(2, 2),
-      new THREE.ShaderMaterial({
-        vertexShader: landVert,
-        fragmentShader: landFrag,
-        uniforms: landU,
-        transparent: true,
-        depthWrite: false,
-        depthTest: false,
-      }),
-    );
-    land.frustumCulled = false;
-    land.renderOrder = 10;
-    scene.add(land);
-
-    // ---------------------------------------------------------------- state
-    let w = 1;
-    let h = 1;
-    let t = 0; // time of night
-    let spin = 0;
-    const par = { x: 0, y: 0, tx: 0, ty: 0 };
-    const tmp = {
-      top: new THREE.Color(),
-      mid: new THREE.Color(),
-      low: new THREE.Color(),
-    };
-
-    const resize = () => {
-      w = window.innerWidth;
-      h = window.innerHeight;
-      renderer.setSize(w, h, false);
-      landU.uRes.value.set(w * dpr, h * dpr);
-      landU.uScale.value = Math.min(1, Math.max(0.55, (w / h) * 0.9));
-      skyU.uRes.value.set(w * dpr, h * dpr);
-    };
-    resize();
-
-    // where each star sits on screen right now, in clip space. The sky turns east to west with the hour (the
-    // scroll) and a slow drift, wrapping around, on a gentle arc as if pivoting about the pole above the screen.
-    const place = (s: Star, out: { x: number; y: number }) => {
-      const shift = (t * 1.1 + spin) * (0.75 + s.depth * 0.25);
-      let x = s.x - shift;
-      x = ((((x + 1.6) % 3.2) + 3.2) % 3.2) - 1.6;
-      out.x = x + par.x * (0.01 + s.depth * 0.03);
-      out.y = s.y - x * x * 0.05 + par.y * (0.01 + s.depth * 0.03);
-    };
-    const tmpP = { x: 0, y: 0 };
-    const writeStars = () => {
-      for (let i = 0; i < N; i++) {
-        place(stars[i], tmpP);
-        pos[i * 3] = tmpP.x;
-        pos[i * 3 + 1] = tmpP.y;
-      }
-      sg.attributes.position.needsUpdate = true;
-    };
-
-    const colourAt = (time: number) => {
-      let i = 0;
-      while (i < KEYS.length - 2 && time > KEYS[i + 1][0]) i++;
-      const [t0, a0, b0, c0] = KEYS[i];
-      const [t1, a1, b1, c1] = KEYS[i + 1];
-      const k = Math.min(1, Math.max(0, (time - t0) / (t1 - t0)));
-      skyU.uTop.value.copy(tmp.top.set(a0).lerp(new THREE.Color(a1), k));
-      skyU.uMid.value.copy(tmp.mid.set(b0).lerp(new THREE.Color(b1), k));
-      skyU.uLow.value.copy(tmp.low.set(c0).lerp(new THREE.Color(c1), k));
-      // how deep into the night: stars and the milky way follow this
-      const night = Math.min(
-        1,
-        Math.max(0, Math.min(time / 0.14, (1 - time) / 0.16)),
-      );
-      skyU.uNight.value = night;
-      starU.uNight.value = 0.15 + 0.85 * night;
-      // the moon crosses from low east to low west
-      const mx = 0.9 - time * 0.8;
-      const my = 0.8 + Math.sin(time * Math.PI) * 0.12;
-      skyU.uMoon.value.set(mx * w * dpr, my * h * dpr);
-      skyU.uMoonA.value = Math.min(1, (1 - time) / 0.12);
-    };
-
+    // three.js arrives after the page is up, so it never weighs on the first paint or on pages that prefetch this one.
+    // Until then the api remembers what it was asked, and the CSS gradient behind the canvas stands in.
+    const pending = { t: 0, land: 1 };
     api.current = {
-      setTime: (time: number) => {
-        t = Math.min(1, Math.max(0, time));
-        if (reduce) draw(0);
+      setTime: (v: number) => {
+        pending.t = v;
       },
-      setLand: (alpha: number) => {
-        landU.uLandA.value = Math.min(1, Math.max(0, alpha));
-        if (reduce) draw(0);
+      setLand: (v: number) => {
+        pending.land = v;
       },
     };
-
-    let shootAt = 4;
-    let shootStart = -1;
-
-    // ---------------------------------------------------------------- constellations
-    type Seg = [number, number]; // star indices
-    const lines: Seg[] = [];
-    let last = -1;
-    let made = 0;
-    const segPx = (i: number, out: { x: number; y: number }) => {
-      place(stars[i], out);
-      out.x = (out.x * 0.5 + 0.5) * w * dpr;
-      out.y = (out.y * 0.5 + 0.5) * h * dpr;
-    };
-    const writeSegs = () => {
-      const a = { x: 0, y: 0 };
-      const b = { x: 0, y: 0 };
-      const n = Math.min(MAX_SEGS, lines.length);
-      for (let k = 0; k < n; k++) {
-        const [i, j] = lines[lines.length - n + k];
-        segPx(i, a);
-        segPx(j, b);
-        if (Math.abs(a.x - b.x) > w * dpr * 0.6)
-          segs[k].set(-9e3, -9e3, -9e3, -9e3);
-        else segs[k].set(a.x, a.y, b.x, b.y);
-      }
-      skyU.uSegN.value = n;
-    };
-    const nearest = (cx: number, cy: number) => {
-      // pointer in clip space
-      const px = (cx / w) * 2 - 1;
-      const py = -((cy / h) * 2 - 1);
-      let best = -1;
-      let bd = 26 * 26;
-      for (let i = 0; i < N; i++) {
-        if (bright[i] < 0.55) continue;
-        place(stars[i], tmpP);
-        const dx = ((tmpP.x - px) * w) / 2;
-        const dy = ((tmpP.y - py) * h) / 2;
-        const d2 = dx * dx + dy * dy;
-        if (d2 < bd) {
-          bd = d2;
-          best = i;
-        }
-      }
-      return best;
-    };
-    const onDown = (e: PointerEvent) => {
-      // a shooting star caught in flight is a wish
-      if (shootStart >= 0) {
-        const k = (performance.now() / 1000 - shootStart) / 0.9;
-        if (k > 0 && k < 1) {
-          const v = skyU.uShoot.value;
-          const hx = (v.x + (v.z - v.x) * k) / dpr;
-          const hy = h - (v.y + (v.w - v.y) * k) / dpr;
-          if (Math.hypot(e.clientX - hx, e.clientY - hy) < 90) {
-            wishCb.current?.();
-            return;
-          }
-        }
-      }
-      const el = e.target as HTMLElement | null;
-      // only open sky counts: not text, links, buttons or pictures
-      if (
-        !el ||
-        el.closest(
-          "a, button, input, textarea, select, img, canvas[data-own], [data-solid], p, h1, h2, h3, li, figure, iframe",
-        )
-      )
-        return;
-      const i = nearest(e.clientX, e.clientY);
-      if (i < 0) {
-        last = -1;
-        return;
-      }
-      if (last >= 0 && last !== i) {
-        lines.push([last, i]);
-        made++;
-        starCb.current?.(made);
-      }
-      last = i;
-      bright[i] = 1;
-      size[i] = Math.max(size[i], 4);
-      sg.attributes.aBright.needsUpdate = true;
-      sg.attributes.aSize.needsUpdate = true;
-    };
-    window.addEventListener("pointerdown", onDown);
-
-    const onMove = (e: PointerEvent) => {
-      par.tx = (e.clientX / w) * 2 - 1;
-      par.ty = -((e.clientY / h) * 2 - 1);
-    };
-    window.addEventListener("pointermove", onMove, { passive: true });
-
-    // ---------------------------------------------------------------- shooting stars
-    const launch = (now: number) => {
-      const sx = (0.15 + Math.random() * 0.7) * w * dpr;
-      const sy = (0.6 + Math.random() * 0.35) * h * dpr;
-      const ang = -0.35 - Math.random() * 0.5;
-      const len = (0.25 + Math.random() * 0.2) * w * dpr;
-      const dir = Math.random() > 0.5 ? 1 : -1;
-      skyU.uShoot.value.set(
-        sx,
-        sy,
-        sx + Math.cos(ang) * len * dir,
-        sy + Math.sin(ang) * len,
-      );
-      shootStart = now;
-    };
-
-    // ---------------------------------------------------------------- loop
-    let raf = 0;
-    let lastT = 0;
-    let visible = true;
-    const draw = (now: number) => {
-      const sec = now / 1000;
-      const dt = lastT ? Math.min(0.05, sec - lastT) : 0.016;
-      lastT = sec;
-      if (!reduce) {
-        spin += dt * 0.0025;
-        par.x += (par.tx - par.x) * 0.04;
-        par.y += (par.ty - par.y) * 0.04;
-      }
-      colourAt(t);
-      landU.uT.value = t;
-      landU.uNight.value = skyU.uNight.value;
-      landU.uLow.value.copy(skyU.uLow.value);
-      landU.uPar.value.set(par.x, par.y);
-      landU.uTime.value = reduce ? 0 : sec;
-      skyU.uTime.value = reduce ? 0 : sec;
-      starU.uTime.value = reduce ? 0 : sec;
-      writeStars();
-      writeSegs();
-      // a shooting star now and then, only at night
-      if (!reduce && skyU.uNight.value > 0.6) {
-        if (shootStart < 0 && sec > shootAt) launch(sec);
-        if (shootStart >= 0) {
-          const k = (sec - shootStart) / 0.9;
-          skyU.uShootT.value = k;
-          if (k >= 1) {
-            shootStart = -1;
-            skyU.uShootT.value = -1;
-            shootAt = sec + 7 + Math.random() * 9;
-          }
-        }
-      } else skyU.uShootT.value = -1;
-      renderer.render(scene, camera);
-    };
-    const loop = (now: number) => {
-      draw(now);
-      raf = visible ? requestAnimationFrame(loop) : 0;
-    };
-    const onVis = () => {
-      visible = document.visibilityState === "visible";
-      if (visible && !raf && !reduce) raf = requestAnimationFrame(loop);
-    };
-    document.addEventListener("visibilitychange", onVis);
-    const onResize = () => {
-      resize();
-      if (reduce) draw(0);
-    };
-    window.addEventListener("resize", onResize);
-    if (reduce) draw(0);
-    else raf = requestAnimationFrame(loop);
-
+    let dead = false;
+    let stop: (() => void) | undefined;
+    void import("three").then((THREE) => {
+      if (!dead) stop = mount(THREE);
+    });
     return () => {
-      cancelAnimationFrame(raf);
-      document.removeEventListener("visibilitychange", onVis);
-      window.removeEventListener("resize", onResize);
-      window.removeEventListener("pointerdown", onDown);
-      window.removeEventListener("pointermove", onMove);
-      sg.dispose();
-      (points.material as THREE.Material).dispose();
-      sky.geometry.dispose();
-      (sky.material as THREE.Material).dispose();
-      land.geometry.dispose();
-      (land.material as THREE.Material).dispose();
-      renderer.dispose();
+      dead = true;
+      stop?.();
       api.current = null;
     };
+
+    function mount(THREE: typeof import("three")): (() => void) | undefined {
+      const canvas = ref.current;
+      if (!canvas) return;
+      const reduce = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      let renderer: T.WebGLRenderer;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas,
+          antialias: false,
+          alpha: false,
+          powerPreference: "low-power",
+        });
+      } catch {
+        return; // no WebGL: the CSS gradient behind the canvas stands in
+      }
+      const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      renderer.setPixelRatio(dpr);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.Camera();
+
+      // ---------------------------------------------------------------- sky
+      const segs = Array.from({ length: MAX_SEGS }, () => new THREE.Vector4());
+      const skyU = {
+        uRes: { value: new THREE.Vector2(1, 1) },
+        uTime: { value: 0 },
+        uNight: { value: 0 },
+        uTop: { value: new THREE.Color() },
+        uMid: { value: new THREE.Color() },
+        uLow: { value: new THREE.Color() },
+        uMoon: { value: new THREE.Vector2() },
+        uMoonA: { value: 1 },
+        uShoot: { value: new THREE.Vector4() },
+        uShootT: { value: -1 },
+        uSegs: { value: segs },
+        uSegN: { value: 0 },
+        uSegGlow: { value: 1 },
+      };
+      const sky = new THREE.Mesh(
+        new THREE.PlaneGeometry(2, 2),
+        new THREE.ShaderMaterial({
+          vertexShader: skyVert,
+          fragmentShader: skyFrag,
+          uniforms: skyU,
+          depthWrite: false,
+        }),
+      );
+      scene.add(sky);
+
+      // ---------------------------------------------------------------- stars
+      const r = rand(1907);
+      const N = 1600;
+      const stars: Star[] = [];
+      const pos = new Float32Array(N * 3);
+      const size = new Float32Array(N);
+      const phase = new Float32Array(N);
+      const bright = new Float32Array(N);
+      const tint = new Float32Array(N * 3);
+      for (let i = 0; i < N; i++) {
+        // wider than the screen, so the slow turn never shows an empty edge
+        const x = (r() * 2 - 1) * 1.6;
+        const y = r() * 2.25 - 1.05;
+        const depth = r();
+        stars.push({ x, y, depth });
+        const big = r() > 0.985;
+        size[i] = big ? 4.5 + r() * 3 : 1.2 + Math.pow(r(), 3) * 3.2;
+        phase[i] = r();
+        bright[i] = big ? 1 : 0.35 + r() * 0.65;
+        const warm = r();
+        const c =
+          warm > 0.9
+            ? [1, 0.86, 0.7]
+            : warm > 0.75
+              ? [0.78, 0.72, 1]
+              : [0.95, 0.95, 1];
+        tint.set(c, i * 3);
+      }
+      const sg = new THREE.BufferGeometry();
+      sg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      sg.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
+      sg.setAttribute("aPhase", new THREE.BufferAttribute(phase, 1));
+      sg.setAttribute("aBright", new THREE.BufferAttribute(bright, 1));
+      sg.setAttribute("aTint", new THREE.BufferAttribute(tint, 3));
+      const starU = {
+        uTime: { value: 0 },
+        uNight: { value: 0 },
+        uDpr: { value: dpr },
+      };
+      const points = new THREE.Points(
+        sg,
+        new THREE.ShaderMaterial({
+          vertexShader: starVert,
+          fragmentShader: starFrag,
+          uniforms: starU,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        }),
+      );
+      points.frustumCulled = false;
+      scene.add(points);
+
+      // ---------------------------------------------------------------- land, drawn over the stars
+      const landU = {
+        uRes: { value: new THREE.Vector2(1, 1) },
+        uTime: { value: 0 },
+        uT: { value: 0 },
+        uNight: { value: 0 },
+        uPar: { value: new THREE.Vector2() },
+        uLow: { value: new THREE.Color() },
+        uSpan: { value: LAND_SPAN },
+        uScale: { value: 1 },
+        uLandA: { value: 1 },
+      };
+      const land = new THREE.Mesh(
+        new THREE.PlaneGeometry(2, 2),
+        new THREE.ShaderMaterial({
+          vertexShader: landVert,
+          fragmentShader: landFrag,
+          uniforms: landU,
+          transparent: true,
+          depthWrite: false,
+          depthTest: false,
+        }),
+      );
+      land.frustumCulled = false;
+      land.renderOrder = 10;
+      scene.add(land);
+
+      // ---------------------------------------------------------------- state
+      let w = 1;
+      let h = 1;
+      let t = 0; // time of night
+      let spin = 0;
+      const par = { x: 0, y: 0, tx: 0, ty: 0 };
+      const tmp = {
+        top: new THREE.Color(),
+        mid: new THREE.Color(),
+        low: new THREE.Color(),
+      };
+
+      const resize = () => {
+        w = window.innerWidth;
+        h = window.innerHeight;
+        renderer.setSize(w, h, false);
+        landU.uRes.value.set(w * dpr, h * dpr);
+        landU.uScale.value = Math.min(1, Math.max(0.55, (w / h) * 0.9));
+        skyU.uRes.value.set(w * dpr, h * dpr);
+      };
+      resize();
+
+      // where each star sits on screen right now, in clip space. The sky turns east to west with the hour (the
+      // scroll) and a slow drift, wrapping around, on a gentle arc as if pivoting about the pole above the screen.
+      const place = (s: Star, out: { x: number; y: number }) => {
+        const shift = (t * 1.1 + spin) * (0.75 + s.depth * 0.25);
+        let x = s.x - shift;
+        x = ((((x + 1.6) % 3.2) + 3.2) % 3.2) - 1.6;
+        out.x = x + par.x * (0.01 + s.depth * 0.03);
+        out.y = s.y - x * x * 0.05 + par.y * (0.01 + s.depth * 0.03);
+      };
+      const tmpP = { x: 0, y: 0 };
+      const writeStars = () => {
+        for (let i = 0; i < N; i++) {
+          place(stars[i], tmpP);
+          pos[i * 3] = tmpP.x;
+          pos[i * 3 + 1] = tmpP.y;
+        }
+        sg.attributes.position.needsUpdate = true;
+      };
+
+      const colourAt = (time: number) => {
+        let i = 0;
+        while (i < KEYS.length - 2 && time > KEYS[i + 1][0]) i++;
+        const [t0, a0, b0, c0] = KEYS[i];
+        const [t1, a1, b1, c1] = KEYS[i + 1];
+        const k = Math.min(1, Math.max(0, (time - t0) / (t1 - t0)));
+        skyU.uTop.value.copy(tmp.top.set(a0).lerp(new THREE.Color(a1), k));
+        skyU.uMid.value.copy(tmp.mid.set(b0).lerp(new THREE.Color(b1), k));
+        skyU.uLow.value.copy(tmp.low.set(c0).lerp(new THREE.Color(c1), k));
+        // how deep into the night: stars and the milky way follow this
+        const night = Math.min(
+          1,
+          Math.max(0, Math.min(time / 0.14, (1 - time) / 0.16)),
+        );
+        skyU.uNight.value = night;
+        starU.uNight.value = 0.15 + 0.85 * night;
+        // the moon crosses from low east to low west
+        const mx = 0.9 - time * 0.8;
+        const my = 0.8 + Math.sin(time * Math.PI) * 0.12;
+        skyU.uMoon.value.set(mx * w * dpr, my * h * dpr);
+        skyU.uMoonA.value = Math.min(1, (1 - time) / 0.12);
+      };
+
+      api.current = {
+        setTime: (time: number) => {
+          t = Math.min(1, Math.max(0, time));
+          if (reduce) draw(0);
+        },
+        setLand: (alpha: number) => {
+          landU.uLandA.value = Math.min(1, Math.max(0, alpha));
+          if (reduce) draw(0);
+        },
+      };
+      t = Math.min(1, Math.max(0, pending.t));
+      landU.uLandA.value = pending.land;
+
+      let shootAt = 4;
+      let shootStart = -1;
+
+      // ---------------------------------------------------------------- constellations
+      type Seg = [number, number]; // star indices
+      const lines: Seg[] = [];
+      let last = -1;
+      let made = 0;
+      const segPx = (i: number, out: { x: number; y: number }) => {
+        place(stars[i], out);
+        out.x = (out.x * 0.5 + 0.5) * w * dpr;
+        out.y = (out.y * 0.5 + 0.5) * h * dpr;
+      };
+      const writeSegs = () => {
+        const a = { x: 0, y: 0 };
+        const b = { x: 0, y: 0 };
+        const n = Math.min(MAX_SEGS, lines.length);
+        for (let k = 0; k < n; k++) {
+          const [i, j] = lines[lines.length - n + k];
+          segPx(i, a);
+          segPx(j, b);
+          if (Math.abs(a.x - b.x) > w * dpr * 0.6)
+            segs[k].set(-9e3, -9e3, -9e3, -9e3);
+          else segs[k].set(a.x, a.y, b.x, b.y);
+        }
+        skyU.uSegN.value = n;
+      };
+      const nearest = (cx: number, cy: number) => {
+        // pointer in clip space
+        const px = (cx / w) * 2 - 1;
+        const py = -((cy / h) * 2 - 1);
+        let best = -1;
+        let bd = 26 * 26;
+        for (let i = 0; i < N; i++) {
+          if (bright[i] < 0.55) continue;
+          place(stars[i], tmpP);
+          const dx = ((tmpP.x - px) * w) / 2;
+          const dy = ((tmpP.y - py) * h) / 2;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < bd) {
+            bd = d2;
+            best = i;
+          }
+        }
+        return best;
+      };
+      const onDown = (e: PointerEvent) => {
+        // a shooting star caught in flight is a wish
+        if (shootStart >= 0) {
+          const k = (performance.now() / 1000 - shootStart) / 0.9;
+          if (k > 0 && k < 1) {
+            const v = skyU.uShoot.value;
+            const hx = (v.x + (v.z - v.x) * k) / dpr;
+            const hy = h - (v.y + (v.w - v.y) * k) / dpr;
+            if (Math.hypot(e.clientX - hx, e.clientY - hy) < 90) {
+              wishCb.current?.();
+              return;
+            }
+          }
+        }
+        const el = e.target as HTMLElement | null;
+        // only open sky counts: not text, links, buttons or pictures
+        if (
+          !el ||
+          el.closest(
+            "a, button, input, textarea, select, img, canvas[data-own], [data-solid], p, h1, h2, h3, li, figure, iframe",
+          )
+        )
+          return;
+        const i = nearest(e.clientX, e.clientY);
+        if (i < 0) {
+          last = -1;
+          return;
+        }
+        if (last >= 0 && last !== i) {
+          lines.push([last, i]);
+          made++;
+          starCb.current?.(made);
+        }
+        last = i;
+        bright[i] = 1;
+        size[i] = Math.max(size[i], 4);
+        sg.attributes.aBright.needsUpdate = true;
+        sg.attributes.aSize.needsUpdate = true;
+      };
+      window.addEventListener("pointerdown", onDown);
+
+      const onMove = (e: PointerEvent) => {
+        par.tx = (e.clientX / w) * 2 - 1;
+        par.ty = -((e.clientY / h) * 2 - 1);
+      };
+      window.addEventListener("pointermove", onMove, { passive: true });
+
+      // ---------------------------------------------------------------- shooting stars
+      const launch = (now: number) => {
+        const sx = (0.15 + Math.random() * 0.7) * w * dpr;
+        const sy = (0.6 + Math.random() * 0.35) * h * dpr;
+        const ang = -0.35 - Math.random() * 0.5;
+        const len = (0.25 + Math.random() * 0.2) * w * dpr;
+        const dir = Math.random() > 0.5 ? 1 : -1;
+        skyU.uShoot.value.set(
+          sx,
+          sy,
+          sx + Math.cos(ang) * len * dir,
+          sy + Math.sin(ang) * len,
+        );
+        shootStart = now;
+      };
+
+      // ---------------------------------------------------------------- loop
+      let raf = 0;
+      let lastT = 0;
+      let visible = true;
+      const draw = (now: number) => {
+        const sec = now / 1000;
+        const dt = lastT ? Math.min(0.05, sec - lastT) : 0.016;
+        lastT = sec;
+        if (!reduce) {
+          spin += dt * 0.0025;
+          par.x += (par.tx - par.x) * 0.04;
+          par.y += (par.ty - par.y) * 0.04;
+        }
+        colourAt(t);
+        landU.uT.value = t;
+        landU.uNight.value = skyU.uNight.value;
+        landU.uLow.value.copy(skyU.uLow.value);
+        landU.uPar.value.set(par.x, par.y);
+        landU.uTime.value = reduce ? 0 : sec;
+        skyU.uTime.value = reduce ? 0 : sec;
+        starU.uTime.value = reduce ? 0 : sec;
+        writeStars();
+        writeSegs();
+        // a shooting star now and then, only at night
+        if (!reduce && skyU.uNight.value > 0.6) {
+          if (shootStart < 0 && sec > shootAt) launch(sec);
+          if (shootStart >= 0) {
+            const k = (sec - shootStart) / 0.9;
+            skyU.uShootT.value = k;
+            if (k >= 1) {
+              shootStart = -1;
+              skyU.uShootT.value = -1;
+              shootAt = sec + 7 + Math.random() * 9;
+            }
+          }
+        } else skyU.uShootT.value = -1;
+        renderer.render(scene, camera);
+      };
+      const loop = (now: number) => {
+        draw(now);
+        raf = visible ? requestAnimationFrame(loop) : 0;
+      };
+      const onVis = () => {
+        visible = document.visibilityState === "visible";
+        if (visible && !raf && !reduce) raf = requestAnimationFrame(loop);
+      };
+      document.addEventListener("visibilitychange", onVis);
+      const onResize = () => {
+        resize();
+        if (reduce) draw(0);
+      };
+      window.addEventListener("resize", onResize);
+      canvas.style.opacity = "0";
+      if (reduce) draw(0);
+      else raf = requestAnimationFrame(loop);
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          canvas.style.transition = "opacity 0.9s ease";
+          canvas.style.opacity = "1";
+        }),
+      );
+
+      return () => {
+        cancelAnimationFrame(raf);
+        document.removeEventListener("visibilitychange", onVis);
+        window.removeEventListener("resize", onResize);
+        window.removeEventListener("pointerdown", onDown);
+        window.removeEventListener("pointermove", onMove);
+        sg.dispose();
+        (points.material as T.Material).dispose();
+        sky.geometry.dispose();
+        (sky.material as T.Material).dispose();
+        land.geometry.dispose();
+        (land.material as T.Material).dispose();
+        renderer.dispose();
+      };
+    }
   }, [api]);
 
   return <canvas ref={ref} className={className} aria-hidden="true" />;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import * as THREE from "three";
+import type * as T from "three";
 import { kazuha } from "./zenith-data";
 import { playSample } from "@/lib/sound";
 import z from "./zenith.module.css";
@@ -46,7 +46,7 @@ void main() {
 `;
 
 /** A maple leaf, drawn once into a small texture. */
-function leafTexture() {
+function leafTexture(THREE: typeof import("three")) {
   const c = document.createElement("canvas");
   c.width = c.height = 128;
   const g = c.getContext("2d")!;
@@ -122,228 +122,244 @@ export function Kazuha() {
   const [pct, setPct] = useState(0);
 
   useEffect(() => {
-    const cv = canvas.current;
-    const sec = section.current;
-    if (!cv || !sec) return;
-    const reduce = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        canvas: cv,
-        antialias: true,
-        alpha: true,
-        premultipliedAlpha: false,
-      });
-    } catch {
-      sec.setAttribute("data-fallback", "");
-      return;
-    }
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-    renderer.setClearColor(0x000000, 0);
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
-    camera.position.set(0, 0, 10);
-
-    const aspect = kazuha.w / kazuha.h;
-    const planeH = 2 * Math.tan((28 * Math.PI) / 360) * 10 * 0.9;
-    const planeW = planeH * aspect;
-
-    const tex = new THREE.TextureLoader().load(
-      `/zenith/sketches/kazuha-ink.webp`,
-      () => sec.setAttribute("data-ready", ""),
-    );
-    tex.colorSpace = THREE.NoColorSpace;
-    tex.anisotropy = 4;
-    const inkU = {
-      uInk: { value: tex },
-      uP: { value: reduce ? 1 : 0 },
-      uTime: { value: 0 },
-      uGust: { value: 0 },
-      uCol: { value: new THREE.Color("#ece6ff") },
+    // three.js loads after the page is up (see the night sky)
+    let dead = false;
+    let stop: (() => void) | undefined;
+    void import("three").then((THREE) => {
+      if (!dead) stop = mount(THREE);
+    });
+    return () => {
+      dead = true;
+      stop?.();
     };
-    const plane = new THREE.Mesh(
-      new THREE.PlaneGeometry(planeW, planeH),
-      new THREE.ShaderMaterial({
-        vertexShader: inkVert,
-        fragmentShader: inkFrag,
-        uniforms: inkU,
+
+    function mount(THREE: typeof import("three")): (() => void) | undefined {
+      const cv = canvas.current;
+      const sec = section.current;
+      if (!cv || !sec) return;
+      const reduce = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      let renderer: T.WebGLRenderer;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas: cv,
+          antialias: true,
+          alpha: true,
+          premultipliedAlpha: false,
+        });
+      } catch {
+        sec.setAttribute("data-fallback", "");
+        return;
+      }
+      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+      renderer.setClearColor(0x000000, 0);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
+      camera.position.set(0, 0, 10);
+
+      const aspect = kazuha.w / kazuha.h;
+      const planeH = 2 * Math.tan((28 * Math.PI) / 360) * 10 * 0.9;
+      const planeW = planeH * aspect;
+
+      const tex = new THREE.TextureLoader().load(
+        `/zenith/sketches/kazuha-ink.webp`,
+        () => sec.setAttribute("data-ready", ""),
+      );
+      tex.colorSpace = THREE.NoColorSpace;
+      tex.anisotropy = 4;
+      const inkU = {
+        uInk: { value: tex },
+        uP: { value: reduce ? 1 : 0 },
+        uTime: { value: 0 },
+        uGust: { value: 0 },
+        uCol: { value: new THREE.Color("#ece6ff") },
+      };
+      const plane = new THREE.Mesh(
+        new THREE.PlaneGeometry(planeW, planeH),
+        new THREE.ShaderMaterial({
+          vertexShader: inkVert,
+          fragmentShader: inkFrag,
+          uniforms: inkU,
+          transparent: true,
+          depthWrite: false,
+        }),
+      );
+      scene.add(plane);
+
+      // the leaves
+      const COUNT = reduce ? 0 : 44;
+      const leafMat = new THREE.MeshBasicMaterial({
+        map: leafTexture(THREE),
         transparent: true,
         depthWrite: false,
-      }),
-    );
-    scene.add(plane);
+        side: THREE.DoubleSide,
+      });
+      const leaves = new THREE.InstancedMesh(
+        new THREE.PlaneGeometry(1, 1),
+        leafMat,
+        Math.max(1, COUNT),
+      );
+      leaves.count = COUNT;
+      leaves.frustumCulled = false;
+      scene.add(leaves);
+      const W = planeW * 1.5;
+      const H = planeH * 0.62;
+      const spawn = (l: Partial<Leaf>, anywhere: boolean): Leaf => ({
+        x: anywhere ? (Math.random() - 0.5) * W * 2 : W + Math.random() * 1.5,
+        y: anywhere
+          ? (Math.random() - 0.5) * H * 2
+          : H * (0.2 + Math.random() * 0.9),
+        z: (Math.random() - 0.5) * 3,
+        vx: -0.5 - Math.random() * 0.6,
+        vy: -0.15 - Math.random() * 0.25,
+        rot: Math.random() * 6.28,
+        vr: (Math.random() - 0.5) * 2,
+        flip: Math.random() * 6.28,
+        vf: 1.5 + Math.random() * 2.5,
+        s: 0.16 + Math.random() * 0.18,
+        ...l,
+      });
+      const ls: Leaf[] = Array.from({ length: COUNT }, () => spawn({}, true));
+      const m = new THREE.Matrix4();
+      const q = new THREE.Quaternion();
+      const e = new THREE.Euler();
+      const v = new THREE.Vector3();
+      const sc = new THREE.Vector3();
 
-    // the leaves
-    const COUNT = reduce ? 0 : 44;
-    const leafMat = new THREE.MeshBasicMaterial({
-      map: leafTexture(),
-      transparent: true,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-    });
-    const leaves = new THREE.InstancedMesh(
-      new THREE.PlaneGeometry(1, 1),
-      leafMat,
-      Math.max(1, COUNT),
-    );
-    leaves.count = COUNT;
-    leaves.frustumCulled = false;
-    scene.add(leaves);
-    const W = planeW * 1.5;
-    const H = planeH * 0.62;
-    const spawn = (l: Partial<Leaf>, anywhere: boolean): Leaf => ({
-      x: anywhere ? (Math.random() - 0.5) * W * 2 : W + Math.random() * 1.5,
-      y: anywhere
-        ? (Math.random() - 0.5) * H * 2
-        : H * (0.2 + Math.random() * 0.9),
-      z: (Math.random() - 0.5) * 3,
-      vx: -0.5 - Math.random() * 0.6,
-      vy: -0.15 - Math.random() * 0.25,
-      rot: Math.random() * 6.28,
-      vr: (Math.random() - 0.5) * 2,
-      flip: Math.random() * 6.28,
-      vf: 1.5 + Math.random() * 2.5,
-      s: 0.16 + Math.random() * 0.18,
-      ...l,
-    });
-    const ls: Leaf[] = Array.from({ length: COUNT }, () => spawn({}, true));
-    const m = new THREE.Matrix4();
-    const q = new THREE.Quaternion();
-    const e = new THREE.Euler();
-    const v = new THREE.Vector3();
-    const sc = new THREE.Vector3();
+      // the pointer, in world units on the picture's plane
+      const ptr = { x: 99, y: 99, vx: 0, vy: 0, has: false };
+      const toWorld = (cx: number, cy: number) => {
+        const r = cv.getBoundingClientRect();
+        const nx = ((cx - r.left) / r.width) * 2 - 1;
+        const ny = -(((cy - r.top) / r.height) * 2 - 1);
+        const hh = Math.tan((28 * Math.PI) / 360) * 10;
+        return { x: nx * hh * camera.aspect, y: ny * hh };
+      };
+      const onMove = (ev: PointerEvent) => {
+        const p = toWorld(ev.clientX, ev.clientY);
+        if (ptr.has) {
+          ptr.vx = ptr.vx * 0.6 + (p.x - ptr.x) * 0.4 * 60;
+          ptr.vy = ptr.vy * 0.6 + (p.y - ptr.y) * 0.4 * 60;
+        }
+        ptr.x = p.x;
+        ptr.y = p.y;
+        ptr.has = true;
+      };
+      let gust = 0;
+      const onDown = (ev: PointerEvent) => {
+        if (!sec.contains(ev.target as Node)) return;
+        gust = 1;
+        playSample("leaves", 0.5);
+      };
+      sec.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerdown", onDown);
 
-    // the pointer, in world units on the picture's plane
-    const ptr = { x: 99, y: 99, vx: 0, vy: 0, has: false };
-    const toWorld = (cx: number, cy: number) => {
-      const r = cv.getBoundingClientRect();
-      const nx = ((cx - r.left) / r.width) * 2 - 1;
-      const ny = -(((cy - r.top) / r.height) * 2 - 1);
-      const hh = Math.tan((28 * Math.PI) / 360) * 10;
-      return { x: nx * hh * camera.aspect, y: ny * hh };
-    };
-    const onMove = (ev: PointerEvent) => {
-      const p = toWorld(ev.clientX, ev.clientY);
-      if (ptr.has) {
-        ptr.vx = ptr.vx * 0.6 + (p.x - ptr.x) * 0.4 * 60;
-        ptr.vy = ptr.vy * 0.6 + (p.y - ptr.y) * 0.4 * 60;
-      }
-      ptr.x = p.x;
-      ptr.y = p.y;
-      ptr.has = true;
-    };
-    let gust = 0;
-    const onDown = (ev: PointerEvent) => {
-      if (!sec.contains(ev.target as Node)) return;
-      gust = 1;
-      playSample("leaves", 0.5);
-    };
-    sec.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerdown", onDown);
+      const size = () => {
+        const w = cv.clientWidth;
+        const h = cv.clientHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      };
+      size();
+      const ro = new ResizeObserver(size);
+      ro.observe(cv);
 
-    const size = () => {
-      const w = cv.clientWidth;
-      const h = cv.clientHeight;
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-    };
-    size();
-    const ro = new ResizeObserver(size);
-    ro.observe(cv);
+      let raf = 0;
+      let last = 0;
+      let shown = -1;
+      let visible = false;
+      const tilt = { x: 0, y: 0 };
+      const frame = (now: number) => {
+        const t = now / 1000;
+        const dt = last ? Math.min(0.05, t - last) : 0.016;
+        last = t;
+        // scrolling through the section is drawing
+        const r = sec.getBoundingClientRect();
+        const vh = window.innerHeight;
+        const p = reduce
+          ? 1
+          : Math.min(
+              1,
+              Math.max(
+                0,
+                (-r.top + vh * 0.15) / Math.max(1, r.height - vh * 1.1),
+              ),
+            );
+        inkU.uP.value += (p - inkU.uP.value) * 0.12;
+        inkU.uTime.value = t;
+        const pc = Math.round(inkU.uP.value * 100);
+        if (pc !== shown) {
+          shown = pc;
+          setPct(pc);
+        }
+        // the paper leans a little toward the pointer
+        if (ptr.has) {
+          tilt.x += (ptr.y * 0.03 - tilt.x) * 0.05;
+          tilt.y += (ptr.x * 0.03 - tilt.y) * 0.05;
+        }
+        plane.rotation.set(-tilt.x, tilt.y, 0);
 
-    let raf = 0;
-    let last = 0;
-    let shown = -1;
-    let visible = false;
-    const tilt = { x: 0, y: 0 };
-    const frame = (now: number) => {
-      const t = now / 1000;
-      const dt = last ? Math.min(0.05, t - last) : 0.016;
-      last = t;
-      // scrolling through the section is drawing
-      const r = sec.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const p = reduce
-        ? 1
-        : Math.min(
-            1,
-            Math.max(
-              0,
-              (-r.top + vh * 0.15) / Math.max(1, r.height - vh * 1.1),
-            ),
-          );
-      inkU.uP.value += (p - inkU.uP.value) * 0.12;
-      inkU.uTime.value = t;
-      const pc = Math.round(inkU.uP.value * 100);
-      if (pc !== shown) {
-        shown = pc;
-        setPct(pc);
-      }
-      // the paper leans a little toward the pointer
-      if (ptr.has) {
-        tilt.x += (ptr.y * 0.03 - tilt.x) * 0.05;
-        tilt.y += (ptr.x * 0.03 - tilt.y) * 0.05;
-      }
-      plane.rotation.set(-tilt.x, tilt.y, 0);
+        // the leaves come with the finished drawing
+        const leafA = Math.min(1, Math.max(0, (inkU.uP.value - 0.72) / 0.2));
+        leafMat.opacity = leafA;
+        gust *= 0.96;
+        gust = Math.max(
+          gust,
+          Math.min(0.5, Math.hypot(ptr.vx, ptr.vy) * 0.015),
+        );
+        inkU.uGust.value = reduce ? 0 : gust;
+        for (let i = 0; i < COUNT; i++) {
+          const l = ls[i];
+          const dx = l.x - ptr.x;
+          const dy = l.y - ptr.y;
+          const near = Math.exp(-(dx * dx + dy * dy) / 1.2);
+          l.vx +=
+            ptr.vx * near * 0.02 - 0.0 + (-0.7 - l.vx) * 0.02 + gust * -0.06;
+          l.vy +=
+            ptr.vy * near * 0.02 +
+            (-0.3 - l.vy) * 0.02 +
+            Math.sin(t * 0.9 + i) * 0.004;
+          l.x += l.vx * dt;
+          l.y += l.vy * dt;
+          l.rot += l.vr * dt * (1 + gust * 3);
+          l.flip += l.vf * dt;
+          if (l.x < -W - 1 || l.y < -H - 1) ls[i] = spawn({}, false);
+          e.set(Math.sin(l.flip) * 0.9, Math.cos(l.flip * 0.7) * 0.6, l.rot);
+          q.setFromEuler(e);
+          sc.set(l.s, l.s, l.s);
+          m.compose(v.set(l.x, l.y, l.z), q, sc);
+          leaves.setMatrixAt(i, m);
+        }
+        ptr.vx *= 0.9;
+        ptr.vy *= 0.9;
+        leaves.instanceMatrix.needsUpdate = true;
+        renderer.render(scene, camera);
+        raf = visible ? requestAnimationFrame(frame) : 0;
+      };
+      const io = new IntersectionObserver(([en]) => {
+        visible = en.isIntersecting;
+        if (visible && !raf) raf = requestAnimationFrame(frame);
+      });
+      io.observe(sec);
 
-      // the leaves come with the finished drawing
-      const leafA = Math.min(1, Math.max(0, (inkU.uP.value - 0.72) / 0.2));
-      leafMat.opacity = leafA;
-      gust *= 0.96;
-      gust = Math.max(gust, Math.min(0.5, Math.hypot(ptr.vx, ptr.vy) * 0.015));
-      inkU.uGust.value = reduce ? 0 : gust;
-      for (let i = 0; i < COUNT; i++) {
-        const l = ls[i];
-        const dx = l.x - ptr.x;
-        const dy = l.y - ptr.y;
-        const near = Math.exp(-(dx * dx + dy * dy) / 1.2);
-        l.vx +=
-          ptr.vx * near * 0.02 - 0.0 + (-0.7 - l.vx) * 0.02 + gust * -0.06;
-        l.vy +=
-          ptr.vy * near * 0.02 +
-          (-0.3 - l.vy) * 0.02 +
-          Math.sin(t * 0.9 + i) * 0.004;
-        l.x += l.vx * dt;
-        l.y += l.vy * dt;
-        l.rot += l.vr * dt * (1 + gust * 3);
-        l.flip += l.vf * dt;
-        if (l.x < -W - 1 || l.y < -H - 1) ls[i] = spawn({}, false);
-        e.set(Math.sin(l.flip) * 0.9, Math.cos(l.flip * 0.7) * 0.6, l.rot);
-        q.setFromEuler(e);
-        sc.set(l.s, l.s, l.s);
-        m.compose(v.set(l.x, l.y, l.z), q, sc);
-        leaves.setMatrixAt(i, m);
-      }
-      ptr.vx *= 0.9;
-      ptr.vy *= 0.9;
-      leaves.instanceMatrix.needsUpdate = true;
-      renderer.render(scene, camera);
-      raf = visible ? requestAnimationFrame(frame) : 0;
-    };
-    const io = new IntersectionObserver(([en]) => {
-      visible = en.isIntersecting;
-      if (visible && !raf) raf = requestAnimationFrame(frame);
-    });
-    io.observe(sec);
-
-    return () => {
-      cancelAnimationFrame(raf);
-      io.disconnect();
-      ro.disconnect();
-      sec.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerdown", onDown);
-      tex.dispose();
-      leafMat.map?.dispose();
-      leafMat.dispose();
-      leaves.dispose();
-      plane.geometry.dispose();
-      (plane.material as THREE.Material).dispose();
-      renderer.dispose();
-    };
+      return () => {
+        cancelAnimationFrame(raf);
+        io.disconnect();
+        ro.disconnect();
+        sec.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerdown", onDown);
+        tex.dispose();
+        leafMat.map?.dispose();
+        leafMat.dispose();
+        leaves.dispose();
+        plane.geometry.dispose();
+        (plane.material as T.Material).dispose();
+        renderer.dispose();
+      };
+    }
   }, []);
 
   const done = pct >= 98;
