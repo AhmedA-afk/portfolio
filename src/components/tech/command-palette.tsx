@@ -369,6 +369,14 @@ export function CommandPalette({
     } else if (e.key === "Enter") {
       e.preventDefault();
       run(shown[sel]);
+    } else if (e.key === "Tab") {
+      // a modal: the arrows move through the list, and focus stays in the input
+      e.preventDefault();
+      setSel((s) =>
+        shown.length
+          ? (s + (e.shiftKey ? -1 : 1) + shown.length) % shown.length
+          : 0,
+      );
     } else if (e.key === "Escape") {
       e.preventDefault();
       close();
