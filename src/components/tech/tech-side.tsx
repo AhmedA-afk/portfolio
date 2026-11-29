@@ -454,8 +454,14 @@ export function TechSide() {
           aria-labelledby="journey-title"
         >
           {/* the "AI" of the headline, drawn huge in outline behind it */}
-          <span className={t.ghost} aria-hidden="true">
+          <span className={t.ghost} data-plot="" aria-hidden="true">
             AI
+            <svg className={t.ghostPlot}>
+              <text x="0" y="0.69em">
+                <tspan style={{ "--i": 0 } as React.CSSProperties}>A</tspan>
+                <tspan style={{ "--i": 1 } as React.CSSProperties}>I</tspan>
+              </text>
+            </svg>
           </span>
           <p className={t.label}>
             <span>01</span> <Decode text={journeyIntro.label} />
