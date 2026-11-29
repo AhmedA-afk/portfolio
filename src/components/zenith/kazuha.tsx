@@ -20,6 +20,7 @@ varying vec2 vUv;
 uniform sampler2D uInk;
 uniform float uP;
 uniform float uTime;
+uniform float uGust;
 uniform vec3 uCol;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -29,7 +30,10 @@ float noise(vec2 p) {
   return mix(a, b, u.x) + (c - a) * u.y * (1.0 - u.x) + (d - b) * u.x * u.y;
 }
 void main() {
-  float ink = texture2D(uInk, vUv).a;
+  // the wind: the upper part of the drawing (hair, scarf, mask) sways a little, more in a gust
+  vec2 uv = vUv;
+  uv.x += (noise(vec2(vUv.y * 5.0, uTime * 0.7)) - 0.5) * 0.007 * (0.3 + uGust) * smoothstep(0.35, 1.0, vUv.y);
+  float ink = texture2D(uInk, uv).a;
   float order = 1.0 - ink * 0.72 + (1.0 - vUv.y) * 0.2 + noise(vUv * 22.0) * 0.1 - 0.06;
   float front = uP * 1.36;
   float shown = smoothstep(front, front - 0.05, order);
@@ -157,6 +161,7 @@ export function Kazuha() {
       uInk: { value: tex },
       uP: { value: reduce ? 1 : 0 },
       uTime: { value: 0 },
+      uGust: { value: 0 },
       uCol: { value: new THREE.Color("#ece6ff") },
     };
     const plane = new THREE.Mesh(
@@ -289,6 +294,8 @@ export function Kazuha() {
       const leafA = Math.min(1, Math.max(0, (inkU.uP.value - 0.72) / 0.2));
       leafMat.opacity = leafA;
       gust *= 0.96;
+      gust = Math.max(gust, Math.min(0.5, Math.hypot(ptr.vx, ptr.vy) * 0.015));
+      inkU.uGust.value = reduce ? 0 : gust;
       for (let i = 0; i < COUNT; i++) {
         const l = ls[i];
         const dx = l.x - ptr.x;

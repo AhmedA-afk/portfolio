@@ -373,6 +373,48 @@ export function Zenbot() {
     [act, mood],
   );
 
+  // the Konami code: up up down down left right left right B A
+  const konami = useRef<string[]>([]);
+  useEffect(() => {
+    const SEQ = [
+      "ArrowUp",
+      "ArrowUp",
+      "ArrowDown",
+      "ArrowDown",
+      "ArrowLeft",
+      "ArrowRight",
+      "ArrowLeft",
+      "ArrowRight",
+      "b",
+      "a",
+    ];
+    const key = (e: KeyboardEvent) => {
+      konami.current = [
+        ...konami.current,
+        e.key.length === 1 ? e.key.toLowerCase() : e.key,
+      ].slice(-SEQ.length);
+      if (konami.current.join() !== SEQ.join()) return;
+      konami.current = [];
+      unlock();
+      writeShown(true);
+      window.setTimeout(() => {
+        act("dance");
+        mood("love", 2600);
+        playSample("zen-happy", 0.5);
+        setMsgs((m) => [
+          ...m,
+          {
+            role: "bot",
+            text: "↑↑↓↓←→←→BA! +30 lives. I'm telling Ahmed you found this. *happy dance*",
+          },
+        ]);
+        setOpen(true);
+      }, 150);
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [act, mood]);
+
   // Z toggles it, Escape closes the chat
   useEffect(() => {
     const key = (e: KeyboardEvent) => {

@@ -15,6 +15,20 @@ const RULES: Rule[] = [
     g: "wave",
   },
   {
+    test: /barrel roll|do a flip|spin/i,
+    say: [
+      "Wheee! *does a barrel roll* Okay. I'm dizzy. Perfectly zen, but dizzy.",
+    ],
+    g: "spin",
+  },
+  {
+    test: /secret|easter egg|hidden/i,
+    say: [
+      "Psst: press Z to hide me (rude), try the Konami code (fun), and on Zenith, click two stars to draw your own constellation.",
+    ],
+    g: "wink",
+  },
+  {
     test: /who are you|what are you|your name|zenbot/i,
     say: [
       "I'm Zenbot: the little drone from Ahmed's illustration, now with opinions. I'm perfectly zen. Mostly. Except about chess.",

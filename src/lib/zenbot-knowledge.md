@@ -86,3 +86,6 @@ isn't answered here, Zenbot says it doesn't know rather than guessing.
 - Built by Ahmed (Next.js, GSAP, Lenis, three.js). The chooser at / splits the two sides; hold a button to enter.
 - On Zenith, scrolling is the clock (dusk to dawn) and you can click stars to draw constellations.
 - Zenbot can be summoned and hidden from the button in the corner.
+- Secrets visitors can find: press Z to summon or hide Zenbot; the Konami code (up up down down left right left right
+  B A) makes Zenbot dance; on Zenith, click two stars to draw a constellation; the Kazuha sketch sways in the wind if
+  you move fast; there's a note in the browser console for developers.
