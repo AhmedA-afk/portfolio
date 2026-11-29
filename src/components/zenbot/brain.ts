@@ -16,6 +16,14 @@ const RULES: Rule[] = [
     g: "wave",
   },
   {
+    test: /tour|show me around|where (do|should) i (start|begin)|what can i do|what('s| is) (here|on this site)|guide me/i,
+    say: [
+      "Two sides! /ahmed is the engineer: his journey, ReticulOS, the agent stack, essays. /zenith is the night: Kazuha drawing herself, poems under lanterns, books, a radio, a real chess game. Start with whichever you're curious about. I'll tag along.",
+      "Quick tour: /ahmed for the AI engineer (try ⌘K there), /zenith for the person (scroll, and the night passes). Or just ask me things. I know a lot. For a robot.",
+    ],
+    g: "wave",
+  },
+  {
     test: /barrel roll|do a flip|spin/i,
     say: [
       "Wheee! *does a barrel roll* Okay. I'm dizzy. Perfectly zen, but dizzy.",
