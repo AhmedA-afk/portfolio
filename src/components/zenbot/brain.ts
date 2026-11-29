@@ -24,6 +24,13 @@ const RULES: Rule[] = [
     g: "wave",
   },
   {
+    test: /where (is|does) he (live|based|from|work)|where('s| is) he\b|based in|location|time ?zone|which city|relocat/i,
+    say: [
+      "He's in Ahmedabad, India (UTC+5:30). After two years at Motadata he's building ReticulOS and is available now: remote works, and he's ready to relocate for the right role.",
+    ],
+    g: "nod",
+  },
+  {
     test: /barrel roll|do a flip|spin/i,
     say: [
       "Wheee! *does a barrel roll* Okay. I'm dizzy. Perfectly zen, but dizzy.",
