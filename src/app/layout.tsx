@@ -171,6 +171,7 @@ const jsonLd = {
       softwareVersion: "0.13.7",
       description:
         "A private desktop workspace where notes, files and AI live together: on-device embeddings, hybrid retrieval with citations, encryption at rest, and an agent (Ret Agent) that asks before anything irreversible.",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD", description: "Free to download" },
       author: { "@id": "https://www.ahmedansari.me/#person" },
       publisher: { "@id": "https://www.ahmedansari.me/#reticulos-org" },
     },

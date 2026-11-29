@@ -286,23 +286,34 @@ export function Poems() {
       data-hour="23:00"
       aria-labelledby="poems-title"
     >
-      <header className={z.chapterHead} data-reveal>
-        <p className={z.hour}>
-          <span>23:00</span> Poems
-        </p>
-        <h2 id="poems-title" className={z.chapterTitle}>
-          Thirty-one
-          <br />
-          nights
-        </h2>
-        <p className={z.lede}>
-          For a month he wrote a poem a day and posted each one as{" "}
-          <a href={links.poetry.href} target="_blank" rel="noreferrer">
-            {links.poetry.handle}
-          </a>
-          . Seven of them are lit below.
-        </p>
-      </header>
+      <div className={z.headRow}>
+        <header className={z.chapterHead} data-reveal>
+          <p className={z.hour}>
+            <span>23:00</span> Poems
+          </p>
+          <h2 id="poems-title" className={z.chapterTitle}>
+            Thirty-one
+            <br />
+            nights
+          </h2>
+          <p className={z.lede}>
+            For a month he wrote a poem a day and posted each one as{" "}
+            <a href={links.poetry.href} target="_blank" rel="noreferrer">
+              {links.poetry.handle}
+            </a>
+            . Seven of them are lit below.
+          </p>
+        </header>
+        <figure className={z.scene} data-reveal>
+          <Image
+            src="/zenith/scenes/poetry.webp"
+            alt="Illustration of Ahmed writing at a desk at night under a lamp, his drone beside him; on the window: Some thoughts never find words."
+            fill
+            sizes="(max-width: 860px) 80vw, 380px"
+          />
+          <figcaption>Some thoughts never find words.</figcaption>
+        </figure>
+      </div>
 
       <div className={z.lanterns} data-reveal>
         <svg

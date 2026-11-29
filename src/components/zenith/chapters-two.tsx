@@ -130,7 +130,12 @@ export function Radio() {
           onPointerMove={(e) => drag.current && fromX(e.clientX)}
           onPointerUp={() => (drag.current = false)}
           onKeyDown={(e) => {
-            const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+            const step = {
+              ArrowRight: 1,
+              ArrowUp: 1,
+              ArrowLeft: -1,
+              ArrowDown: -1,
+            }[e.key];
             if (!step) return;
             e.preventDefault();
             tune(st + step);
@@ -172,20 +177,31 @@ export function Frames() {
       data-hour="03:00"
       aria-labelledby="frames-title"
     >
-      <header className={z.chapterHead} data-reveal>
-        <p className={z.hour}>
-          <span>03:00</span> Frames
-        </p>
-        <h2 id="frames-title" className={z.chapterTitle}>
-          The frames
-          <br />
-          that stay
-        </h2>
-        <p className={z.lede}>
-          Anime, manga, games and film: storytelling he keeps coming back to,
-          each one traced to something he drew, played or said.
-        </p>
-      </header>
+      <div className={z.headRow}>
+        <header className={z.chapterHead} data-reveal>
+          <p className={z.hour}>
+            <span>03:00</span> Frames
+          </p>
+          <h2 id="frames-title" className={z.chapterTitle}>
+            The frames
+            <br />
+            that stay
+          </h2>
+          <p className={z.lede}>
+            Anime, manga, games and film: storytelling he keeps coming back to,
+            each one traced to something he drew, played or said.
+          </p>
+        </header>
+        <figure className={z.scene} data-reveal>
+          <Image
+            src="/zenith/scenes/gaming.webp"
+            alt="Illustration of Ahmed laughing with a game controller in front of a screen, his drone floating above."
+            fill
+            sizes="(max-width: 860px) 80vw, 380px"
+          />
+          <figcaption>Player one, at three in the morning.</figcaption>
+        </figure>
+      </div>
       <div className={z.film} data-reveal>
         <ul className={z.reel}>
           {reel.map((f, n) => (
@@ -536,20 +552,31 @@ export function Letters() {
       data-hour="06:00"
       aria-labelledby="letters-title"
     >
-      <header className={z.chapterHead} data-reveal>
-        <p className={z.hour}>
-          <span>06:00</span> Letters
-        </p>
-        <h2 id="letters-title" className={z.chapterTitle}>
-          Before the
-          <br />
-          sun is up
-        </h2>
-        <p className={z.lede}>
-          Say something: about a drawing, a poem, a book he should read next.
-          Hold to let it go; it reaches him as an email.
-        </p>
-      </header>
+      <div className={z.headRow}>
+        <header className={z.chapterHead} data-reveal>
+          <p className={z.hour}>
+            <span>06:00</span> Letters
+          </p>
+          <h2 id="letters-title" className={z.chapterTitle}>
+            Before the
+            <br />
+            sun is up
+          </h2>
+          <p className={z.lede}>
+            Say something: about a drawing, a poem, a book he should read next.
+            Hold to let it go; it reaches him as an email.
+          </p>
+        </header>
+        <figure className={z.scene} data-reveal>
+          <Image
+            src="/zenith/scenes/explore.webp"
+            alt="Illustration of Ahmed with a camera, photographing a floating city at dawn, his drone beside him."
+            fill
+            sizes="(max-width: 860px) 80vw, 380px"
+          />
+          <figcaption>Out early, camera first.</figcaption>
+        </figure>
+      </div>
       <div className={z.letters} data-reveal>
         <form
           className={z.lanternForm}

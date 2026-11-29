@@ -111,37 +111,10 @@
   }
 }
 
-.antenna {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: zbAntenna 2.8s ease-in-out infinite;
-}
 
-@keyframes zbAntenna {
-  0%,
-  100% {
-    transform: rotate(-6deg);
-  }
-  50% {
-    transform: rotate(6deg);
-  }
-}
 
-.bulb {
-  fill: var(--zb-violet);
-  animation: zbBulb 2.2s ease-in-out infinite;
-}
 
-@keyframes zbBulb {
-  50% {
-    fill: #f3c47c;
-  }
-}
 
-.finLight {
-  fill: var(--zb-violet);
-  opacity: 0.85;
-}
 
 .cheek {
   fill: #ff9cc0;
@@ -261,23 +234,64 @@
   opacity: 1;
 }
 
-.hand {
+
+
+
+.joint {
+  fill: var(--zb-violet);
+  opacity: 0.9;
+}
+
+.rim {
+  stroke: rgba(169, 140, 255, 0.55);
+}
+
+/* the blade-wings flutter a little, all the time */
+.wing {
   transform-box: fill-box;
-  transform-origin: center;
-  animation: zbHand 3.4s ease-in-out infinite;
+  animation: zbFlutter 1.6s ease-in-out infinite;
 }
 
-.handR {
-  animation-delay: -1.7s;
+.wingL {
+  transform-origin: 100% 100%;
 }
 
-@keyframes zbHand {
+.wingR {
+  transform-origin: 0% 100%;
+  animation-delay: -0.8s;
+}
+
+@keyframes zbFlutter {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
   50% {
-    transform: translateY(-4px);
+    transform: rotate(var(--flap, 6deg));
   }
 }
 
+.wingR {
+  --flap: -6deg;
+}
+
 /* ---------------------------------------------------------------- gestures */
+
+/* a wave is a flap of both wings, fast */
+.bot[data-gesture="wave"] .wing,
+.bot[data-gesture="dance"] .wing {
+  animation-duration: 0.24s;
+}
+
+.bot[data-gesture="wave"] .wingL,
+.bot[data-gesture="dance"] .wingL {
+  --flap: 22deg;
+}
+
+.bot[data-gesture="wave"] .wingR,
+.bot[data-gesture="dance"] .wingR {
+  --flap: -22deg;
+}
 
 .bot[data-gesture="spin"] .float {
   animation: zbSpin 0.9s var(--ease-out);
@@ -301,24 +315,7 @@
   }
 }
 
-.bot[data-gesture="wave"] .handR {
-  animation: zbWave 1.2s ease-in-out;
-}
 
-@keyframes zbWave {
-  0%,
-  100% {
-    transform: none;
-  }
-  20%,
-  60% {
-    transform: translate(-6px, -34px) rotate(-25deg);
-  }
-  40%,
-  80% {
-    transform: translate(4px, -38px) rotate(20deg);
-  }
-}
 
 .bot[data-gesture="nod"] .float {
   animation: zbNod 0.9s ease-in-out;
@@ -353,15 +350,7 @@
   }
 }
 
-.bot[data-gesture="dance"] .hand {
-  animation: zbHandsUp 0.33s ease-in-out 4 alternate;
-}
 
-@keyframes zbHandsUp {
-  to {
-    transform: translateY(-22px);
-  }
-}
 
 .bot[data-gesture="shock"] .float {
   animation: zbJump 0.55s var(--ease-out);
@@ -764,9 +753,7 @@
   .bot,
   .float,
   .thrust,
-  .antenna,
-  .bulb,
-  .hand,
+  .wing,
   .eyeIdle rect,
   .chat,
   .hello {

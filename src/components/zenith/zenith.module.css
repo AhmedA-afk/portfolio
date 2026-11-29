@@ -1701,3 +1701,61 @@
     padding-bottom: 96px;
   }
 }
+
+/* ---------------------------------------------------------------- scene windows beside a chapter's title */
+
+.headRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+  gap: 6vw;
+  align-items: end;
+  margin-bottom: 9vh;
+}
+
+.headRow .chapterHead {
+  margin-bottom: 0;
+}
+
+/* an arched window onto one of his illustrations, the drone included */
+.scene {
+  position: relative;
+  aspect-ratio: 504 / 452;
+  margin: 0;
+  border-radius: 190px 190px 4px 4px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgba(242, 238, 255, 0.22),
+    0 0 0 10px rgba(242, 238, 255, 0.03),
+    0 40px 110px rgba(0, 0, 0, 0.55);
+}
+
+.scene img {
+  object-fit: cover;
+  transition: transform 1.4s var(--ease-out);
+}
+
+.scene:hover img {
+  transform: scale(1.04);
+}
+
+.scene figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 40px 18px 14px;
+  background: linear-gradient(transparent, rgba(10, 7, 20, 0.85));
+  font: italic 400 15px/1.3 var(--serif);
+  color: var(--ink);
+}
+
+@media (max-width: 860px) {
+  .headRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .scene {
+    width: min(100%, 340px);
+  }
+}

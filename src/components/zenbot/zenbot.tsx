@@ -55,181 +55,209 @@ const subscribeShown = (f: () => void) => {
   };
 };
 
-/** The bot itself: a helmet with a visor, two eyes that change with the mood, an antenna, fins and two small hands. */
+/**
+ * The bot, drawn after the drone in Ahmed's character sheets: a round white shell, a big dark face screen with
+ * glowing violet eyes, two angled blade-wings, little side joints and a thruster underneath.
+ */
 function Bot({ face }: { face: Face }) {
   return (
     <svg viewBox="0 0 120 120" className={b.svg} aria-hidden="true">
       <defs>
-        <radialGradient id="zb-shell" cx="38%" cy="30%" r="80%">
+        <radialGradient id="zb-shell" cx="36%" cy="28%" r="85%">
           <stop offset="0" stopColor="#ffffff" />
-          <stop offset="0.55" stopColor="#e7e2f4" />
-          <stop offset="1" stopColor="#a9a1c4" />
+          <stop offset="0.5" stopColor="#e9e5f5" />
+          <stop offset="1" stopColor="#9d95bd" />
         </radialGradient>
-        <linearGradient id="zb-visor" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#231c35" />
-          <stop offset="1" stopColor="#0d0a16" />
+        <linearGradient id="zb-blade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#e6e1f3" />
+          <stop offset="1" stopColor="#857cab" />
         </linearGradient>
+        <radialGradient id="zb-screen" cx="40%" cy="32%" r="80%">
+          <stop offset="0" stopColor="#2a2040" />
+          <stop offset="1" stopColor="#0a0712" />
+        </radialGradient>
         <radialGradient id="zb-thrust" cx="50%" cy="50%" r="50%">
-          <stop offset="0" stopColor="#c7b6ff" stopOpacity="0.9" />
+          <stop offset="0" stopColor="#c7b6ff" stopOpacity="0.95" />
           <stop offset="1" stopColor="#6a4cff" stopOpacity="0" />
         </radialGradient>
       </defs>
-      {/* thruster glow under it */}
+      {/* thruster glow */}
       <ellipse
         className={b.thrust}
         cx="60"
-        cy="108"
-        rx="20"
-        ry="7"
+        cy="112"
+        rx="13"
+        ry="6"
         fill="url(#zb-thrust)"
       />
-      {/* antenna */}
-      <g className={b.antenna}>
-        <line
-          x1="60"
-          y1="18"
-          x2="60"
-          y2="6"
-          stroke="#a9a1c4"
-          strokeWidth="2.4"
-          strokeLinecap="round"
+      {/* the blade-wings, behind the shell */}
+      <g className={`${b.wing} ${b.wingL}`}>
+        <path
+          d="M39 37 L9 1 L23 5 L36 23 Z"
+          fill="url(#zb-blade)"
+          stroke="#a98cff"
+          strokeWidth="1.1"
+          strokeLinejoin="round"
         />
-        <circle cx="60" cy="5" r="4" className={b.bulb} />
+        <path d="M34 31 L14 5" stroke="rgba(106,76,255,0.55)" strokeWidth="1" />
       </g>
-      {/* fins */}
-      <rect x="9" y="44" width="12" height="26" rx="6" fill="#d9d3ea" />
-      <rect x="99" y="44" width="12" height="26" rx="6" fill="#d9d3ea" />
-      <rect
-        x="12"
-        y="50"
-        width="3"
-        height="14"
-        rx="1.5"
-        className={b.finLight}
+      <g className={`${b.wing} ${b.wingR}`}>
+        <path
+          d="M81 37 L111 1 L97 5 L84 23 Z"
+          fill="url(#zb-blade)"
+          stroke="#a98cff"
+          strokeWidth="1.1"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M86 31 L106 5"
+          stroke="rgba(106,76,255,0.55)"
+          strokeWidth="1"
+        />
+      </g>
+      <circle
+        cx="38"
+        cy="35"
+        r="5"
+        fill="#cfc8e2"
+        stroke="#8d84ad"
+        strokeWidth="0.8"
       />
-      <rect
-        x="105"
-        y="50"
-        width="3"
-        height="14"
-        rx="1.5"
-        className={b.finLight}
+      <circle
+        cx="82"
+        cy="35"
+        r="5"
+        fill="#cfc8e2"
+        stroke="#8d84ad"
+        strokeWidth="0.8"
       />
-      {/* head */}
-      <circle cx="60" cy="57" r="41" fill="url(#zb-shell)" />
+      {/* the shell */}
+      <circle cx="60" cy="62" r="39" fill="url(#zb-shell)" />
       <path
-        d="M24 44 Q60 26 96 44"
+        d="M24 52 Q60 30 96 52"
         fill="none"
-        stroke="rgba(120,108,160,0.35)"
-        strokeWidth="1.2"
+        stroke="rgba(120,108,160,0.3)"
+        strokeWidth="1.1"
       />
-      {/* visor */}
+      {/* side joints */}
+      <rect x="16" y="54" width="9" height="18" rx="4.5" fill="#c4bcd9" />
+      <rect x="95" y="54" width="9" height="18" rx="4.5" fill="#c4bcd9" />
       <rect
-        x="24"
-        y="40"
-        width="72"
-        height="36"
-        rx="18"
-        fill="url(#zb-visor)"
+        x="18.5"
+        y="58"
+        width="3"
+        height="10"
+        rx="1.5"
+        className={b.joint}
+      />
+      <rect
+        x="98.5"
+        y="58"
+        width="3"
+        height="10"
+        rx="1.5"
+        className={b.joint}
+      />
+      {/* the face screen */}
+      <circle cx="60" cy="64" r="27" fill="url(#zb-screen)" />
+      <circle
+        cx="60"
+        cy="64"
+        r="27"
+        fill="none"
+        className={b.rim}
+        strokeWidth="1.6"
       />
       <path
-        d="M33 45 Q52 41 70 43"
-        stroke="rgba(255,255,255,0.18)"
+        d="M44 50 Q54 43 66 44"
+        stroke="rgba(255,255,255,0.16)"
         strokeWidth="2"
         fill="none"
         strokeLinecap="round"
       />
       {/* cheeks */}
-      <ellipse className={b.cheek} cx="31" cy="80" rx="7" ry="3.5" />
-      <ellipse className={b.cheek} cx="89" cy="80" rx="7" ry="3.5" />
-      {/* eyes: one group per mood, the visible one picked by data-face on the wrapper */}
+      <ellipse className={b.cheek} cx="42" cy="75" rx="5" ry="2.6" />
+      <ellipse className={b.cheek} cx="78" cy="75" rx="5" ry="2.6" />
+      {/* eyes: one group per mood, the visible one picked by data-face */}
       <g className={b.eyes} data-face={face}>
         <g className={b.eyeIdle}>
-          <rect x="41" y="50" width="11" height="16" rx="5.5" />
-          <rect x="68" y="50" width="11" height="16" rx="5.5" />
+          <rect x="46" y="56" width="8" height="12" rx="4" />
+          <rect x="66" y="56" width="8" height="12" rx="4" />
         </g>
         <g
           className={b.eyeHappy}
           fill="none"
-          strokeWidth="4.5"
+          strokeWidth="3.6"
           strokeLinecap="round"
         >
-          <path d="M40 62 Q46.5 52 53 62" />
-          <path d="M67 62 Q73.5 52 80 62" />
+          <path d="M44.5 66 Q50 57 55.5 66" />
+          <path d="M64.5 66 Q70 57 75.5 66" />
         </g>
         <g className={b.eyeCurious}>
-          <rect x="42" y="53" width="10" height="12" rx="5" />
-          <rect x="66" y="47" width="14" height="20" rx="7" />
+          <rect x="46.5" y="58" width="7" height="9" rx="3.5" />
+          <rect x="65" y="53.5" width="10" height="15" rx="5" />
         </g>
         <g className={b.eyeShock}>
-          <circle cx="46.5" cy="57" r="8" />
-          <circle cx="73.5" cy="57" r="8" />
-          <circle cx="46.5" cy="57" r="3" className={b.pupil} />
-          <circle cx="73.5" cy="57" r="3" className={b.pupil} />
+          <circle cx="50" cy="62" r="6.2" />
+          <circle cx="70" cy="62" r="6.2" />
+          <circle cx="50" cy="62" r="2.4" className={b.pupil} />
+          <circle cx="70" cy="62" r="2.4" className={b.pupil} />
         </g>
         <g
           className={b.eyeSleep}
           fill="none"
-          strokeWidth="3.5"
+          strokeWidth="3"
           strokeLinecap="round"
         >
-          <path d="M40 60 Q46.5 64 53 60" />
-          <path d="M67 60 Q73.5 64 80 60" />
+          <path d="M45 63 Q50 66.5 55 63" />
+          <path d="M65 63 Q70 66.5 75 63" />
         </g>
         <g className={b.eyeLove}>
-          <path d="M46.5 66 L39.5 58.5 A4 4 0 0 1 46.5 53.5 A4 4 0 0 1 53.5 58.5 Z" />
-          <path d="M73.5 66 L66.5 58.5 A4 4 0 0 1 73.5 53.5 A4 4 0 0 1 80.5 58.5 Z" />
+          <path d="M50 69 L44.5 63 A3.2 3.2 0 0 1 50 59 A3.2 3.2 0 0 1 55.5 63 Z" />
+          <path d="M70 69 L64.5 63 A3.2 3.2 0 0 1 70 59 A3.2 3.2 0 0 1 75.5 63 Z" />
         </g>
         <g className={b.eyeWink}>
           <path
-            d="M40 60 Q46.5 53 53 60"
+            d="M44.5 64 Q50 57.5 55.5 64"
             fill="none"
-            strokeWidth="4"
+            strokeWidth="3.4"
             strokeLinecap="round"
           />
-          <rect x="68" y="50" width="11" height="16" rx="5.5" />
+          <rect x="66" y="56" width="8" height="12" rx="4" />
         </g>
         <g
           className={b.eyeDizzy}
           fill="none"
-          strokeWidth="2.6"
+          strokeWidth="2.2"
           strokeLinecap="round"
         >
-          <path d="M46.5 57 m-1 0 a1.5 1.5 0 1 1 2 1 a3.5 3.5 0 1 1 -4.5 -3.5 a5.5 5.5 0 1 1 7 6.5" />
-          <path d="M73.5 57 m-1 0 a1.5 1.5 0 1 1 2 1 a3.5 3.5 0 1 1 -4.5 -3.5 a5.5 5.5 0 1 1 7 6.5" />
+          <path d="M50 62 m-1 0 a1.2 1.2 0 1 1 1.6 0.8 a2.8 2.8 0 1 1 -3.6 -2.8 a4.4 4.4 0 1 1 5.6 5.2" />
+          <path d="M70 62 m-1 0 a1.2 1.2 0 1 1 1.6 0.8 a2.8 2.8 0 1 1 -3.6 -2.8 a4.4 4.4 0 1 1 5.6 5.2" />
         </g>
         <g className={b.eyeSad}>
-          <path d="M41 56 L52 53 L52 66 Q46.5 70 41 66 Z" />
-          <path d="M68 53 L79 56 L79 66 Q73.5 70 68 66 Z" />
+          <path d="M45.5 60 L54.5 57.5 L54.5 68 Q50 71 45.5 68 Z" />
+          <path d="M65.5 57.5 L74.5 60 L74.5 68 Q70 71 65.5 68 Z" />
         </g>
         <g className={b.eyeThink}>
-          <rect x="39" y="47" width="10" height="14" rx="5" />
-          <rect x="65" y="47" width="10" height="14" rx="5" />
+          <rect x="44" y="53" width="7.5" height="11" rx="3.75" />
+          <rect x="63" y="53" width="7.5" height="11" rx="3.75" />
         </g>
       </g>
       {/* mouth, for a few moods */}
       <path
         className={b.mouthHappy}
-        d="M54 70 Q60 74 66 70"
+        d="M55.5 74 Q60 77.5 64.5 74"
         fill="none"
-        strokeWidth="2.2"
+        strokeWidth="2"
         strokeLinecap="round"
       />
-      <circle className={b.mouthShock} cx="60" cy="71" r="2.6" />
-      {/* hands */}
-      <circle
-        className={`${b.hand} ${b.handL}`}
-        cx="15"
-        cy="92"
-        r="7.5"
-        fill="url(#zb-shell)"
-      />
-      <circle
-        className={`${b.hand} ${b.handR}`}
-        cx="105"
-        cy="92"
-        r="7.5"
-        fill="url(#zb-shell)"
+      <circle className={b.mouthShock} cx="60" cy="75" r="2.2" />
+      {/* the thruster */}
+      <path
+        d="M53 99 L67 99 L62.5 107 L57.5 107 Z"
+        fill="#c9c2dd"
+        stroke="#8d84ad"
+        strokeWidth="0.8"
       />
     </svg>
   );
