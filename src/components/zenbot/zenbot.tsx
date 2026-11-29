@@ -338,8 +338,10 @@ export function Zenbot() {
       window.sessionStorage.setItem("zenbot-hello", "1");
     } catch {}
     if (seen) return;
+    // on a phone the bubble sits over the text, so it says hello briefly
+    const small = window.matchMedia("(max-width: 640px)").matches;
     const a = window.setTimeout(() => setHello(true), 2200);
-    const c = window.setTimeout(() => setHello(false), 9000);
+    const c = window.setTimeout(() => setHello(false), small ? 6200 : 9000);
     return () => {
       window.clearTimeout(a);
       window.clearTimeout(c);
@@ -487,9 +489,11 @@ export function Zenbot() {
             window.sessionStorage.setItem("zenbot-quips", JSON.stringify(seen));
           } catch {}
           const [text, g] = QUIPS[id];
+          act(g);
+          // phones get the gesture without the bubble: there it would sit on the text
+          if (window.matchMedia("(max-width: 640px)").matches) continue;
           window.clearTimeout(hideT);
           setQuip(text);
-          act(g);
           hideT = window.setTimeout(() => setQuip(null), 4600);
         }
       },

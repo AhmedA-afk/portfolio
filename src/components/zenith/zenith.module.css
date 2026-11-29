@@ -122,8 +122,20 @@
   transition: background-color 0.4s;
 }
 
-.root[data-scrolled="true"] .top {
-  background: linear-gradient(rgba(10, 7, 20, 0.72), rgba(10, 7, 20, 0));
+/* once scrolled, a band of night behind the bar that fades out below it, so titles pass under cleanly */
+.top::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -44px;
+  background: linear-gradient(rgba(10, 7, 20, 0.94), rgba(10, 7, 20, 0.86) 58%, rgba(10, 7, 20, 0));
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+
+.root[data-scrolled="true"] .top::before {
+  opacity: 1;
 }
 
 .mark {

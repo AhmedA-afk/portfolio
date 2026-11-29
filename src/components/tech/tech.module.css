@@ -1511,3 +1511,12 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* phones: the section picker moves to the left corner, leaving the right one to Zenbot and its dock */
+@media (max-width: 640px) {
+  .jump {
+    left: 14px;
+    bottom: 21px;
+    transform: none;
+  }
+}
