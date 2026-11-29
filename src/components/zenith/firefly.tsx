@@ -25,10 +25,20 @@ export function Firefly() {
     const target = { x: -100, y: -100 };
     let raf = 0;
     let shown = false;
+    // the system pointer is hidden here, so the firefly shows what's clickable: a halo over links and buttons
+    let hot = false;
     const move = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       target.x = e.clientX;
       target.y = e.clientY;
+      const over = (e.target as Element | null)?.closest?.(
+        "a, button, [role=button], [role=option], label, summary, select",
+      );
+      if (!!over !== hot) {
+        hot = !!over;
+        if (hot) el.setAttribute("data-hot", "");
+        else el.removeAttribute("data-hot");
+      }
       if (!shown) {
         shown = true;
         el.setAttribute("data-on", "");
