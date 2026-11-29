@@ -31,6 +31,23 @@ type Face =
 type Msg = { role: "user" | "bot"; text: string };
 
 const KEY_SHOWN = "zenbot";
+
+/** What Zenbot says the first time a chapter comes into view (once per visit). */
+const QUIPS: Record<string, [string, Gesture]> = {
+  journey: ["Scroll and the years go by sideways. Don't ask me how.", "wave"],
+  flagship: ["That's the flagship! My cousin Retty lives in there.", "dance"],
+  expertise: ["Point at a layer. They come apart. On purpose.", "think"],
+  writing: ["He writes too. I mostly beep.", "nod"],
+  connect: ["Hold to send. I won't read it. Much.", "wink"],
+  sketches: ["He drew that. I can't even hold a pencil.", "love"],
+  sketchbook: ["Point at one to see the real paper.", "nod"],
+  poems: ["Click a lantern. Maybe keep tissues near.", "love"],
+  books: ["Kafka on the Shore. Heavy reading for a light robot.", "think"],
+  music: ["Tune in. I'll dance, I promise.", "dance"],
+  frames: ["Anime night! Okay, morning.", "spin"],
+  chess: ["Chess! I'm calm. I'm perfectly calm.", "shock"],
+  letters: ["Write something nice. He reads these.", "wave"],
+};
 const KEY_CHAT = "zenbot-chat";
 
 // the summoned state lives in localStorage; read it through a tiny store so React never sets state in an effect
@@ -443,6 +460,54 @@ export function Zenbot() {
     return () => window.removeEventListener("keydown", key);
   }, [act, mood]);
 
+  // a word about each chapter, the first time it comes into view
+  const [quip, setQuip] = useState<string | null>(null);
+  const openNow = useRef(false);
+  useEffect(() => {
+    openNow.current = open;
+  }, [open]);
+  useEffect(() => {
+    if (!shown) return;
+    let seen: string[] = [];
+    try {
+      seen = JSON.parse(window.sessionStorage.getItem("zenbot-quips") ?? "[]");
+    } catch {}
+    let hideT = 0;
+    let lastAt = 0;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const id = e.target.id;
+          if (!e.isIntersecting || seen.includes(id) || openNow.current)
+            continue;
+          if (performance.now() - lastAt < 6000) continue; // not chatty
+          lastAt = performance.now();
+          seen = [...seen, id];
+          try {
+            window.sessionStorage.setItem("zenbot-quips", JSON.stringify(seen));
+          } catch {}
+          const [text, g] = QUIPS[id];
+          window.clearTimeout(hideT);
+          setQuip(text);
+          act(g);
+          hideT = window.setTimeout(() => setQuip(null), 4600);
+        }
+      },
+      { threshold: 0.35 },
+    );
+    const t = window.setTimeout(() => {
+      Object.keys(QUIPS).forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) io.observe(el);
+      });
+    }, 1500);
+    return () => {
+      window.clearTimeout(t);
+      window.clearTimeout(hideT);
+      io.disconnect();
+    };
+  }, [shown, path, act]);
+
   // Z toggles it, Escape closes the chat
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -646,9 +711,9 @@ export function Zenbot() {
               </span>
             )}
           </div>
-          {hello && !open && (
-            <p className={b.hello} role="status">
-              Hi! I&apos;m Zenbot. Ask me anything about Ahmed.
+          {!open && (hello || quip) && (
+            <p className={b.hello} role="status" key={quip ?? "hello"}>
+              {quip ?? "Hi! I'm Zenbot. Ask me anything about Ahmed."}
             </p>
           )}
         </div>

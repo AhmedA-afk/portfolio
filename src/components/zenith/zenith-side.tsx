@@ -39,6 +39,17 @@ function mins(hhmm: string) {
 }
 const NIGHT = mins("06:30"); // 690 minutes from dusk to dawn
 
+/** names for the visitor's constellations, from lines of his poems */
+const CONSTELLATIONS = [
+  "the scarlet shadow",
+  "the fleeting moment",
+  "the stars we were among",
+  "a person, then a poem",
+  "the rose-tinted clouds",
+  "a caressing tulip",
+  "the brightest flames",
+];
+
 function fmt(m: number) {
   const t = (19 * 60 + Math.round(m)) % (24 * 60);
   return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
@@ -59,6 +70,7 @@ export function ZenithSide() {
   const [section, setSection] = useState("top");
   const [stars, setStars] = useState(0);
   const [wish, setWish] = useState(0);
+  const [named, setNamed] = useState<string | null>(null);
   const dest = useRef("/");
 
   // sound needs a gesture first; then the night is quietly there (crickets, air), under everything
@@ -212,12 +224,20 @@ export function ZenithSide() {
         onStar={(n) => {
           setStars(n);
           playSample("chime", 0.35);
+          // every third line, the sky names what you drew, after a phrase from his poems
+          if (n % 3 === 0)
+            setNamed(CONSTELLATIONS[(n / 3 - 1) % CONSTELLATIONS.length]);
         }}
         onWish={() => {
           setWish((w) => w + 1);
           playSample("chime", 0.6);
         }}
       />
+      {named && (
+        <p key={named} className={z.wish} role="status">
+          You drew <em>{named}</em>.
+        </p>
+      )}
       {wish > 0 && (
         <p key={wish} className={z.wish} role="status">
           You caught a shooting star. Make a wish.
