@@ -109,6 +109,7 @@ export async function POST(req: Request) {
   ];
   let upstream: Response | null = null;
   let lastStatus = 0;
+  let lastCode = "";
   for (const model of models) {
     const r = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`,
@@ -124,15 +125,34 @@ export async function POST(req: Request) {
     }
     lastStatus = r.status;
     const detail = await r.text().catch(() => "");
+    // Google's own code for what went wrong (API_KEY_INVALID, NOT_FOUND, ...): never the key itself
+    let code = "";
+    try {
+      const err = (
+        JSON.parse(detail) as {
+          error?: { status?: string; details?: { reason?: string }[] };
+        }
+      ).error;
+      code = err?.details?.find((d) => d.reason)?.reason ?? err?.status ?? "";
+    } catch {}
+    lastCode = code.replace(/[^A-Z_]/g, "").slice(0, 40);
     console.error(
       `zenbot: ${model} answered ${r.status}: ${detail.slice(0, 300)}`,
     );
-    // only a missing model is worth trying the next one for; a bad key or quota won't get better
-    if (r.status !== 404) break;
+    // a missing model, or a request this model refuses, is worth the next one; a bad key or quota won't get better
+    if (
+      r.status === 404 ||
+      (r.status === 400 && lastCode !== "API_KEY_INVALID")
+    )
+      continue;
+    break;
   }
   if (!upstream?.body)
     return Response.json(
-      { offline: true, reason: `upstream ${lastStatus}` },
+      {
+        offline: true,
+        reason: `upstream ${lastStatus}${lastCode ? ` ${lastCode}` : ""}`,
+      },
       { status: 502 },
     );
 
