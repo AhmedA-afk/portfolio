@@ -391,7 +391,7 @@ export function Kazuha() {
             <span>
               {done
                 ? "Drawn. Move to stir the leaves, click for a gust."
-                : `Drawing… ${pct}%`}
+                : `${pct < 30 ? "The frame and the first lines" : pct < 62 ? "Outlines: the mask, the hair, the hands" : "Shading: the kimono and its maple leaves"} · ${pct}%`}
             </span>
           </p>
         </div>

@@ -1882,3 +1882,31 @@
     transform: translate(-50%, -6px);
   }
 }
+
+/* a small equaliser beside the station while it plays */
+.eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 0.62em;
+  margin-left: 14px;
+  vertical-align: baseline;
+}
+
+.eq i {
+  width: 4px;
+  height: 100%;
+  background: var(--gold);
+  transform-origin: bottom;
+  animation: eq 0.8s ease-in-out infinite alternate;
+  animation-delay: calc(var(--n) * -0.19s);
+}
+
+@keyframes eq {
+  0% {
+    transform: scaleY(0.2);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}

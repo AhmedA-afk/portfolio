@@ -15,6 +15,7 @@
 }
 
 .scene {
+  --explode: 1;
   position: relative;
   height: clamp(440px, 64vh, 640px);
   perspective: 2200px;
@@ -48,7 +49,7 @@
     linear-gradient(90deg, rgba(21, 17, 29, 0.05) 1px, transparent 1px) 0 0 / 18px 18px,
     rgba(250, 249, 253, 0.88);
   border: 2px solid #15111d;
-  transform: translateZ(calc(var(--i) * var(--zgap)));
+  transform: translateZ(calc(var(--i) * var(--zgap) * var(--explode)));
   transition:
     transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
     background-color 0.4s,
@@ -60,7 +61,7 @@
   background: #6a4cff;
   border-color: #6a4cff;
   color: #fff;
-  transform: translateZ(calc(var(--i) * var(--zgap) + 34px));
+  transform: translateZ(calc(var(--i) * var(--zgap) * var(--explode) + 34px * var(--explode)));
   box-shadow: 0 0 0 6px rgba(106, 76, 255, 0.18);
 }
 

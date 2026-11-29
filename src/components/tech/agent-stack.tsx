@@ -112,6 +112,32 @@ export function AgentStack() {
     };
   }, []);
 
+  // the assembly comes apart as it scrolls into view: plates start stacked flat and separate into the exploded view
+  const scene = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = scene.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.75)));
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.style.setProperty("--explode", eased.toFixed(3));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
   const pick = (n: number) => {
     touched.current = true;
     if (n !== on) tick(0.7 + n * 0.08);
@@ -121,7 +147,7 @@ export function AgentStack() {
 
   return (
     <div ref={root} className={a.wrap} data-reveal>
-      <div className={a.scene} aria-hidden="true">
+      <div ref={scene} className={a.scene} aria-hidden="true">
         <div className={a.stack} data-on={on}>
           {LAYERS.map((l, i) => (
             <div

@@ -75,7 +75,16 @@ export function Radio() {
               FM · station {String(st + 1).padStart(2, "0")} of {N}
             </span>
           </p>
-          <p className={z.stationName}>{p.name}</p>
+          <p className={z.stationName}>
+            {p.name}
+            {on && (
+              <span className={z.eq} aria-hidden="true">
+                {[0, 1, 2, 3, 4].map((n) => (
+                  <i key={n} style={{ "--n": n } as React.CSSProperties} />
+                ))}
+              </span>
+            )}
+          </p>
           <div className={z.radioActions}>
             <button
               type="button"
