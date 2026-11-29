@@ -1910,3 +1910,8 @@
     transform: scaleY(1);
   }
 }
+
+/* beside the drawing the column is narrow: keep the title to two lines on big screens */
+.kazuhaText .chapterTitle {
+  font-size: clamp(48px, 5.4vw, 96px);
+}
