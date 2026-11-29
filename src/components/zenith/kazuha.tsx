@@ -120,6 +120,8 @@ export function Kazuha() {
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [pct, setPct] = useState(0);
+  // the drawing without its motion: the photographed fallback, or reduced motion. No leaves either way.
+  const [still, setStill] = useState(false);
 
   useEffect(() => {
     // three.js loads after the page is up (see the night sky)
@@ -132,6 +134,7 @@ export function Kazuha() {
       .catch(() => {
         // three.js didn't arrive: show the photographed drawing, as when WebGL is missing
         section.current?.setAttribute("data-fallback", "");
+        if (!dead) setStill(true);
       });
     return () => {
       dead = true;
@@ -145,6 +148,7 @@ export function Kazuha() {
       const reduce = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
+      if (reduce) setStill(true);
       let renderer: T.WebGLRenderer;
       try {
         renderer = new THREE.WebGLRenderer({
@@ -155,6 +159,7 @@ export function Kazuha() {
         });
       } catch {
         sec.setAttribute("data-fallback", "");
+        setStill(true);
         return;
       }
       renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
@@ -253,13 +258,14 @@ export function Kazuha() {
         ptr.has = true;
       };
       let gust = 0;
-      const onDown = (ev: PointerEvent) => {
-        if (!sec.contains(ev.target as Node)) return;
+      // a click or a tap sends a gust (a swipe through the section isn't one), once there are leaves to blow
+      const onDown = (ev: MouseEvent) => {
+        if (!sec.contains(ev.target as Node) || inkU.uP.value < 0.72) return;
         gust = 1;
         playSample("leaves", 0.5);
       };
       sec.addEventListener("pointermove", onMove);
-      window.addEventListener("pointerdown", onDown);
+      window.addEventListener("click", onDown);
 
       const size = () => {
         const w = cv.clientWidth;
@@ -355,7 +361,7 @@ export function Kazuha() {
         io.disconnect();
         ro.disconnect();
         sec.removeEventListener("pointermove", onMove);
-        window.removeEventListener("pointerdown", onDown);
+        window.removeEventListener("click", onDown);
         tex.dispose();
         leafMat.map?.dispose();
         leafMat.dispose();
@@ -407,12 +413,14 @@ export function Kazuha() {
           <p className={z.drawn} aria-hidden="true">
             <span
               className={z.drawnBar}
-              style={{ "--p": pct / 100 } as React.CSSProperties}
+              style={{ "--p": still ? 1 : pct / 100 } as React.CSSProperties}
             />
             <span>
-              {done
-                ? "Drawn. Move to stir the leaves, click for a gust."
-                : `${pct < 30 ? "The frame and the first lines" : pct < 62 ? "Outlines: the mask, the hair, the hands" : "Shading: the kimono and its maple leaves"} · ${pct}%`}
+              {still
+                ? "Drawn, in graphite."
+                : done
+                  ? "Drawn. Move to stir the leaves, click for a gust."
+                  : `${pct < 30 ? "The frame and the first lines" : pct < 62 ? "Outlines: the mask, the hair, the hands" : "Shading: the kimono and its maple leaves"} · ${pct}%`}
             </span>
           </p>
         </div>

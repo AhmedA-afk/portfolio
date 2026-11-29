@@ -19,6 +19,8 @@ export function Radio() {
   const [on, setOn] = useState(false);
   const band = useRef<HTMLDivElement>(null);
   const drag = useRef(false);
+  // on touch: a tap tunes, a sideways drag tunes as it goes, an up-and-down swipe is just the page scrolling
+  const touch = useRef<{ x: number; y: number } | null>(null);
   const p = playlists[st];
   const N = playlists.length;
 
@@ -131,12 +133,44 @@ export function Radio() {
           aria-valuetext={p.name}
           style={{ "--st": st / (N - 1) } as React.CSSProperties}
           onPointerDown={(e) => {
+            if (e.pointerType !== "mouse") {
+              touch.current = { x: e.clientX, y: e.clientY };
+              return;
+            }
             drag.current = true;
             e.currentTarget.setPointerCapture(e.pointerId);
             fromX(e.clientX);
           }}
-          onPointerMove={(e) => drag.current && fromX(e.clientX)}
-          onPointerUp={() => (drag.current = false)}
+          onPointerMove={(e) => {
+            if (drag.current) {
+              fromX(e.clientX);
+              return;
+            }
+            const t = touch.current;
+            if (!t) return;
+            const dx = Math.abs(e.clientX - t.x);
+            if (dx > 8 && dx > Math.abs(e.clientY - t.y)) {
+              drag.current = true;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              fromX(e.clientX);
+            }
+          }}
+          onPointerUp={(e) => {
+            const t = touch.current;
+            if (
+              t &&
+              !drag.current &&
+              Math.abs(e.clientX - t.x) < 8 &&
+              Math.abs(e.clientY - t.y) < 8
+            )
+              fromX(e.clientX);
+            touch.current = null;
+            drag.current = false;
+          }}
+          onPointerCancel={() => {
+            touch.current = null;
+            drag.current = false;
+          }}
           onKeyDown={(e) => {
             const step = {
               ArrowRight: 1,
@@ -335,19 +369,23 @@ export function Chess() {
   const plies = useMemo(() => replay(chess.game.moves), []);
   const [k, setK] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [inView, setInView] = useState(false);
   const board = useRef<HTMLDivElement>(null);
+  const moves = useRef<HTMLOListElement>(null);
   const last = plies.length - 1;
 
-  // start when the board comes into view
+  // start the first time the board comes into view; afterwards it only moves while it can be seen
   useEffect(() => {
     const el = board.current;
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
       return;
+    let started = false;
     const io = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting) {
+        setInView(e.isIntersecting);
+        if (e.isIntersecting && !started) {
+          started = true;
           setPlaying(true);
-          io.disconnect();
         }
       },
       { threshold: 0.5 },
@@ -356,8 +394,20 @@ export function Chess() {
     return () => io.disconnect();
   }, []);
 
+  // the current move stays in sight inside its little list (the list scrolls, never the page)
   useEffect(() => {
-    if (!playing) return;
+    const list = moves.current;
+    const on = list?.querySelector<HTMLElement>("li[data-on]");
+    if (!list || !on) return;
+    const lr = list.getBoundingClientRect();
+    const r = on.getBoundingClientRect();
+    if (r.top < lr.top) list.scrollTop -= lr.top - r.top + 6;
+    else if (r.bottom > lr.bottom) list.scrollTop += r.bottom - lr.bottom + 6;
+  }, [k]);
+
+  useEffect(() => {
+    // paused while the board is off screen, so the moves (and their sound) don't follow the visitor away
+    if (!playing || !inView) return;
     if (k >= last) {
       const t = window.setTimeout(() => setPlaying(false), 0);
       return () => window.clearTimeout(t);
@@ -370,7 +420,7 @@ export function Chess() {
       k === 0 ? 900 : 1050,
     );
     return () => window.clearTimeout(t);
-  }, [playing, k, last]);
+  }, [playing, inView, k, last]);
 
   const f = plies[k];
   const flip = chess.game.side === "black";
@@ -486,7 +536,7 @@ export function Chess() {
               →
             </button>
           </div>
-          <ol className={z.moves}>
+          <ol ref={moves} className={z.moves} data-lenis-prevent>
             {plies.slice(1).map((pl, n) =>
               n % 2 === 0 ? (
                 <li

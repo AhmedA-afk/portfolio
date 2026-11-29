@@ -66,7 +66,8 @@ export function Preloader({ onReveal, onDone }: { onReveal: () => void; onDone: 
       if (goal >= 1 && shown > 0.995) shown = 1;
       setP(shown);
       if (shown < 1) raf = requestAnimationFrame(tick);
-      else setPhase("decode");
+      // only from "load": a click may already have skipped ahead, and the curtain must not close again
+      else setPhase((ph) => (ph === "load" ? "decode" : ph));
     };
     raf = requestAnimationFrame(tick);
     return () => {

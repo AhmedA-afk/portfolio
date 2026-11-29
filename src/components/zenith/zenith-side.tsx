@@ -203,7 +203,8 @@ export function ZenithSide() {
       sky.current?.setTime(m / NIGHT);
       scrollM.current = m;
       // the land sinks away as the dawn footer rises with its own horizon
-      const foot = el.querySelector("footer");
+      // the dawn footer (the chess quote has a <footer> of its own, earlier on the page)
+      const foot = el.querySelector("footer[data-hour]");
       if (foot) {
         const top = foot.getBoundingClientRect().top;
         const vh = window.innerHeight;

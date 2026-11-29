@@ -55,11 +55,14 @@ export function HoldButton({
     const st = state.current;
     const dt = st.last ? t - st.last : 16;
     st.last = t;
-    st.p = st.holding ? Math.min(1, st.p + dt / HOLD_MS) : Math.max(0, st.p - dt / (HOLD_MS * 0.45));
+    st.p = st.holding
+      ? Math.min(1, st.p + dt / HOLD_MS)
+      : Math.max(0, st.p - dt / (HOLD_MS * 0.45));
     write(st.p);
     if (st.p >= 1 && !st.done) {
       st.done = true;
       st.holding = false;
+      st.raf = 0; // finished: a later reset must be able to start the loop again
       stopCharge.current();
       btn.current?.setAttribute("data-done", "true");
       onComplete();
@@ -85,7 +88,8 @@ export function HoldButton({
     if (state.current.holding) stopCharge.current();
     state.current.holding = false;
     btn.current?.removeAttribute("data-holding");
-    if (!state.current.raf && state.current.p > 0) state.current.raf = requestAnimationFrame(loop);
+    if (!state.current.raf && state.current.p > 0)
+      state.current.raf = requestAnimationFrame(loop);
   };
 
   return (
@@ -100,7 +104,11 @@ export function HoldButton({
       onPointerLeave={stop}
       onContextMenu={(e) => e.preventDefault()}
       onKeyDown={(e) => {
-        if ((e.key === "Enter" || e.key === " ") && !disabled && !state.current.done) {
+        if (
+          (e.key === "Enter" || e.key === " ") &&
+          !disabled &&
+          !state.current.done
+        ) {
           e.preventDefault();
           state.current.done = true;
           write(1);
@@ -119,7 +127,10 @@ export function HoldButton({
       </span>
       <span className={s.holdIcon} aria-hidden="true">
         <svg viewBox="0 0 40 40">
-          <path className={s.holdStar} d="M20 2 L22.4 17.6 L38 20 L22.4 22.4 L20 38 L17.6 22.4 L2 20 L17.6 17.6 Z" />
+          <path
+            className={s.holdStar}
+            d="M20 2 L22.4 17.6 L38 20 L22.4 22.4 L20 38 L17.6 22.4 L2 20 L17.6 17.6 Z"
+          />
         </svg>
       </span>
       <span className={s.holdTicks} aria-hidden="true" />

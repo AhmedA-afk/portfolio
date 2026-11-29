@@ -258,14 +258,15 @@ export function Flagship() {
   const stage = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState(-1);
 
+  // 4.2s on each screen, counted afresh whenever it changes (a click on a thumbnail included), in step with its bar
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(
+    const id = window.setTimeout(
       () => setShot((n) => (n + 1) % SHOTS.length),
       4200,
     );
-    return () => window.clearInterval(id);
-  }, []);
+    return () => window.clearTimeout(id);
+  }, [shot]);
 
   // the screen leans toward the pointer
   useEffect(() => {

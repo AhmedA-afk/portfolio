@@ -12,24 +12,38 @@ type Phase = "typing" | "search" | "results" | "out";
  * answers arrive with their similarity and a signal bar, then the next query. It is what he builds,
  * pointed at himself. Runs only while the half is at rest (level 2) and on screen; static otherwise.
  */
-export function RetrievalHud({ queries, running }: { queries: HudQuery[]; running: boolean }) {
+export function RetrievalHud({
+  queries,
+  running,
+}: {
+  queries: HudQuery[];
+  running: boolean;
+}) {
   const [i, setI] = useState(0);
   const [typed, setTyped] = useState(queries[0].q);
   const [phase, setPhase] = useState<Phase>("results");
   const reduce = useRef(false);
 
   useEffect(() => {
-    reduce.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    reduce.current = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
   }, []);
 
   useEffect(() => {
     if (!running || reduce.current) return;
     let alive = true;
     const timers: number[] = [];
-    const wait = (ms: number) => new Promise<void>((r) => timers.push(window.setTimeout(r, ms)));
+    const wait = (ms: number) =>
+      new Promise<void>((r) => timers.push(window.setTimeout(r, ms)));
 
     (async () => {
       let k = i;
+      // a restart can land mid-query: settle on the current one, complete with its results, before the pause
+      await wait(0);
+      if (!alive) return;
+      setTyped(queries[k].q);
+      setPhase("results");
       // let the current set breathe before moving on
       await wait(3400);
       while (alive) {
@@ -79,7 +93,10 @@ export function RetrievalHud({ queries, running }: { queries: HudQuery[]; runnin
 
       <ol className={s.rxHits} aria-label={`Results for ${cur.q}`}>
         {cur.hits.map(([text, score], n) => (
-          <li key={`${i}-${text}`} style={{ "--n": n, "--score": score } as React.CSSProperties}>
+          <li
+            key={`${i}-${text}`}
+            style={{ "--n": n, "--score": score } as React.CSSProperties}
+          >
             <span className={s.rxRank}>{String(n + 1).padStart(2, "0")}</span>
             <span className={s.rxText}>{text}</span>
             <span className={s.rxScore}>{score.toFixed(2)}</span>
@@ -89,7 +106,11 @@ export function RetrievalHud({ queries, running }: { queries: HudQuery[]; runnin
       </ol>
 
       <div className={s.rxFoot}>
-        <span>{phase === "search" || phase === "typing" ? "searching…" : `${cur.hits.length} results · cited`}</span>
+        <span>
+          {phase === "search" || phase === "typing"
+            ? "searching…"
+            : `${cur.hits.length} results · cited`}
+        </span>
         <span className={s.rxLive}>
           <i className={s.dot} aria-hidden="true" /> live
         </span>

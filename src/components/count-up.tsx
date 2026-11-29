@@ -24,10 +24,10 @@ export function CountUp({
   // on the pinned desktop timeline, numbers wait at zero until their stop is reached
   useEffect(() => {
     if (!numeric) return;
-    const pinned = window.matchMedia(
+    const mq = window.matchMedia(
       "(min-width: 900px) and (prefers-reduced-motion: no-preference)",
-    ).matches;
-    if (!pinned) {
+    );
+    if (!mq.matches) {
       done.current = true;
       return;
     }
@@ -35,7 +35,18 @@ export function CountUp({
     const t = window.setTimeout(() => {
       if (!done.current) setShown(value.replace(/\d/g, "0"));
     }, 0);
-    return () => window.clearTimeout(t);
+    // the timeline unpins (a narrower window, a rotated tablet): its numbers just show, they'd never count up now
+    const onChange = () => {
+      if (mq.matches) return;
+      done.current = true;
+      cancelAnimationFrame(raf.current);
+      setShown(value);
+    };
+    mq.addEventListener("change", onChange);
+    return () => {
+      window.clearTimeout(t);
+      mq.removeEventListener("change", onChange);
+    };
   }, [numeric, value]);
 
   // once a count starts it runs to the end, even if the timeline has already moved on

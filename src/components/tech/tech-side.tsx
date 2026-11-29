@@ -187,7 +187,8 @@ export function TechSide() {
     const spy = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
-          if (e.isIntersecting) setSection(e.target.id);
+          if (e.isIntersecting)
+            setSection((e.target as HTMLElement).dataset.spy ?? e.target.id);
         }),
       { rootMargin: "-45% 0px -50% 0px" },
     );
@@ -195,6 +196,10 @@ export function TechSide() {
       const el = document.getElementById(n.id);
       if (el) spy.observe(el);
     });
+    // the pinned timeline is part of the journey too (it has no id of its own)
+    document
+      .querySelectorAll<HTMLElement>("[data-spy]")
+      .forEach((el) => spy.observe(el));
     return () => {
       reveal.disconnect();
       spy.disconnect();
@@ -524,7 +529,11 @@ export function TechSide() {
         </section>
 
         {/* ------------------------------------------------ Journey: the timeline */}
-        <section className={t.journey} aria-labelledby="timeline-title">
+        <section
+          className={t.journey}
+          aria-labelledby="timeline-title"
+          data-spy="journey"
+        >
           <div ref={pin} className={t.pin}>
             <div className={t.journeyHead}>
               <div className={t.headLeft}>
