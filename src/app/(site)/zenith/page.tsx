@@ -1,5 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { ZenithSide } from "@/components/zenith/zenith-side";
+
+export const viewport: Viewport = { themeColor: "#0e0a16" };
 
 const title = "Zenith · Creative side";
 const description =
