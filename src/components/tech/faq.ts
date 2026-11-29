@@ -23,4 +23,16 @@ export const FAQ: [string, string][] = [
     "What is Relay?",
     "Relay is a full IT service desk Ahmed built to showcase Jev, TypeSafe's System One decision model: one decision runs through plain rules, an LLM and Jev side by side, with latency, tokens and cost for each.",
   ],
+  [
+    "What is LMVersity?",
+    "LMVersity is a free AI-engineering curriculum Ahmed built: 33 tracks and about 2,000 lessons, from LLM basics to production agents, including MCP, harness design, evals and agent skills. It lives at lmversity.com.",
+  ],
+  [
+    "Where did Ahmed Raza Ansari study?",
+    "He has a B.Tech in Computer Science from CHARUSAT (CSPIT), Anand (2022 to 2025, CGPA 9.15), and a diploma in Information Technology from Lukhdhirji Engineering College, Morbi (2019 to 2022, CGPA 9.30).",
+  ],
+  [
+    "What is Zenith?",
+    "Zenith is Ahmed's creative side, and his handle on Spotify and chess.com: pencil fan art (his favourite is Kaedehara Kazuha from Genshin Impact), a month of daily poems as @apoetry_aday, books, music and chess. It has its own page at ahmedansari.me/zenith.",
+  ],
 ];
