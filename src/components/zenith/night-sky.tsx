@@ -181,15 +181,18 @@ void main() {
   vec3 col = mix(uLow, uMid, smoothstep(0.0, 0.45, y));
   col = mix(col, uTop, smoothstep(0.4, 1.0, y));
 
-  // the milky way: a soft diagonal band of dust, only at night
+  // the milky way: a soft diagonal band of dust, only at night (and only where the band is, to spare phones)
   vec2 q = vec2(vUv.x * uRes.x / uRes.y, vUv.y);
   float band = exp(-pow((q.y - 0.35 - q.x * 0.32) * 3.2, 2.0));
-  float dust = fbm(q * 3.0 + vec2(uTime * 0.004, 0.0));
-  col += vec3(0.42, 0.36, 0.62) * band * dust * 0.22 * uNight;
-  col += vec3(0.6, 0.5, 0.9) * band * pow(fbm(q * 9.0), 3.0) * 0.18 * uNight;
+  if (uNight > 0.01 && band > 0.004) {
+    float dust = fbm(q * 3.0 + vec2(uTime * 0.004, 0.0));
+    col += vec3(0.42, 0.36, 0.62) * band * dust * 0.22 * uNight;
+    col += vec3(0.6, 0.5, 0.9) * band * pow(fbm(q * 9.0), 3.0) * 0.18 * uNight;
+  }
 
   // low mist near the horizon
-  col += vec3(0.5, 0.42, 0.6) * (1.0 - smoothstep(0.0, 0.22, y)) * fbm(q * 4.0 + uTime * 0.01) * 0.08;
+  if (y < 0.22)
+    col += vec3(0.5, 0.42, 0.6) * (1.0 - smoothstep(0.0, 0.22, y)) * fbm(q * 4.0 + uTime * 0.01) * 0.08;
 
   // the moon: a small crescent high in the sky, textured, with a soft halo. Kept small and high so it never sits
   // behind text as a bright disc.
@@ -198,7 +201,7 @@ void main() {
   float disc = 1.0 - smoothstep(r - 1.2, r + 1.2, d);
   float shade = 1.0 - smoothstep(r * 0.92 - 1.2, r * 0.92 + 1.2, length(px - uMoon - vec2(r * 0.62, r * 0.18)));
   float lit = disc * (1.0 - shade);
-  float tex = 0.78 + 0.22 * fbm((px - uMoon) / r * 1.8 + 3.0);
+  float tex = lit > 0.0 ? 0.78 + 0.22 * fbm((px - uMoon) / r * 1.8 + 3.0) : 1.0;
   col = mix(col, vec3(0.98, 0.95, 0.88) * tex, lit * uMoonA);
   col += vec3(0.75, 0.72, 0.95) * exp(-d / (r * 3.4)) * 0.22 * uMoonA;
 
