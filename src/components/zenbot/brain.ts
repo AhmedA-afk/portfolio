@@ -25,6 +25,8 @@ const RULES: Rule[] = [
     test: /secret|easter egg|hidden/i,
     say: [
       "Psst: press Z to hide me (rude), try the Konami code (fun), and on Zenith, click two stars to draw your own constellation.",
+      "On the technical side, press ⌘K (or /) and type sudo. On Zenith, catch a shooting star mid-flight for a wish. I didn't tell you.",
+      "Draw three lines on Zenith and the sky names your constellation after one of his poems. Also: ⌘K. Try coffee.",
     ],
     g: "wink",
   },

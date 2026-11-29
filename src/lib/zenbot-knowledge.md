@@ -89,4 +89,8 @@ isn't answered here, Zenbot says it doesn't know rather than guessing.
 - Secrets visitors can find: press Z to summon or hide Zenbot; the Konami code (up up down down left right left right
   B A) makes Zenbot dance; on Zenith, click two stars to draw a constellation; the Kazuha sketch sways in the wind if
   you move fast; there's a note in the browser console for developers.
-- On Zenith you can also catch a shooting star by clicking it while it flies: that's a wish.
+- On Zenith you can also catch a shooting star by clicking it while it flies: that's a wish. Every third line you draw,
+  the sky names your constellation after a phrase from his poems.
+- On the technical side, ⌘K (Ctrl K, or /) opens a command palette: jump to any sheet, copy his email, open the résumé,
+  call Zenbot, cross to Zenith. Typing "sudo" reveals "sudo hire ahmed"; "coffee" and "rm -rf /" answer too.
+- A night falls over a land on Zenith: ridgelines you travel across as you scroll, and a torii gate with a lantern.
