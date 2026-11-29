@@ -80,10 +80,10 @@ export function Prologue({ stars }: { stars: number }) {
         </p>
         <p className={z.invite} aria-live="polite">
           {stars === 0
-            ? "While you're here: click a star, then another, to draw your own constellation."
+            ? "While you're here: pick a star, then another, to draw your own constellation."
             : stars === 1
-              ? "One line drawn. Keep going: click empty sky to start a new one."
-              : `${stars} lines in your sky. They'll stay there all night.`}
+              ? "One line drawn. Keep going, or start a new one in empty sky."
+              : `${stars} lines in your sky. They'll still be there next time.`}
         </p>
       </div>
       <p className={z.scrollCue} aria-hidden="true">
