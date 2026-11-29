@@ -162,16 +162,20 @@ type Star = { x: number; y: number; depth: number };
 export function NightSky({
   api,
   onStar,
+  onWish,
   className,
 }: {
   api: React.MutableRefObject<SkyApi | null>;
   onStar?: (count: number) => void;
+  onWish?: () => void;
   className?: string;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const starCb = useRef(onStar);
+  const wishCb = useRef(onWish);
   useEffect(() => {
     starCb.current = onStar;
+    wishCb.current = onWish;
   });
 
   useEffect(() => {
@@ -347,6 +351,9 @@ export function NightSky({
       },
     };
 
+    let shootAt = 4;
+    let shootStart = -1;
+
     // ---------------------------------------------------------------- constellations
     type Seg = [number, number]; // star indices
     const lines: Seg[] = [];
@@ -391,6 +398,19 @@ export function NightSky({
       return best;
     };
     const onDown = (e: PointerEvent) => {
+      // a shooting star caught in flight is a wish
+      if (shootStart >= 0) {
+        const k = (performance.now() / 1000 - shootStart) / 0.9;
+        if (k > 0 && k < 1) {
+          const v = skyU.uShoot.value;
+          const hx = (v.x + (v.z - v.x) * k) / dpr;
+          const hy = h - (v.y + (v.w - v.y) * k) / dpr;
+          if (Math.hypot(e.clientX - hx, e.clientY - hy) < 90) {
+            wishCb.current?.();
+            return;
+          }
+        }
+      }
       const el = e.target as HTMLElement | null;
       // only open sky counts: not text, links, buttons or pictures
       if (
@@ -425,8 +445,6 @@ export function NightSky({
     window.addEventListener("pointermove", onMove, { passive: true });
 
     // ---------------------------------------------------------------- shooting stars
-    let shootAt = 4;
-    let shootStart = -1;
     const launch = (now: number) => {
       const sx = (0.15 + Math.random() * 0.7) * w * dpr;
       const sy = (0.6 + Math.random() * 0.35) * h * dpr;

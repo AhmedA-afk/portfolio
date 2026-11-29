@@ -6,6 +6,7 @@ import { Chess as ChessJs } from "chess.js";
 import { HoldButton } from "@/components/sides/hold-button";
 import { chess, email, frames, links, playlists } from "./zenith-data";
 import { playSample, tick } from "@/lib/sound";
+import { Words } from "./words";
 import z from "./zenith.module.css";
 
 // ------------------------------------------------------------------ 02:00 · a radio for the night
@@ -46,9 +47,7 @@ export function Radio() {
           <span>02:00</span> Music
         </p>
         <h2 id="music-title" className={z.chapterTitle}>
-          Night
-          <br />
-          radio
+          <Words text="Night / radio" />
         </h2>
         <p className={z.lede}>
           Twenty playlists on his Spotify, in five languages and a few moods.
@@ -183,9 +182,7 @@ export function Frames() {
             <span>03:00</span> Frames
           </p>
           <h2 id="frames-title" className={z.chapterTitle}>
-            The frames
-            <br />
-            that stay
+            <Words text="The frames / that stay" />
           </h2>
           <p className={z.lede}>
             Anime, manga, games and film: storytelling he keeps coming back to,
@@ -384,9 +381,7 @@ export function Chess() {
           <span>05:00</span> Chess
         </p>
         <h2 id="chess-title" className={z.chapterTitle}>
-          One more
-          <br />
-          game
+          <Words text="One more / game" />
         </h2>
         <p className={z.lede}>
           {chess.rapidGames.toLocaleString("en-IN")} rapid games on chess.com
@@ -558,9 +553,7 @@ export function Letters() {
             <span>06:00</span> Letters
           </p>
           <h2 id="letters-title" className={z.chapterTitle}>
-            Before the
-            <br />
-            sun is up
+            <Words text="Before the / sun is up" />
           </h2>
           <p className={z.lede}>
             Say something: about a drawing, a poem, a book he should read next.

@@ -89,3 +89,4 @@ isn't answered here, Zenbot says it doesn't know rather than guessing.
 - Secrets visitors can find: press Z to summon or hide Zenbot; the Konami code (up up down down left right left right
   B A) makes Zenbot dance; on Zenith, click two stars to draw a constellation; the Kazuha sketch sways in the wind if
   you move fast; there's a note in the browser console for developers.
+- On Zenith you can also catch a shooting star by clicking it while it flies: that's a wish.

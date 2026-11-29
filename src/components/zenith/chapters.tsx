@@ -12,6 +12,7 @@ import {
   type Sketch,
 } from "./zenith-data";
 import { playSample, tick } from "@/lib/sound";
+import { Words } from "./words";
 import z from "./zenith.module.css";
 
 // ------------------------------------------------------------------ 19:00 · prologue
@@ -129,9 +130,7 @@ export function Sketchbook() {
           <span>22:00</span> The rest of the sketchbook
         </p>
         <h2 id="sketchbook-title" className={z.chapterTitle}>
-          A wall of
-          <br />
-          late nights
+          <Words text="A wall of / late nights" />
         </h2>
         <p className={z.lede}>
           Sixteen more from the same board, in moonlight. Point at one to see
@@ -292,9 +291,7 @@ export function Poems() {
             <span>23:00</span> Poems
           </p>
           <h2 id="poems-title" className={z.chapterTitle}>
-            Thirty-one
-            <br />
-            nights
+            <Words text="Thirty-one / nights" />
           </h2>
           <p className={z.lede}>
             For a month he wrote a poem a day and posted each one as{" "}
@@ -408,9 +405,7 @@ export function Books() {
           <span>01:00</span> Books
         </p>
         <h2 id="books-title" className={z.chapterTitle}>
-          One more
-          <br />
-          chapter
+          <Words text="One more / chapter" />
         </h2>
         <p className={z.lede}>
           {shelf.total} books on his Goodreads shelf. Two are open on the

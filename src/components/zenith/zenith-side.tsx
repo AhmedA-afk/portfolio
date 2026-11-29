@@ -18,6 +18,7 @@ import { Kazuha } from "./kazuha";
 import { Prologue, Sketchbook, Poems, Books } from "./chapters";
 import { Radio, Frames, Chess, Letters } from "./chapters-two";
 import { DawnFooter } from "./dawn-footer";
+import { Firefly } from "./firefly";
 import z from "./zenith.module.css";
 
 const NAV = [
@@ -57,6 +58,7 @@ export function ZenithSide() {
   const [cut, setCut] = useState<"in" | "out">("in");
   const [section, setSection] = useState("top");
   const [stars, setStars] = useState(0);
+  const [wish, setWish] = useState(0);
   const dest = useRef("/");
 
   // sound needs a gesture first; then the night is quietly there (crickets, air), under everything
@@ -211,7 +213,16 @@ export function ZenithSide() {
           setStars(n);
           playSample("chime", 0.35);
         }}
+        onWish={() => {
+          setWish((w) => w + 1);
+          playSample("chime", 0.6);
+        }}
       />
+      {wish > 0 && (
+        <p key={wish} className={z.wish} role="status">
+          You caught a shooting star. Make a wish.
+        </p>
+      )}
       <Glitch
         key={cut}
         mode={cut}
@@ -273,6 +284,7 @@ export function ZenithSide() {
         <Letters />
       </main>
       <DawnFooter onLeave={leave} />
+      <Firefly />
     </div>
   );
 }
