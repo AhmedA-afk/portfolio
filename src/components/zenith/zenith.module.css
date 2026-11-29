@@ -1954,3 +1954,71 @@
 .kazuhaText .chapterTitle {
   font-size: clamp(48px, 5.4vw, 96px);
 }
+
+/* ---------------------------------------------------------------- frames: the projector catches the one you point at */
+
+.frameShot img,
+.frameJp {
+  transition:
+    transform 0.9s var(--ease-out),
+    filter 0.5s ease,
+    color 0.4s ease;
+}
+
+.frame:hover .frameShot,
+.frame:focus-within .frameShot {
+  border-color: rgba(243, 196, 124, 0.55);
+  background:
+    radial-gradient(70% 90% at 50% 40%, rgba(243, 196, 124, 0.14), transparent 70%),
+    rgba(10, 7, 20, 0.55);
+  animation: projector 0.5s steps(4, end) 1;
+}
+
+.frame:hover .frameShot img,
+.frame:focus-within .frameShot img {
+  transform: scale(1.05);
+  filter: drop-shadow(0 0 10px rgba(243, 196, 124, 0.45)) brightness(1.15);
+}
+
+.frame:hover .frameJp,
+.frame:focus-within .frameJp {
+  transform: scale(1.04);
+  color: #fff4dd;
+}
+
+.frameTitle {
+  width: fit-content;
+  background: linear-gradient(var(--gold), var(--gold)) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.6s var(--ease-out);
+}
+
+.frame:hover .frameTitle,
+.frame:focus-within .frameTitle {
+  background-size: 100% 1px;
+}
+
+/* the lamp warming up: a few uneven flickers, then steady */
+@keyframes projector {
+  0% {
+    filter: brightness(1.5);
+  }
+  25% {
+    filter: brightness(0.8);
+  }
+  50% {
+    filter: brightness(1.25);
+  }
+  75% {
+    filter: brightness(0.95);
+  }
+  100% {
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame:hover .frameShot,
+  .frame:focus-within .frameShot {
+    animation: none;
+  }
+}
