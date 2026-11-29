@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ahmedansari.me
 
-## Getting Started
+Ahmed Raza Ansari's site: one person, two sides.
 
-First, run the development server:
+- **`/`**: the chooser. Hold a button to enter a side.
+- **`/ahmed`**: the technical side, drawn as an engineering sheet set: the journey, ReticulOS (the flagship), the agent
+  stack and datasheets, essays, and a request-composer for contact.
+- **`/zenith`**: the creative side, one night from dusk to dawn: Kazuha drawing herself, the sketchbook, a month of
+  poems, the bookshelf, a night radio, the frames that stay, a replayed chess game, and letters.
+- **Zenbot**: the small robot on both sides. It answers questions about Ahmed, from Gemini when a key is set and from
+  its offline brain when not.
+
+Next.js (app router), React, GSAP and Lenis, three.js (loaded lazily on Zenith), CSS modules. Deployed by Vercel from
+`main`.
+
+## Running it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm start
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Environment (`.env.local`, and in Vercel for production):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | What it does |
+| --- | --- |
+| `GOOGLE_API_KEY` (or `GEMINI_API_KEY`) | Zenbot's cloud brain. Without it, Zenbot answers from `brain.ts`. |
+| `ZENBOT_MODEL` | Optional. Defaults to `gemini-4-hydrogen`; `gemini-flash-latest` is the fallback. |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Where things live
 
-## Learn More
+| To change | Edit |
+| --- | --- |
+| The chooser's copy | `src/components/sides/content.ts` |
+| Journey stops and their detail sheets | `src/components/tech/journey-data.ts` |
+| ReticulOS section (screens: `public/reticulos/`) | `src/components/tech/flagship.tsx` |
+| Agent stack layers, project datasheets | `src/components/tech/agent-stack.tsx`, `expertise-data.ts` |
+| Essays | `src/components/tech/writing.tsx` |
+| FAQ (shown as "General notes" and given to search engines) | `src/components/tech/faq.ts` |
+| Organisation logos | `public/logos/` and its `manifest.json` (read by `src/components/logos.ts`) |
+| Sketches, poems, books, playlists, frames, chess, creative links | `src/components/zenith/zenith-data.ts` (images in `public/zenith/`) |
+| What Zenbot knows (cloud) | `src/lib/zenbot-knowledge.md` |
+| What Zenbot says offline | `src/components/zenbot/brain.ts` |
+| The eight secrets and their tally | `src/lib/secrets.ts` |
+| Sounds (made with ElevenLabs) | `public/audio/` |
+| Titles, descriptions, structured data | `src/app/layout.tsx` and `src/app/(site)/*/page.tsx` |
+| Share cards | `src/app/opengraph-image.jpg`, `src/app/(site)/{ahmed,zenith}/opengraph-image.jpg` (+ `.alt.txt`) |
+| Facts for language models | `public/llms.txt`, `public/llms-full.txt` |
 
-To learn more about Next.js, take a look at the following resources:
+The share cards were generated from code; the generators are in git history (`git show 1b1e0f0:src/app/opengraph-image.tsx`).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Secrets
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Press <kbd>Z</kbd> anywhere for Zenbot. The rest are for visitors to find; `src/lib/secrets.ts` lists them.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The older site still answers at `/about`, `/projects`, `/blogs`, `/docs`, `/resume` and `/classic` (kept for old links,
+out of the search index).
