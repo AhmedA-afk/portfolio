@@ -1,10 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "./globals.css";
-import { ThemeProvider } from "@/components/theme-provider";
-import { Navbar } from "@/components/navbar";
-import { Footer } from "@/components/footer";
-import { ScrollToTop } from "@/components/scroll-to-top";
-import { BackToTop } from "@/components/back-to-top";
+import { archivo, inter, mono, serif } from "./fonts";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.ahmedansari.me"),
@@ -116,45 +111,24 @@ const jsonLd = {
   ]
 };
 
-import { Inter } from "next/font/google";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap", // Prevent render blocking
-});
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        {/* DNS prefetch for analytics/API endpoints if any */}
-        <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
-      </head>
-      <body suppressHydrationWarning className={inter.className}>
-        <ThemeProvider
-          attribute="data-theme"
-          defaultTheme="light"
-          enableSystem
-        >
-          <Navbar />
-          <main style={{ minHeight: "100vh", paddingTop: "80px" }}>
-            {children}
-          </main>
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-          />
-          <ScrollToTop />
-          <BackToTop />
-          <Footer />
-        </ThemeProvider>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${inter.variable} ${archivo.variable} ${mono.variable} ${serif.variable}`}
+    >
+      <body suppressHydrationWarning>
+        {children}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
       </body>
     </html>
   );
 }
-

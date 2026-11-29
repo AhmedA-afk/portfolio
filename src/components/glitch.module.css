@@ -1,0 +1,127 @@
+/* The glitch cut. Slices use backdrop-filter, so they tear whatever is underneath without a snapshot. */
+
+.glitch {
+  --g-ink: #15111d;
+  --g-paper: #efecf7;
+  --g-violet: #6a4cff;
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.glitch[data-palette="art"] {
+  --g-ink: #0e0a16;
+  --g-paper: #f1eadc;
+  --g-violet: #a98cff;
+}
+
+.glitch[data-mode="out"] {
+  pointer-events: auto;
+  cursor: progress;
+}
+
+/* torn, shifted, colour-flipped strips of the picture */
+.slice {
+  position: absolute;
+  left: -5vw;
+  right: -5vw;
+  -webkit-backdrop-filter: invert(1) hue-rotate(var(--hue)) contrast(1.5) saturate(2.4);
+  backdrop-filter: invert(1) hue-rotate(var(--hue)) contrast(1.5) saturate(2.4);
+  opacity: 0;
+  animation: tear 0.42s steps(1) var(--d, 0ms) both;
+}
+
+.glitch[data-mode="in"] .slice {
+  animation-duration: 0.5s;
+  animation-delay: calc(var(--d, 0ms) + 380ms);
+}
+
+@keyframes tear {
+  0% { opacity: 1; transform: translateX(var(--dx)); }
+  18% { opacity: 0; }
+  30% { opacity: 1; transform: translateX(var(--dx2)) scaleY(1.6); }
+  52% { opacity: 1; transform: translateX(calc(var(--dx) * -0.6)); }
+  70% { opacity: 0; }
+  82% { opacity: 1; transform: translateX(var(--dx2)) scaleY(0.5); }
+  100% { opacity: 0; transform: none; }
+}
+
+/* barcode blocks: vertical bars, some segmented, that rush in and then close to ink */
+.barcode {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 0;
+}
+
+.bar {
+  height: 100%;
+  background: var(--tone);
+  transform: scaleY(0);
+  animation: barIn 0.34s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+.seg {
+  -webkit-mask: repeating-linear-gradient(to bottom, #000 0 22px, transparent 22px 30px, #000 30px 34px, transparent 34px 46px);
+  mask: repeating-linear-gradient(to bottom, #000 0 22px, transparent 22px 30px, #000 30px 34px, transparent 34px 46px);
+}
+
+.glitch[data-mode="out"] .bar {
+  animation-name: barIn;
+  animation-delay: calc(180ms + var(--bd, 0ms));
+}
+
+.glitch[data-mode="in"] .bar {
+  transform: scaleY(1);
+  animation-name: barOut;
+  animation-duration: 0.5s;
+  animation-delay: calc(240ms + var(--bd, 0ms));
+}
+
+@keyframes barIn {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes barOut {
+  0% { transform: scaleY(1); }
+  100% { transform: scaleY(0); }
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  background: var(--g-ink);
+  opacity: 0;
+}
+
+.glitch[data-mode="out"] .fill {
+  animation: fillIn 0.18s linear 0.46s both;
+}
+
+.glitch[data-mode="in"] .fill {
+  opacity: 1;
+  animation: fillOut 0.22s linear 0.12s both;
+}
+
+@keyframes fillIn {
+  to { opacity: 1; }
+}
+
+@keyframes fillOut {
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slice,
+  .barcode {
+    display: none;
+  }
+
+  .glitch[data-mode="out"] .fill {
+    animation-duration: 0.2s;
+    animation-delay: 0s;
+  }
+}

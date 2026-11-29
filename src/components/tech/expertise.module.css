@@ -1,0 +1,864 @@
+/* Expertise: an electronics datasheet. A DIP package for the pinout, a scope for the readout,
+   and project sheets that stack like paper on the drafting table. Tokens come from .root (tech.module.css). */
+
+.section {
+  position: relative;
+  padding: 18vh var(--pad) 14vh;
+}
+
+.head,
+.sheetsHead {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  margin-bottom: 7vh;
+}
+
+.sheetsHead {
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 46%);
+  align-items: end;
+  gap: 32px 5vw;
+  margin: 14vh 0 7vh;
+}
+
+.sheetsText {
+  display: grid;
+  gap: 18px;
+}
+
+/* fig. 1: the retrieval cloud */
+.cloud {
+  margin: 0;
+}
+
+.cloud canvas {
+  display: block;
+  width: 100%;
+  height: clamp(220px, 23vw, 330px);
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px dashed rgba(21, 17, 29, 0.25);
+}
+
+.cloud figcaption {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  font-family: var(--font-mono), monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cloud figcaption span {
+  color: var(--violet);
+}
+
+.title,
+.subTitle {
+  margin: 0;
+  font-size: clamp(48px, 7.4vw, 136px);
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  font-variation-settings: "wdth" 112;
+}
+
+.subTitle {
+  font-size: clamp(42px, 5.6vw, 104px);
+}
+
+.mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+
+.mask > span {
+  display: block;
+  transition: transform 1.15s var(--ease-out);
+}
+
+:global(html[data-js]) .mask:not([data-shown]) > span {
+  transform: translateY(106%);
+}
+
+.sub {
+  max-width: 46ch;
+  margin: 0;
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------ the chip */
+
+.board {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 5vw;
+}
+
+.package {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.pins {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 8px;
+  margin: 0;
+  padding: 18px 0;
+  list-style: none;
+}
+
+.pinRow {
+  display: flex;
+}
+
+.pin {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono), monospace;
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-align: right;
+}
+
+.pinsR .pin {
+  flex-direction: row-reverse;
+  text-align: left;
+}
+
+.pinName {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition:
+    color 0.3s,
+    transform 0.5s var(--ease-out),
+    opacity 0.6s var(--ease-out);
+}
+
+.pinNum {
+  flex: none;
+  font-size: 10px;
+  color: var(--muted);
+  transition: color 0.3s;
+}
+
+/* the copper trace from the label to the leg, with a pulse running down it when probed */
+.trail {
+  position: relative;
+  flex: 1 1 24px;
+  min-width: 14px;
+  height: 1px;
+  overflow: hidden;
+  background: var(--line);
+  transition: background-color 0.3s;
+}
+
+.trail::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, #fff, transparent);
+  opacity: 0;
+}
+
+.leg {
+  flex: none;
+  width: 24px;
+  height: 12px;
+  background: linear-gradient(#ddd8ea, #a9a3ba);
+  box-shadow: inset 0 -2px 0 rgba(21, 17, 29, 0.18);
+  transform-origin: right;
+  transition:
+    background 0.3s,
+    transform 0.7s var(--ease-out);
+  transition-delay: 0s, calc(var(--n) * 30ms);
+}
+
+.pinsR .leg {
+  transform-origin: left;
+}
+
+.pin:hover .pinName {
+  transform: translateX(-4px);
+}
+
+.pinsR .pin:hover .pinName {
+  transform: translateX(4px);
+}
+
+.pin[data-on="true"] .pinName {
+  font-weight: 700;
+}
+
+.pin[data-on="true"] .pinNum {
+  color: var(--violet);
+}
+
+.pin[data-on="true"] .trail {
+  background: var(--violet);
+}
+
+.pin[data-on="true"] .trail::after {
+  opacity: 0.9;
+  animation: pulseRight 1.1s linear infinite;
+}
+
+.pinsL .pin[data-on="true"] .trail::after {
+  animation-name: pulseRight;
+}
+
+.pinsR .pin[data-on="true"] .trail::after {
+  animation-name: pulseLeft;
+}
+
+@keyframes pulseRight {
+  from { left: -40%; }
+  to { left: 100%; }
+}
+
+@keyframes pulseLeft {
+  from { left: 100%; }
+  to { left: -40%; }
+}
+
+.pin[data-on="true"] .leg {
+  background: linear-gradient(#b7a6ff, var(--violet));
+}
+
+.pin:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 3px;
+}
+
+/* the package itself */
+.ic {
+  position: relative;
+  width: clamp(130px, 12vw, 190px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 6px;
+  background: linear-gradient(160deg, #2a2138, #15111d 60%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 2px 0 rgba(255, 255, 255, 0.05),
+    0 30px 60px -30px rgba(21, 17, 29, 0.65);
+  color: rgba(239, 233, 255, 0.72);
+  transition:
+    opacity 0.9s var(--ease-out),
+    transform 1s var(--ease-out);
+}
+
+.notch {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  width: 30px;
+  height: 26px;
+  margin-left: -15px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.dot1 {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #0b0812;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* printed along the long side, as on a real DIP */
+.icName,
+.icSub,
+.icFoot {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+}
+
+.icName {
+  font-size: clamp(20px, 2vw, 30px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #efe9ff;
+  font-variation-settings: "wdth" 118;
+}
+
+.icSub,
+.icFoot {
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.icFoot {
+  color: rgba(239, 233, 255, 0.45);
+}
+
+/* the board assembles when it scrolls in: the package lands, then the legs, then the labels */
+:global(html[data-js]) .board:not([data-shown]) .ic {
+  opacity: 0;
+  transform: translateY(24px) scale(0.97);
+}
+
+:global(html[data-js]) .board:not([data-shown]) .leg {
+  transform: scaleX(0);
+}
+
+:global(html[data-js]) .board:not([data-shown]) .pinName,
+:global(html[data-js]) .board:not([data-shown]) .pinNum {
+  opacity: 0;
+}
+
+:global(html[data-js]) .board:not([data-shown]) .scope {
+  opacity: 0;
+  transform: translateY(30px);
+}
+
+.pinName,
+.pinNum {
+  transition-delay: calc(0.35s + var(--n) * 30ms);
+}
+
+.pin:hover .pinName,
+.pin[data-on="true"] .pinName {
+  transition-delay: 0s;
+}
+
+/* the scope */
+.scope {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 340px;
+  box-sizing: border-box;
+  padding: 22px 24px;
+  background: var(--ink);
+  color: #efe9ff;
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  transition:
+    opacity 0.9s var(--ease-out) 0.3s,
+    transform 1s var(--ease-out) 0.3s;
+}
+
+.scopeHead,
+.scopeFoot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.scopeLive {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--violet-soft);
+}
+
+.scopeLive i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--violet-soft);
+  animation: blinkSoft 1.1s steps(1) infinite;
+}
+
+@keyframes blinkSoft {
+  50% { opacity: 0.2; }
+}
+
+.trace {
+  display: block;
+  width: 100%;
+  height: 64px;
+  overflow: hidden;
+  background:
+    linear-gradient(rgba(239, 233, 255, 0.08) 1px, transparent 1px) 0 0 / 100% 16px,
+    linear-gradient(90deg, rgba(239, 233, 255, 0.08) 1px, transparent 1px) 0 0 / 24px 100%;
+}
+
+.trace path {
+  fill: none;
+  stroke: var(--violet-soft);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  transform-box: view-box;
+  animation: scroll 2.6s linear infinite;
+}
+
+@keyframes scroll {
+  to { transform: translateX(-100%); }
+}
+
+.scopeNote {
+  margin: 0;
+  font-size: clamp(19px, 1.6vw, 24px);
+  line-height: 1.38;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+  animation: noteIn 0.6s var(--ease-out) both;
+}
+
+@keyframes noteIn {
+  from { opacity: 0; transform: translateY(10px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+.scopeFoot {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px dashed rgba(239, 233, 255, 0.2);
+  color: rgba(239, 233, 255, 0.55);
+}
+
+/* ------------------------------------------------ the sheets */
+
+.sheets {
+  display: flex;
+  flex-direction: column;
+  gap: 10vh;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sheet {
+  background: #f8f6fc;
+  box-shadow:
+    0 0 0 1px rgba(21, 17, 29, 0.9),
+    0 40px 80px -50px rgba(21, 17, 29, 0.55);
+  transform-origin: 50% 0;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 11px 18px;
+  background: var(--ink);
+  color: #efe9ff;
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.part {
+  font-weight: 700;
+  color: var(--violet-soft);
+}
+
+.kind {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: rgba(239, 233, 255, 0.7);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status i {
+  background: #6dffad;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(250px, 1fr);
+}
+
+.main {
+  padding: 26px 28px 30px;
+  border-right: 1px solid var(--line);
+}
+
+.name {
+  margin: 0;
+  font-size: clamp(36px, 4.2vw, 70px);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  font-variation-settings: "wdth" 108;
+}
+
+.meta {
+  margin: 12px 0 16px;
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.line {
+  max-width: 54ch;
+  margin: 0 0 28px;
+  font-size: 16px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* the block diagram, with signal running along the wires */
+.flow {
+  display: flex;
+  align-items: stretch;
+}
+
+.block {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 11px 11px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.block b {
+  font-size: 13.5px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.block small {
+  font-family: var(--font-mono), monospace;
+  font-size: 9.5px;
+  line-height: 1.35;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.block:last-child {
+  background: var(--ink);
+  color: #fff;
+}
+
+.block:last-child small {
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.wire {
+  position: relative;
+  flex: 0 0 24px;
+  align-self: center;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--violet) 0 5px, transparent 5px 9px) 0 0 / 9px 2px;
+  animation: flow 0.55s linear infinite;
+}
+
+.wire::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: -4px;
+  border-left: 7px solid var(--violet);
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+}
+
+@keyframes flow {
+  to { background-position: 9px 0; }
+}
+
+.specs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px 24px 26px;
+}
+
+.specsHead {
+  margin: 0;
+  font-family: var(--font-mono), monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--violet);
+}
+
+.specs dl {
+  margin: 0;
+}
+
+.specs dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  padding: 9px 0;
+  border-bottom: 1px dashed rgba(21, 17, 29, 0.2);
+}
+
+.specs dl div {
+  transition: background-color 0.25s;
+}
+
+.specs dl div:hover {
+  background: rgba(106, 76, 255, 0.06);
+}
+
+.specs dt {
+  flex: none;
+  font-family: var(--font-mono), monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.specs dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  height: 38px;
+  margin-top: auto;
+  padding: 0 15px;
+  background: var(--ink);
+  color: #fff !important;
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  clip-path: var(--chamfer);
+  transition: background-color 0.3s;
+}
+
+.link:hover {
+  background: var(--violet);
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 18px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* on screens tall enough, the sheets stack: each one sticks a little lower, so the bars show like tabs */
+@media (min-width: 900px) and (min-height: 700px) {
+  .sheetWrap {
+    position: sticky;
+    top: calc(84px + var(--i) * 18px);
+  }
+}
+
+.oss {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 14px;
+  max-width: 900px;
+  margin: 14vh 0 0;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.ossTag {
+  padding: 4px 7px 3px;
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--font-mono), monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  clip-path: var(--chamfer);
+}
+
+.oss a {
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-underline-offset: 4px;
+}
+
+.oss a:hover {
+  color: var(--violet);
+}
+
+/* ------------------------------------------------ narrow screens */
+
+@media (max-width: 899px) {
+  .section {
+    padding: 12vh var(--pad) 10vh;
+  }
+
+  .sheetsHead {
+    grid-template-columns: 1fr;
+  }
+
+  .board {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .pin {
+    gap: 5px;
+    font-size: 9.5px;
+    letter-spacing: 0.02em;
+  }
+
+  .pinNum {
+    font-size: 8.5px;
+  }
+
+  .trail {
+    min-width: 4px;
+  }
+
+  .leg {
+    width: 12px;
+    height: 9px;
+  }
+
+  .ic {
+    width: 64px;
+  }
+
+  .icSub {
+    display: none;
+  }
+
+  .icName {
+    font-size: 18px;
+  }
+
+  .icFoot {
+    display: none;
+  }
+
+  .scope {
+    min-height: 0;
+  }
+
+  .body {
+    grid-template-columns: 1fr;
+  }
+
+  .main {
+    padding: 22px 20px 24px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .specs {
+    padding: 20px;
+  }
+
+  .flow {
+    flex-direction: column;
+  }
+
+  .wire {
+    flex: 0 0 18px;
+    align-self: flex-start;
+    width: 2px;
+    height: auto;
+    margin-left: 18px;
+    background: repeating-linear-gradient(var(--violet) 0 5px, transparent 5px 9px) 0 0 / 2px 9px;
+    animation-name: flowDown;
+  }
+
+  .wire::after {
+    right: auto;
+    top: auto;
+    left: -4px;
+    bottom: -2px;
+    border-top: 7px solid var(--violet);
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-bottom: 0;
+  }
+
+  .bar {
+    grid-template-columns: auto 1fr;
+  }
+
+  .kind {
+    display: none;
+  }
+}
+
+@keyframes flowDown {
+  to { background-position: 0 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace path,
+  .wire,
+  .scopeLive i,
+  .scopeNote,
+  .pin[data-on="true"] .trail::after {
+    animation: none;
+  }
+
+  .mask > span,
+  .leg,
+  .ic,
+  .scope,
+  .pinName,
+  .pinNum {
+    transition: none;
+  }
+}

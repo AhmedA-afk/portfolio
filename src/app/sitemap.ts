@@ -6,6 +6,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // Core pages
     const routes = [
         '',
+        '/ahmed',
+        '/zenith',
         '/about',
         '/projects',
         '/resume',

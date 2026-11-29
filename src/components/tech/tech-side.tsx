@@ -1,0 +1,632 @@
+"use client";
+
+import { CountUp } from "@/components/count-up";
+import { LocalTime } from "@/components/local-time";
+import { Decode } from "@/components/decode";
+import "lenis/dist/lenis.css";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { Glitch } from "@/components/glitch";
+import { SoundToggle } from "@/components/sound-toggle";
+import { enter as enterSound, glitch, tick, unlock } from "@/lib/sound";
+import { Connect } from "./connect";
+import { Expertise } from "./expertise";
+import { branchAt, journeyIntro, mergeAt, stops } from "./journey-data";
+import { Writing } from "./writing";
+import t from "./tech.module.css";
+
+const NAV = [
+  { id: "journey", label: "Journey" },
+  { id: "expertise", label: "Expertise" },
+  { id: "writing", label: "Writing" },
+  { id: "connect", label: "Connect" },
+];
+
+const STAR =
+  "M20 2 L22.4 17.6 L38 20 L22.4 22.4 L20 38 L17.6 22.4 L2 20 L17.6 17.6 Z";
+const BEND = 96; // px over which a lane change bends
+const TAG_CLASS = {
+  Learn: t.tagLearn,
+  Build: t.tagBuild,
+  Ship: t.tagShip,
+  Next: t.tagNext,
+};
+
+type Rail = {
+  w: number;
+  h: number;
+  learn: string;
+  build: string;
+  future: string;
+};
+
+/** Node centres, relative to the moving track. Both are translated together, so transforms cancel out. */
+function nodePoints(inner: HTMLElement) {
+  const box = inner.getBoundingClientRect();
+  return Array.from(inner.querySelectorAll<HTMLElement>("[data-node]")).map(
+    (n) => {
+      const r = n.getBoundingClientRect();
+      return {
+        id: n.dataset.node!,
+        x: r.left + r.width / 2 - box.left,
+        y: r.top + r.height / 2 - box.top,
+      };
+    },
+  );
+}
+
+/** The git-graph rail: learn runs from the start, build branches off it in 2024, learn merges back in 2025. */
+function drawRail(inner: HTMLElement, band: HTMLElement): Rail | null {
+  const pts = nodePoints(inner);
+  if (pts.length < 3) return null;
+  const at = (id: string) => pts.find((p) => p.id === id)!;
+  const learnY = pts[0].y;
+  const buildY = at(branchAt).y;
+  const xb = at(branchAt).x;
+  const xm = at(mergeAt).x;
+  const last = pts[pts.length - 2].x;
+  const w = inner.scrollWidth;
+  const k = BEND;
+  return {
+    w,
+    h: band.offsetHeight,
+    learn: `M0 ${learnY} H${xm - k} C${xm - k / 2} ${learnY} ${xm - k / 2} ${buildY} ${xm} ${buildY}`,
+    build: `M${xb - k} ${learnY} C${xb - k / 2} ${learnY} ${xb - k / 2} ${buildY} ${xb} ${buildY} H${last}`,
+    future: `M${last} ${buildY} H${w}`,
+  };
+}
+
+/** The technical side: one long scroll, section by section. Lenis smooths it; GSAP pins the journey. */
+export function TechSide() {
+  const root = useRef<HTMLDivElement>(null);
+  const pin = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  const band = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const [rail, setRail] = useState<Rail | null>(null);
+  const [cut, setCut] = useState<"in" | "out">("in");
+  const [section, setSection] = useState("journey");
+  const dest = useRef("/");
+  const router = useRouter();
+
+  // the page is paper-coloured all the way to the overscroll
+  useEffect(() => {
+    const html = document.documentElement;
+    const prev = html.style.backgroundColor;
+    html.style.backgroundColor = "#efecf7";
+    document.body.style.backgroundColor = "#efecf7";
+    router.prefetch("/");
+    return () => {
+      html.style.backgroundColor = prev;
+      document.body.style.backgroundColor = "";
+    };
+  }, [router]);
+
+  // sound unlocks on the first gesture; the header gets a solid edge once the page moves
+  useEffect(() => {
+    const go = () => unlock();
+    // the header gets a solid edge once the page moves, and a hairline that fills with the scroll
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      root.current?.setAttribute("data-scrolled", String(window.scrollY > 8));
+      root.current?.style.setProperty(
+        "--progress",
+        (max > 0 ? window.scrollY / max : 0).toFixed(4),
+      );
+    };
+    let raf = 0;
+    const onMove = (e: PointerEvent) => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        root.current?.style.setProperty(
+          "--px",
+          ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3),
+        );
+        root.current?.style.setProperty(
+          "--py",
+          ((e.clientY / window.innerHeight) * 2 - 1).toFixed(3),
+        );
+        // the lamp over the drafting table
+        if (e.pointerType === "mouse") {
+          root.current?.style.setProperty("--mx", `${e.clientX}px`);
+          root.current?.style.setProperty("--my", `${e.clientY}px`);
+        }
+      });
+    };
+    window.addEventListener("pointerdown", go);
+    window.addEventListener("click", go);
+    window.addEventListener("touchend", go);
+    window.addEventListener("keydown", go);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("pointermove", onMove, { passive: true });
+    onScroll();
+    return () => {
+      window.removeEventListener("pointerdown", go);
+      window.removeEventListener("click", go);
+      window.removeEventListener("touchend", go);
+      window.removeEventListener("keydown", go);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointermove", onMove);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  // things rise into place the first time they scroll into view; the nav follows the section in view
+  useEffect(() => {
+    document.documentElement.setAttribute("data-js", "");
+    const els = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-reveal]"),
+    );
+    const reveal = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.setAttribute("data-shown", "true");
+          reveal.unobserve(e.target);
+        }),
+      { rootMargin: "0px 0px -12% 0px" },
+    );
+    els.forEach((el) => reveal.observe(el));
+
+    const spy = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) setSection(e.target.id);
+        }),
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    NAV.forEach((n) => {
+      const el = document.getElementById(n.id);
+      if (el) spy.observe(el);
+    });
+    return () => {
+      reveal.disconnect();
+      spy.disconnect();
+    };
+  }, []);
+
+  // a soft tick each time a new stop reaches the playhead
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    tick(1.2);
+  }, [active]);
+
+  // the rail is drawn from where the nodes actually are
+  useEffect(() => {
+    const el = inner.current;
+    const b = band.current;
+    if (!el || !b) return;
+    const update = () => setRail(drawRail(el, b));
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    document.fonts?.ready.then(update);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    let lenis: Lenis | null = null;
+    const raf = (time: number) => lenis?.raf(time * 1000);
+    if (!reduce) {
+      lenis = new Lenis({ lerp: 0.1, anchors: true, autoRaf: false });
+      lenis.on("scroll", ScrollTrigger.update);
+      gsap.ticker.add(raf);
+      gsap.ticker.lagSmoothing(0);
+    }
+
+    const mm = gsap.matchMedia();
+    mm.add(
+      "(min-width: 900px) and (prefers-reduced-motion: no-preference)",
+      () => {
+        const el = inner.current!;
+        let xs: number[] = [];
+        let last = -1;
+        // how far the track travels: from the first stop to the last, each passing the playhead
+        const distance = () => {
+          xs = nodePoints(el).map((p) => p.x);
+          return xs[xs.length - 1] - xs[0];
+        };
+
+        const tween = gsap.to(el, {
+          x: () => -distance(),
+          ease: "none",
+          scrollTrigger: {
+            trigger: pin.current,
+            start: "top top",
+            end: () => `+=${distance()}`,
+            pin: true,
+            scrub: 0.6,
+            invalidateOnRefresh: true,
+          },
+          // follow the track where it actually is (scrub lags the scrollbar on purpose)
+          onUpdate: () => {
+            if (!xs.length) return;
+            const head = xs[0] - (gsap.getProperty(el, "x") as number);
+            el.style.setProperty("--drawn", `${head.toFixed(1)}px`);
+            let i = 0;
+            for (let k = 0; k < xs.length; k++) if (xs[k] <= head + 2) i = k;
+            if (i !== last) {
+              last = i;
+              setActive(i);
+            }
+          },
+        });
+
+        // keyboard focus inside the track scrolls the page until that stop reaches the playhead
+        const onFocus = (e: FocusEvent) => {
+          const st = tween.scrollTrigger;
+          const li = (e.target as HTMLElement).closest("li");
+          if (!st || !li || !xs.length) return;
+          const i = Array.from(li.parentElement?.children ?? []).indexOf(li);
+          if (i < 0) return;
+          const p = (xs[i] - xs[0]) / (xs[xs.length - 1] - xs[0] || 1);
+          const target = st.start + (st.end - st.start) * p;
+          // after the browser's own focus scroll, which can also nudge the clipped track sideways
+          requestAnimationFrame(() => {
+            if (pin.current) pin.current.scrollLeft = 0;
+            if (el.parentElement) el.parentElement.scrollLeft = 0;
+            if (lenis) lenis.scrollTo(target, { immediate: true });
+            else window.scrollTo(0, target);
+          });
+        };
+        el.addEventListener("focusin", onFocus);
+
+        return () => {
+          el.removeEventListener("focusin", onFocus);
+          el.style.removeProperty("--drawn");
+          setActive(0);
+        };
+      },
+    );
+
+    // the sections below set up their own triggers first; put everything back in page order
+    ScrollTrigger.sort();
+    ScrollTrigger.refresh();
+    document.fonts?.ready.then(() => ScrollTrigger.refresh());
+
+    return () => {
+      mm.revert();
+      gsap.ticker.remove(raf);
+      lenis?.destroy();
+    };
+  }, []);
+
+  // leaving goes through the same glitch cut as arriving
+  const leave = (href: string) => (e: React.MouseEvent) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
+      return;
+    e.preventDefault();
+    if (cut === "out") return;
+    dest.current = href;
+    unlock();
+    enterSound();
+    setCut("out");
+  };
+  const covered = () => router.push(dest.current);
+
+  const now = stops[active];
+
+  return (
+    <div ref={root} className={t.root}>
+      <Glitch
+        key={cut}
+        mode={cut}
+        onCovered={covered}
+        seed={cut === "out" ? 31 : 23}
+      />
+
+      <a className={t.skip} href="#journey">
+        Skip to content
+      </a>
+      <header className={t.top}>
+        <Link
+          href="/"
+          className={t.mark}
+          onClick={leave("/")}
+          aria-label="Ahmed, technical side. Back to the two sides"
+        >
+          <span className={t.markName}>Ahmed</span>
+          <span className={t.markSide}>
+            &gt; technical
+            <i className={t.caret} aria-hidden="true" />
+          </span>
+        </Link>
+        <nav className={t.nav} aria-label="Sections">
+          <ol>
+            {NAV.map((n, i) => (
+              <li key={n.id}>
+                <a
+                  href={`#${n.id}`}
+                  className={t.navLink}
+                  aria-current={section === n.id ? "true" : undefined}
+                  onPointerEnter={() => tick(1.05)}
+                >
+                  <span className={t.navNum}>
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  {n.label}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <div className={t.topRight}>
+          <SoundToggle />
+          <a
+            className={t.topLink}
+            href="/resume.pdf"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Résumé
+          </a>
+          <Link
+            href="/zenith"
+            className={t.switch}
+            onClick={leave("/zenith")}
+            onPointerEnter={() => tick(0.8)}
+          >
+            <svg viewBox="0 0 40 40" aria-hidden="true">
+              <path d={STAR} />
+            </svg>
+            Zenith
+          </Link>
+        </div>
+      </header>
+
+      {/* phones: the section nav as a sheet selector at the bottom */}
+      <label className={t.jump}>
+        <span className="sr-only">Jump to a section</span>
+        <select
+          value={section}
+          onChange={(e) =>
+            document
+              .querySelector<HTMLAnchorElement>(
+                `nav a[href="#${e.target.value}"]`,
+              )
+              ?.click()
+          }
+        >
+          {NAV.map((n, i) => (
+            <option key={n.id} value={n.id}>
+              {String(i + 1).padStart(2, "0")} {n.label}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <main>
+        {/* ------------------------------------------------ Journey: who */}
+        <section
+          id="journey"
+          className={t.hero}
+          aria-labelledby="journey-title"
+        >
+          <p className={t.label}>
+            <span>01</span> <Decode text={journeyIntro.label} />
+          </p>
+          <p className={t.coords}>
+            <Decode text="23.02°N 72.57°E · Ahmedabad" ms={900} /> ·{" "}
+            <LocalTime />
+          </p>
+
+          <h1 id="journey-title" className={t.lines}>
+            {journeyIntro.lines.map((l, i) => (
+              <span
+                key={l}
+                className={t.lineMask}
+                onPointerEnter={(e) =>
+                  e.pointerType === "mouse" && glitch(0.12)
+                }
+              >
+                <span
+                  className={t.line}
+                  style={{ "--i": i } as React.CSSProperties}
+                >
+                  {l}
+                </span>
+              </span>
+            ))}
+          </h1>
+
+          <div className={t.heroChip}>
+            <div className={t.chip}>
+              <Image
+                src="/media/sides/ahmed.png"
+                alt="Illustration of Ahmed in a violet-lit studio, chin on hand, with a small robot drone and a holographic brain behind him"
+                width={660}
+                height={950}
+                sizes="(max-width: 900px) 70vw, 30vw"
+                priority
+              />
+              <span className={t.hudTop} aria-hidden="true">
+                <i className={t.dot} /> ahmed.sys · online
+              </span>
+              <span className={t.hudBottom} aria-hidden="true">
+                AI engineer · Ahmedabad
+              </span>
+              <span className={t.scan} aria-hidden="true" />
+            </div>
+          </div>
+
+          <div className={t.heroFoot}>
+            <p className={t.about}>{journeyIntro.about}</p>
+            <p className={t.status}>
+              <i className={t.dot} aria-hidden="true" /> {journeyIntro.status}
+            </p>
+          </div>
+
+          <p className={t.cue} aria-hidden="true">
+            Scroll
+            <span />
+          </p>
+        </section>
+
+        {/* ------------------------------------------------ Journey: the timeline */}
+        <section className={t.journey} aria-labelledby="timeline-title">
+          <div ref={pin} className={t.pin}>
+            <div className={t.journeyHead}>
+              <div className={t.headLeft}>
+                <h2 id="timeline-title" className={t.headLabel}>
+                  Journey <span>2019 — now</span>
+                </h2>
+                <Odometer value={String(now.year)} />
+              </div>
+              <div className={t.headRight} aria-hidden="true">
+                <p className={t.count}>
+                  <b>{String(active + 1).padStart(2, "0")}</b> /{" "}
+                  {String(stops.length).padStart(2, "0")}
+                </p>
+                <p className={t.whereNow}>{now.where}</p>
+                <ul className={t.legend}>
+                  <li>
+                    <i className={t.keyLearn} /> learn
+                  </li>
+                  <li>
+                    <i className={t.keyBuild} /> build
+                  </li>
+                  <li>
+                    <i className={t.keyShip} /> shipped
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div className={t.viewport}>
+              <div ref={inner} className={t.inner}>
+                <div ref={band} className={t.band} aria-hidden="true">
+                  {rail && (
+                    <>
+                      <svg
+                        className={t.rail}
+                        width={rail.w}
+                        height={rail.h}
+                        viewBox={`0 0 ${rail.w} ${rail.h}`}
+                      >
+                        <path className={t.ghost} d={rail.learn} />
+                        <path className={t.ghost} d={rail.build} />
+                        <path className={t.ghost} d={rail.future} />
+                      </svg>
+                      <svg
+                        className={`${t.rail} ${t.live}`}
+                        width={rail.w}
+                        height={rail.h}
+                        viewBox={`0 0 ${rail.w} ${rail.h}`}
+                      >
+                        <path className={t.learnPath} d={rail.learn} />
+                        <path className={t.buildPath} d={rail.build} />
+                        <path className={t.futurePath} d={rail.future} />
+                      </svg>
+                    </>
+                  )}
+                </div>
+
+                <ol className={t.track}>
+                  {stops.map((st, i) => (
+                    <li
+                      key={st.id}
+                      className={`${t.stop} ${st.lane === "learn" ? t.onLearn : t.onBuild}`}
+                      data-tag={st.tag}
+                      data-state={
+                        i === active ? "active" : i < active ? "past" : "ahead"
+                      }
+                    >
+                      <span
+                        className={t.node}
+                        data-node={st.id}
+                        aria-hidden="true"
+                      />
+                      <article className={t.card}>
+                        <header className={t.cardHead}>
+                          <span className={`${t.tag} ${TAG_CLASS[st.tag]}`}>
+                            {st.tag}
+                          </span>
+                          <span>{st.when}</span>
+                          <span className={t.where}>{st.where}</span>
+                        </header>
+                        <h3 className={t.cardTitle}>{st.title}</h3>
+                        <p className={t.org}>{st.org}</p>
+                        <p className={t.cardLine}>{st.line}</p>
+                        {st.facts.length > 0 && (
+                          <dl className={t.facts}>
+                            {st.facts.map(([v, l]) => (
+                              <div key={l}>
+                                <dt>{l}</dt>
+                                <dd>
+                                  <CountUp value={v} run={i <= active} />
+                                </dd>
+                              </div>
+                            ))}
+                          </dl>
+                        )}
+                        {st.tag === "Next" && (
+                          <p className={t.nextLinks}>
+                            <a href="#connect">Write to me ↓</a>
+                            <a
+                              href="/resume.pdf"
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              Résumé ↗
+                            </a>
+                          </p>
+                        )}
+                      </article>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+
+              <div className={t.playhead} aria-hidden="true">
+                <span>{now.when}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <Expertise />
+        <Writing />
+        <Connect onLeave={leave} />
+      </main>
+    </div>
+  );
+}
+
+/** Digits that roll to the next value, like a mechanical counter. */
+function Odometer({ value }: { value: string }) {
+  return (
+    <span className={t.odo} aria-hidden="true">
+      {value.split("").map((d, i) => (
+        <span
+          key={i}
+          className={t.odoCol}
+          style={{ "--c": i } as React.CSSProperties}
+        >
+          <span
+            className={t.odoStrip}
+            style={{ transform: `translateY(${-Number(d) * 10}%)` }}
+          >
+            {"0123456789".split("").map((n) => (
+              <span key={n}>{n}</span>
+            ))}
+          </span>
+        </span>
+      ))}
+    </span>
+  );
+}
