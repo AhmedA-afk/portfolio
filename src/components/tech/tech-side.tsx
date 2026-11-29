@@ -10,7 +10,7 @@ import Lenis from "lenis";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Glitch } from "@/components/glitch";
 import { SheetFrame } from "./sheet-frame";
 import { DetailSheet } from "./detail-sheet";
@@ -22,9 +22,11 @@ import { Connect } from "./connect";
 import { Expertise } from "./expertise";
 import { branchAt, journeyIntro, mergeAt, stops } from "./journey-data";
 import { Writing } from "./writing";
+import { CommandPalette } from "./command-palette";
 import t from "./tech.module.css";
 
 const LETTERS = "ABCDEFGH";
+const noop = () => () => {};
 
 const NAV = [
   { id: "journey", label: "Journey" },
@@ -315,16 +317,25 @@ export function TechSide() {
   }, []);
 
   // leaving goes through the same glitch cut as arriving
-  const leave = (href: string) => (e: React.MouseEvent) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
-      return;
-    e.preventDefault();
+  const go = (href: string) => {
     if (cut === "out") return;
     dest.current = href;
     unlock();
     enterSound();
     setCut("out");
   };
+  const leave = (href: string) => (e: React.MouseEvent) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
+      return;
+    e.preventDefault();
+    go(href);
+  };
+  const [palette, setPalette] = useState(false);
+  const mac = useSyncExternalStore(
+    noop,
+    () => /Mac|iPhone|iPad/.test(navigator.userAgent),
+    () => true,
+  );
   const covered = () => router.push(dest.current);
 
   const now = stops[active];
@@ -374,6 +385,16 @@ export function TechSide() {
           </ol>
         </nav>
         <div className={t.topRight}>
+          <button
+            type="button"
+            className={t.cmdChip}
+            onClick={() => setPalette(true)}
+            aria-label="Open the command palette"
+            title={`Command palette (${mac ? "⌘" : "Ctrl "}K)`}
+          >
+            <kbd>{mac ? "⌘" : "Ctrl"}</kbd>
+            <kbd>K</kbd>
+          </button>
           <SoundToggle />
           <a
             className={t.topLink}
@@ -396,6 +417,8 @@ export function TechSide() {
           </Link>
         </div>
       </header>
+
+      <CommandPalette open={palette} setOpen={setPalette} onLeave={go} />
 
       <SheetFrame
         sheet={Math.max(1, NAV.findIndex((n) => n.id === section) + 1)}

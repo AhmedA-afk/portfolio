@@ -1520,3 +1520,50 @@
     transform: none;
   }
 }
+
+/* ---------------------------------------------------------------- the command palette's key in the header */
+
+.cmdChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.cmdChip kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid rgba(21, 17, 29, 0.3);
+  border-bottom-width: 2px;
+  font: 600 10px var(--font-mono), monospace;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    transform 0.2s;
+}
+
+.cmdChip:hover kbd {
+  color: var(--violet);
+  border-color: var(--violet);
+}
+
+.cmdChip:active kbd {
+  transform: translateY(1px);
+  border-bottom-width: 1px;
+}
+
+@media (max-width: 899px) {
+  .cmdChip {
+    display: none;
+  }
+}

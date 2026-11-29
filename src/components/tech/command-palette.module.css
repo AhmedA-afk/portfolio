@@ -1,0 +1,331 @@
+/* The command palette, drawn like the rest of the sheet: ink rules, mono labels, a hard drafting shadow. */
+
+.backdrop {
+  position: fixed;
+  z-index: 140;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  padding: 14vh 16px 16px;
+  background: rgba(239, 236, 247, 0.72);
+  animation: fade 0.25s ease both;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.panel {
+  width: min(640px, 100%);
+  max-height: min(560px, 76vh);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background-color: #fbfaff;
+  background-image:
+    linear-gradient(rgba(21, 17, 29, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(21, 17, 29, 0.035) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border: 1.5px solid var(--ink);
+  box-shadow: 12px 12px 0 rgba(21, 17, 29, 0.13);
+  font-family: var(--font-mono), monospace;
+  color: var(--ink);
+  animation: drop 0.42s var(--ease-out) both;
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-10px);
+  }
+  to {
+    clip-path: inset(0 0 -20px 0);
+  }
+}
+
+/* ---------------------------------------------------------------- the input row */
+
+.inputRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  height: 58px;
+  padding: 0 16px;
+  border-bottom: 1.5px solid var(--ink);
+  background: #fbfaff;
+}
+
+.tag {
+  padding: 5px 8px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 500 16px var(--font-mono), monospace;
+  caret-color: var(--violet);
+}
+
+.input:focus {
+  outline: none;
+}
+
+.input::placeholder {
+  color: rgba(21, 17, 29, 0.4);
+}
+
+.esc,
+.foot kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border: 1px solid rgba(21, 17, 29, 0.28);
+  border-bottom-width: 2px;
+  font: 600 10px var(--font-mono), monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------- the list */
+
+.list {
+  margin: 0;
+  padding: 6px 0 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group {
+  margin: 12px 16px 6px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto 18px;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  padding: 0 16px;
+  cursor: pointer;
+  animation: rowIn 0.4s var(--ease-out) both;
+  animation-delay: calc(min(var(--i), 12) * 18ms + 80ms);
+}
+
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.item[aria-selected="true"] {
+  background: #ece7ff;
+}
+
+.item[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--violet);
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  height: 24px;
+  border: 1px solid rgba(21, 17, 29, 0.22);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.item[aria-selected="true"] .mark {
+  border-color: var(--violet);
+  background: var(--violet);
+  color: #fff;
+}
+
+.label {
+  overflow: hidden;
+  font: 600 15px/1.2 var(--font-archivo), system-ui, sans-serif;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.item[aria-selected="true"] .label {
+  color: var(--violet);
+}
+
+.hint {
+  max-width: 230px;
+  overflow: hidden;
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+
+.enter {
+  font-size: 14px;
+  color: var(--violet);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity 0.2s,
+    transform 0.25s var(--ease-out);
+}
+
+.item[aria-selected="true"] .enter {
+  opacity: 1;
+  transform: none;
+}
+
+.empty {
+  padding: 22px 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.empty b {
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- the title-block foot */
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 40px;
+  padding: 0 16px;
+  border-top: 1.5px solid var(--ink);
+  background: #fbfaff;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.foot span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.foot kbd {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+}
+
+.foot kbd + kbd {
+  margin-left: -2px;
+}
+
+/* ---------------------------------------------------------------- the toast */
+
+.toast {
+  position: fixed;
+  z-index: 141;
+  left: 50%;
+  bottom: 28px;
+  margin: 0;
+  padding: 12px 16px;
+  background: var(--ink);
+  color: #fff;
+  font: 600 11px var(--font-mono), monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  clip-path: var(--chamfer);
+  transform: translateX(-50%);
+  animation: toast 2.6s var(--ease-out) both;
+  pointer-events: none;
+}
+
+@keyframes toast {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+  10%,
+  84% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 4px);
+  }
+}
+
+@media (max-width: 640px) {
+  .backdrop {
+    padding-top: 10vh;
+  }
+
+  .item {
+    grid-template-columns: 34px minmax(0, 1fr) 18px;
+  }
+
+  .hint {
+    display: none;
+  }
+
+  .foot span:first-child {
+    display: none;
+  }
+
+  .toast {
+    bottom: 96px;
+    max-width: calc(100vw - 32px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .panel,
+  .item,
+  .toast {
+    animation: none;
+  }
+}
+
+/* the input row already reads as focused (the caret, the ink rule under it); no second box around it */
+.panel .input:focus-visible {
+  outline: none;
+}

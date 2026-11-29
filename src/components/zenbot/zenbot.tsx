@@ -420,6 +420,23 @@ export function Zenbot() {
     [act, mood],
   );
 
+  // other parts of the site can call it: { open } opens the chat, { wave } just waves
+  useEffect(() => {
+    const call = (e: Event) => {
+      const d =
+        (e as CustomEvent<{ open?: boolean; wave?: boolean }>).detail ?? {};
+      unlock();
+      writeShown(true);
+      window.setTimeout(() => {
+        act(d.wave ? "wave" : "spin");
+        mood("happy");
+        if (d.open) setOpen(true);
+      }, 160);
+    };
+    window.addEventListener("zenbot", call);
+    return () => window.removeEventListener("zenbot", call);
+  }, [act, mood]);
+
   // the Konami code: up up down down left right left right B A
   const konami = useRef<string[]>([]);
   useEffect(() => {

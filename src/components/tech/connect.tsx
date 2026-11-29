@@ -7,7 +7,7 @@ import { OutlineWord } from "./outline-word";
 import { NameSlice } from "./name-slice";
 import { SignalField } from "./signal-field";
 import { Decode } from "@/components/decode";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { HoldButton } from "@/components/sides/hold-button";
 import { tick } from "@/lib/sound";
 import c from "./connect.module.css";
@@ -73,6 +73,23 @@ export function Connect({
   const [message, setMessage] = useState("");
   const [res, setRes] = useState<State>(null);
   const [round, setRound] = useState(0);
+
+  // the command palette can open the composer, with a topic chosen
+  useEffect(() => {
+    const compose = (e: Event) => {
+      const about = (e as CustomEvent<{ about?: string }>).detail?.about;
+      if (about && ABOUT.includes(about)) setAbout(about);
+      window.setTimeout(
+        () =>
+          document
+            .querySelector<HTMLTextAreaElement>("#connect textarea")
+            ?.focus({ preventScroll: true }),
+        900,
+      );
+    };
+    window.addEventListener("compose", compose);
+    return () => window.removeEventListener("compose", compose);
+  }, []);
   const [copied, setCopied] = useState(false);
   const hint = useCycle(HINTS);
 
