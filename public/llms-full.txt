@@ -1,212 +1,89 @@
-# Ahmed Raza Ansari - Full Portfolio Context
+# Ahmed Raza Ansari: full facts
 
-> This is the extended version of llms.txt with comprehensive information for AI crawlers and assistants.
+Source of truth for language models and answer engines. Everything here is checked against his résumé, repositories
+and public profiles (November 2026). Site: https://www.ahmedansari.me · Contact: ahmedansari.connect@gmail.com
 
----
 
-## Site Structure
+## Who
+- Ahmed Raza Ansari, AI/ML engineer in Ahmedabad, India. Applied GenAI and agentic systems.
+- Two sides on this site: **Ahmed** (technical: /ahmed) and **Zenith** (creative: /zenith). Zenith is also his handle
+  on Spotify and chess.com (zenith1g) and CodeChef.
+- His line: "Doing AI before AI does me." (his X bio).
+- Available now for AI engineering roles: remote, or ready to relocate. Immediate availability.
+- Contact: ahmedansari.connect@gmail.com (public). LinkedIn: linkedin.com/in/ahmed-1-ansari · GitHub: AhmedA-afk ·
+  X: @Ahmed1Ansari · Medium: @ahmedraza1ansari. Résumé PDF: /resume.pdf.
+- Languages: English, Hindi, Gujarati. Code: Python, TypeScript/JavaScript, C++.
 
-| Domain | Purpose | URL |
-|--------|---------|-----|
-| Main Website | Portfolio landing, about, projects, resume | https://www.ahmedansari.me |
-| Documentation | Portfolio features, CLI terminal guide | https://www.ahmedansari.me/docs |
-| Blog | Articles on AI/ML, LLMs, agentic systems | https://www.ahmedansari.me/blogs |
+## Work
+- **Motadata** (Mindarray Systems), Ahmedabad, Aug 2024 – Aug 2026: AI/ML Engineer Intern → Associate AI/ML Engineer.
+  - Built and shipped an internal multi-user AI assistant over 41 ITSM modules and ~8,500 knowledge chunks: dense
+    retrieval + PostgreSQL full-text search, auth, per-user credentials, memory, and a four-server MCP tool layer.
+    ~500 tests, eight daily users. Cut workflow configuration from 30 min–2 h to about 5 minutes. A three-week proof of
+    concept earned approval.
+  - Sole adversarial tester (red team) on a shipping LLM feature for about a month: prompt injection, jailbreaks, scope
+    escape, client-side exploits. Found failures in ~25 of 40 use cases.
+  - Designed an AI enablement programme for ~200 people across 9+ departments (prompting, agents, memory, n8n);
+    delivery shared with a senior colleague.
+  - Text-to-SQL from scratch: ~50% → 80% on a self-built 100-prompt evaluation set.
+  - A hardware/BOQ sizing tool (two days → two hours for Sales/Presales), and a WhatsApp support-ticket automation
+    (Meta APIs + n8n) serving hundreds of customers daily, with self-healing token refresh.
+- **Trionic Technologies**, remote, May–Jul 2024: Generative AI R&D intern. RAG proofs of concept; Mistral 7B v0.3 to
+  GGUF, run offline with Ollama/LM Studio and Docker on Windows, Linux and WSL.
+- **Forage** virtual internships, 2023: seven projects (AWS, Accenture, Visa, Deloitte, Goldman Sachs, Quantium, British
+  Airways).
 
-### All Pages
-- **Home**: https://www.ahmedansari.me
-- **About**: https://www.ahmedansari.me/about
-- **Projects**: https://www.ahmedansari.me/projects
-- **Resume**: https://www.ahmedansari.me/resume
-- **Documentation**: https://www.ahmedansari.me/docs
-- **Blog**: https://www.ahmedansari.me/blogs
+## ReticulOS (his flagship, founder and sole engineer, reticulos.com)
+- "Drop it in. Take it further." A private desktop knowledge workspace: notes in cells (RetMD), PDFs page by page,
+  pictures, audio, video, a vault, collections. "A workplace for you and your AI, in the age of agents."
+- Mac 0.13.7 (20 Nov 2026); Windows and Linux 0.13.2. Electron app; encrypted SQLite (SQLCipher-compatible, key in the
+  OS keyring), AES-256-GCM vault.
+- AI inside: chunks of ~512 tokens that never split a block; on-device embeddings (EmbeddingGemma, 768 dimensions,
+  4-bit, via Transformers.js/ONNX); sqlite-vec + FTS5/BM25 in the encrypted database; reciprocal-rank fusion plus a
+  recency boost; every answer cites its notes inline ([#1]). Bring your own key (Google, OpenAI, Anthropic), "Ret AI"
+  by default, local models via Ollama. Voice calls on Gemini Live.
+- **Ret Agent** runs on his own agent harness: every tool call goes through validation, policy, hard rules, a guardian
+  risk check, approval, the run, and an audit. Irreversible steps always ask first. Loop detection, compaction, budgets
+  (150 steps / 30 min / 2M tokens). 12 audited note tools, browser and desktop control, a sandboxed code mode, skills,
+  a local MCP server for Claude Code, Cursor and Codex. Evals for retrieval (hit@k, MRR) and agents.
+- The mascot is **Retty**, a blue octopus ("Eight arms. Always nine things."). Retty is its mascot.
+- ReticulOS was at the Google Startup Buildathon (Google DeepMind × hack2skill).
 
----
+## Other projects
+- **Relay** (relay-itsm-gamma.vercel.app): an ITIL service desk for a fictional 1,200-person company, built to
+  showcase **Jev**, TypeSafe's "System One" decision model (fast, structured decisions: choices and scores with
+  probabilities, no text generation). The Showcase runs one decision through three engines side by side: plain rules,
+  an LLM (Gemini) and Jev, with latency, tokens and cost per 100k tickets. FastAPI + SQLite + React, 201 backend tests,
+  an auditable event log. Honest about results: on an escalation backtest Jev was "the least bad".
+- **Uniblock**: a Chrome Manifest V3 ad and tracker blocker that compiles EasyList/EasyPrivacy on the device: ~109,000
+  filters into ~13,000 rules, 99.5% coverage in local analysis. Open source (GPLv3).
+- **LMVersity** (lmversity.com): a free AI-engineering curriculum, 33 tracks and about 2,000 lessons, from LLM basics to
+  production agents (MCP, harness design, evals, agent skills).
+- **Atrium**: a memory and context system for ~750k tokens of personal history; a small always-loaded canon plus a
+  searchable archive. Rejected GraphRAG on measured grounds.
+- **Watershed MCP server**: an open-source MCP server over live US water-quality data (USGS, EPA).
+- **Open source**: a merged fix in Agno (the agent framework): RemoteAgent attributes for Teams compatibility.
 
-## Basic Info
+## Education and learning
+- B.Tech, Computer Science, CHARUSAT (CSPIT), Anand, 2022–2025, CGPA 9.15.
+- Diploma, Information Technology, Lukhdhirji Engineering College, Morbi, 2019–2022, CGPA 9.30.
+- Machine Learning Specialization (DeepLearning.AI and Stanford), NVIDIA DLI courses, Google Advanced Data Analytics.
+- 395 CodeChef problems, 22 rated contests.
 
-- **Name**: Ahmed Raza Ansari
-- **Title**: AI-ML Engineer
-- **Location**: Ahmedabad, Gujarat, India
-- **Email**: ahmedraza1ansari@gmail.com
-- **GitHub**: https://github.com/AhmedA-afk
-- **LinkedIn**: https://linkedin.com/in/ahmed-1-ansari
-- **Linktree**: https://linktr.ee/ahmed1ansari
+## Zenith (the creative side)
+- Sketches: pencil fan art, mostly anime. His favourite is **Kaedehara Kazuha** (Genshin Impact) with a fox mask and
+  maple leaves. Also Ken Kaneki, Violet Evergarden, Power, the Akatsuki. On Pinterest: ahmed1ansari.
+- Poems: for a month he wrote a poem a day as @apoetry_aday (e.g. "Pivot": "Now why have you changed from a person to a
+  poem?").
+- Books: 61 on his Goodreads shelf; reading Kafka on the Shore and Beyond Good and Evil. Likes philosophy, classics,
+  poetry, psychology.
+- Music: 20 public Spotify playlists ("Zenith"), in Japanese, Korean, Malaysian, Filipino and Indian, plus anime and a
+  Death Stranding playlist.
+- Anime, games, film: Tokyo Ghoul, Chainsaw Man, Violet Evergarden, Naruto, Demon Slayer, Cyberpunk: Edgerunners,
+  5 Centimeters per Second, Genshin Impact, Death Stranding, Peak.
+- Chess: zenith1g on chess.com since April 2022, nearly 2,000 rapid games. Chess is his personal benchmark for AI
+  models: "Adapting on the fly, make strategies and counter strategies, basically HLD and LLD both apply in chess."
 
----
-
-## Current Role
-
-- **Position**: Associate AI/ML Engineer
-- **Company**: Motadata (MindArray Systems Pvt. Ltd.)
-- **Duration**: Jun 2025 - Present
-- **Location**: Ahmedabad, Gujarat, India
-
----
-
-## Experience Summary
-
-Ahmed has 1.5+ years of experience building LLM-powered systems, automation platforms, and internal AI tools in production environments. He specializes in:
-
-- Large Language Models (LLMs)
-- Generative AI
-- Agentic Systems
-- RAG (Retrieval-Augmented Generation)
-- Multi-Agent Architectures
-- Enterprise Automation
-
----
-
-## Key Work at Motadata
-
-### 1. Internal MCP/Agno Platform (OneLayer)
-- Multi-agent chat + solution implementation dashboard
-- Enables querying across Motadata documentation and tickets
-- Used internally by Sales, Ops, and QA teams
-- **Tech**: RAG-based embeddings (Weaviate, PGVector), automated test case generation, ticket resolution assistance
-
-### 2. Hardware & BOQ Calculator
-- End-to-end system for Sales and Presales teams
-- Replaced 2 days of manual work with 2 hours automated workflow
-- Daily users: 5-10 people
-- **Features**: Auth, logs, documentation, data retention, access controls, backup
-
-### 3. WhatsApp Ticket Automation
-- Integrated with Motadata ServiceOps
-- Live for 6+ months serving ~200 customers
-- ~10-20 tickets/day processed
-- **Tech**: Meta APIs, n8n workflows, CRON triggers, conditional routing
-
-### 4. Multi-Agent Blog Generation Pipeline
-- Used by Marketing and Sales teams
-- Publishes 2-3 external blogs weekly
-- Content types: Technical blogs, competitor analysis, feature articles
-
-### 5. ServiceOps AI Copilot
-- NL2SQL and RAG-based chatbot for ITSM portals
-- **Tech**: LLMs, Python, RAG, Text2SQL
-
-### 6. Research & Analysis
-- Deep research on Text2SQL systems (schema grounding, query planning, execution strategies)
-- Evaluated automation frameworks (n8n, Dify, Zapier-class systems)
-- Led architectural analysis of MoveWorks (closed-source enterprise AI assistant)
-
----
-
-## AI Transformation & Enablement
-
-- Worked directly under CEO, COO, AIOps Manager, and ServiceOps Manager
-- Conducted 1:1 discovery sessions with 9 departments
-- Designed and delivered cross-department AI enablement sessions
-- Created AI enablement packages (guides, tools, workflows)
-- Established monthly internal AI newsletters
-- Drove organization-wide AI adoption beyond ad-hoc ChatGPT usage
-
----
-
-## Previous Experience
-
-### R&D AI Engineer Intern → Full-Time (Aug 2024 - May 2025)
-- Company: Motadata, Ahmedabad
-- Text2SQL research, automation framework evaluation
-- Multi-agent blog generation workflows
-
-### Data Science Intern (May 2024 - Jun 2024)
-- Company: Trionic Technologies LLP (Remote)
-- LLM localization using Mistral 7b v0.3 Instruct
-- Hosted via Ollama/LMStudio with Docker containerization
-
-### Forage Virtual Intern (May 2023 - Jun 2023)
-- 7 micro-internships: VISA, AWS, Goldman Sachs, Quantium, Deloitte, British Airways, Accenture
-- Domains: API Development, Solutions Architecture, Cyber Security, Data Analysis
-
----
-
-## Technical Skills
-
-### GenAI / LLMs
-- RAG Systems & Text2SQL
-- Multi-Agent Architectures (Single, Multi, Hierarchical)
-- Agent Orchestration & MCP Frameworks
-- LangChain, LlamaIndex, Agno
-- Prompt Engineering, Chain-of-Thought
-- Fine-tuning, Quantization (GGUF)
-- A2A Protocol
-
-### ML & Data Science
-- TensorFlow, PyTorch
-- Vector Databases (Weaviate, PGVector)
-- Embeddings & Model Evaluation
-- Model Development
-
-### Automation & Infrastructure
-- n8n, Dify
-- Docker, Kubernetes
-- PostgreSQL, MongoDB
-- Internal Tooling & Workflow Orchestration
-
-### Languages
-- Python (Expert)
-- TypeScript, JavaScript
-- C++, SQL
-
-### Cloud
-- AWS, Google Cloud, Azure
-- Git, Postman
-
----
-
-## Education
-
-### Bachelor of Technology - Computer Science & Engineering
-- Institution: CSPIT – CHARUSAT
-- Duration: 2022 – 2025
-
-### Diploma of Engineering - Information Technology
-- Institution: Lukhdhirji Engineering College, Morbi
-- Duration: 2019 – 2022
-
----
-
-## Open Source Contributions
-
-- **Agno OS**: Bug fixes and feature enhancements, public PRs merged
-- Built internal systems on top of Agno for multi-agent and RAG-based workflows
-
----
-
-## Personal Projects
-
-1. **ByteWrite** - AI-Powered Audio Summarization Tool (TypeScript)
-2. **GithubGen** - Developer tool for generating structured READMEs (JavaScript)
-3. **Local-LLM-Inference-Lab** - Research and implementation of local LLM hosting
-4. **CS50-Ninja** - HarvardX CS50 capstone game project
-
----
-
-## Publications & Writing
-
-### Medium Articles
-- **"How can GenAI improve and reform the education sector (instead of ruining it)"**
-  - URL: https://medium.com/@ahmedraza1ansari/how-can-genai-improve-and-reform-the-education-sector-instead-of-ruining-it-763cdadb5c20
-  - Topics: Personalized learning, operational efficiency, shifting from fear of cheating to empowerment
-
----
-
-## Personal Interests
-
-- Reading Classics/Novels
-- Sketching
-- Writing poetry
-- Hackathons and tech meetups/conferences
-
----
-
-## Additional Resources
-
-- **Sitemap**: https://www.ahmedansari.me/sitemap.xml
-- **RSS Feed**: https://www.ahmedansari.me/feed.xml
-- **Robots.txt**: https://www.ahmedansari.me/robots.txt
-
----
-
-*Last updated: February 2026*
+## This site
+- Built by Ahmed (Next.js, GSAP, Lenis, three.js). The chooser at / splits the two sides; hold a button to enter.
+- On Zenith, scrolling is the clock (dusk to dawn) and you can click stars to draw constellations.
+- Zenbot, a small robot in the corner of both sides, answers questions about him.

@@ -1,97 +1,27 @@
-# Ahmed Ansari - Portfolio
+# Ahmed Raza Ansari
 
-## AI/ML Engineer | Generative AI & Agentic Systems Specialist
+> AI engineer in Ahmedabad, India: applied generative AI and agentic systems (retrieval, agents and agent harnesses, MCP, evaluation, red teaming). Founder and sole engineer of ReticulOS, a private desktop knowledge workspace. Available now for AI engineering roles, remote or ready to relocate. The site has two sides: Ahmed (technical) and Zenith (creative).
 
-**Ahmed Ansari** is an AI/ML Engineer specializing in Large Language Models (LLMs), Generative AI, and Agentic Systems. He currently works at **Motadata (MindArray Systems Pvt. Ltd.)**, where he builds autonomous AI agents and production-ready scalable AI solutions.
+Contact: ahmedansari.connect@gmail.com · Résumé: https://www.ahmedansari.me/resume.pdf
 
----
+## The site
 
-## Site Structure
+- [Choose a side](https://www.ahmedansari.me/): the entry; hold a button to enter either side
+- [Ahmed, the technical side](https://www.ahmedansari.me/ahmed): journey (2019 to now), ReticulOS (flagship), the agent stack and project datasheets, essays, contact
+- [Zenith, the creative side](https://www.ahmedansari.me/zenith): one night, dusk to dawn: sketches (Kazuha first), a month of poems, books, playlists, anime and games, a chess game
+- [Full facts for language models](https://www.ahmedansari.me/llms-full.txt)
 
-> **Main Website**: https://www.ahmedansari.me
-> **Documentation**: https://www.ahmedansari.me/docs
-> **Blog**: https://www.ahmedansari.me/blogs
-> **Location**: Ahmedabad, Gujarat, India
+## Work
 
-### Pages
-- **Home** (https://www.ahmedansari.me) - Main portfolio landing page
-- **About** (https://www.ahmedansari.me/about) - Background, experience, and education
-- **Projects** (https://www.ahmedansari.me/projects) - Featured work and open source contributions
-- **Resume** (https://www.ahmedansari.me/resume) - Professional resume
-- **Documentation** (https://www.ahmedansari.me/docs) - Portfolio features and CLI terminal guide
-- **Blog** (https://www.ahmedansari.me/blogs) - Articles on AI/ML, LLMs, and agentic systems
+- [ReticulOS](https://www.reticulos.com): desktop knowledge workspace (Mac 0.13.7; Windows and Linux 0.13.2). On-device embeddings, hybrid retrieval with citations, encryption at rest, and Ret Agent on his own agent harness (policy, hard rules, a guardian, approvals, audit)
+- Motadata, 2024 to 2026: a multi-user AI assistant over 41 ITSM modules with a four-server MCP layer; red teaming a shipping LLM feature; Text-to-SQL from ~50% to 80% on a 100-prompt eval set
+- [Relay](https://relay-itsm-gamma.vercel.app): a service desk built to showcase Jev, TypeSafe's System One decision model, against rules and an LLM
+- [Uniblock](https://uniblock-web.vercel.app): Chrome MV3 blocker, ~109,000 filters compiled to ~13,000 rules on the device
+- [LMVersity](https://lmversity.com): free AI-engineering curriculum, 33 tracks
 
----
+## Profiles
 
-## Connect
-- **LinkedIn**: https://linkedin.com/in/ahmed-1-ansari
-- **GitHub**: https://github.com/AhmedA-afk
-- **Email**: ahmedraza1ansari@gmail.com
-- **Linktree**: https://linktr.ee/ahmed1ansari
-
----
-
-## Professional Summary
-
-Ahmed focuses on the intersection of RAG (Retrieval-Augmented Generation), Multi-Agent architectures, and Enterprise Automation. His work involves localizing LLMs (Mistral, LLaMA) for secure inference and building end-to-end AI platforms that integrate with existing IT Operations (ITOps) tools.
-
----
-
-## Key Projects & Work
-
-### 1. Internal MCP/Agno Platform (OneLayer)
-- **Description**: A Multi-agent platform for querying documentation and tickets using RAG and PGVector.
-- **Tech**: Agno, RAG, Multi-Agent, PGVector.
-
-### 2. Hardware & BOQ Calculator
-- **Description**: Automated Presales workflow, reducing manual work from 2 days to 2 hours.
-- **Tech**: Python, Automation, Full-Stack.
-
-### 3. ServiceOps AI Copilot
-- **Description**: NL2SQL and RAG-based chatbot for ITSM portals.
-- **Tech**: LLMs, Python, RAG, Text2SQL.
-
-### 4. Local LLM Inference Lab
-- **Description**: R&D on localizing Mistral 7b models using GGUF and Ollama.
-- **Tech**: Mistral 7B, GGUF, Docker, Ollama.
-
-### 5. Multi-Agent Blog Generation Pipeline
-- **Description**: Automated content generation system for marketing teams.
-- **Tech**: Multi-Agent, LLMs, Content Automation.
-
----
-
-## Technical Skills
-
-### Core Expertise
-- Artificial Intelligence, Machine Learning, Deep Learning
-- Data Structures & Algorithms
-
-### LLMs & GenAI
-- RAG pipelines, Chain-of-Thought Prompting
-- Fine-tuning, Quantization (GGUF)
-- LangChain, LlamaIndex, Agno
-
-### Languages & Tools
-- **Languages**: Python (Expert), TypeScript, JavaScript
-- **Tools**: Docker, Git, Next.js, PostgreSQL/PGVector, Vector Databases
-
----
-
-## Publications & Writing
-
-Ahmed writes about the future of AI in education, LLM quantization, and agentic workflows.
-
-- [How can GenAI improve and reform the education sector?](https://medium.com/@ahmedraza1ansari/how-can-genai-improve-and-reform-the-education-sector-instead-of-ruining-it-763cdadb5c20)
-
----
-
-## Additional Resources
-
-- **Sitemap**: https://www.ahmedansari.me/sitemap.xml
-- **RSS Feed**: https://www.ahmedansari.me/feed.xml
-
----
-
-*Last updated: February 2026*
-
+- [LinkedIn](https://www.linkedin.com/in/ahmed-1-ansari/)
+- [GitHub](https://github.com/AhmedA-afk)
+- [X](https://x.com/Ahmed1Ansari)
+- [Medium](https://medium.com/@ahmedraza1ansari)

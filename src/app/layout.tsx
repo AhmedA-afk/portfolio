@@ -3,9 +3,9 @@ import { archivo, deva, guja, inter, jp, mono, serif } from "./fonts";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.ahmedansari.me"),
-  title: "Ahmed Ansari : Portfolio - AI/ML Engineer",
+  title: "Ahmed Raza Ansari · AI engineer and founder of ReticulOS",
   description:
-    "Portfolio of Ahmed Ansari - AI/ML Engineer specializing in LLMs, Generative AI, and Agentic Systems.",
+    "Two sides of one person. Ahmed: AI engineer building agents, retrieval and ReticulOS. Zenith: sketches, poems, books and chess.",
   keywords: [
     "Ahmed Ansari",
     "AI Engineer",
@@ -43,9 +43,9 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
-    title: "Ahmed Ansari : Portfolio - AI/ML Engineer",
+    title: "Ahmed Raza Ansari · AI engineer and founder of ReticulOS",
     description:
-      "Building autonomous AI agents and production-ready LLM systems.",
+      "Two sides of one person. Ahmed: AI engineer building agents, retrieval and ReticulOS. Zenith: sketches, poems, books and chess.",
     url: "https://www.ahmedansari.me",
     siteName: "Ahmed Ansari Portfolio",
     locale: "en_US",
@@ -53,10 +53,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ahmed Ansari : Portfolio - AI/ML Engineer",
+    title: "Ahmed Raza Ansari · AI engineer and founder of ReticulOS",
     description:
-      "Building autonomous AI agents and production-ready LLM systems.",
-    creator: "@AhmedA-afk",
+      "Two sides of one person. Ahmed: AI engineer building agents, retrieval and ReticulOS. Zenith: sketches, poems, books and chess.",
+    creator: "@Ahmed1Ansari",
   },
   alternates: {
     canonical: "https://www.ahmedansari.me",
@@ -92,42 +92,87 @@ const jsonLd = {
       "@type": "WebSite",
       "@id": "https://www.ahmedansari.me/#website",
       url: "https://www.ahmedansari.me",
-      name: "Ahmed Ansari Portfolio",
-      publisher: {
-        "@id": "https://www.ahmedansari.me/#person",
-      },
+      name: "Ahmed Raza Ansari: two sides",
+      description:
+        "Ahmed, the AI engineer (agents, retrieval, ReticulOS), and Zenith, the creative side (sketches, poems, books, chess).",
+      publisher: { "@id": "https://www.ahmedansari.me/#person" },
+      inLanguage: "en",
     },
     {
       "@type": "Person",
       "@id": "https://www.ahmedansari.me/#person",
       name: "Ahmed Raza Ansari",
-      jobTitle: "AI/ML Engineer",
+      alternateName: ["Ahmed Ansari", "Zenith", "zenith1g"],
+      jobTitle: "AI Engineer, founder of ReticulOS",
+      description:
+        "AI engineer in Ahmedabad, India: applied GenAI and agentic systems, retrieval, agent harnesses, MCP and evals. Founder and sole engineer of ReticulOS. Available for AI engineering roles, remote or relocation.",
       url: "https://www.ahmedansari.me",
-      image: {
-        "@type": "ImageObject",
-        "@id": "https://www.ahmedansari.me/#logo",
-        url: "https://www.ahmedansari.me/favicon-96x96.png",
-        caption: "Ahmed Ansari",
+      email: "mailto:ahmedansari.connect@gmail.com",
+      image: "https://www.ahmedansari.me/media/sides/ahmed.png",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Ahmedabad",
+        addressRegion: "Gujarat",
+        addressCountry: "IN",
       },
-      sameAs: [
-        "https://linkedin.com/in/ahmed-1-ansari",
-        "https://github.com/AhmedA-afk",
-        "https://linktr.ee/ahmed1ansari",
+      worksFor: { "@id": "https://www.ahmedansari.me/#reticulos-org" },
+      alumniOf: [
+        {
+          "@type": "CollegeOrUniversity",
+          name: "CHARUSAT (Charotar University of Science and Technology)",
+        },
+        {
+          "@type": "CollegeOrUniversity",
+          name: "Lukhdhirji Engineering College, Morbi",
+        },
       ],
-      worksFor: {
-        "@type": "Organization",
-        "@id": "https://www.ahmedansari.me/#organization",
-        name: "Motadata (MindArray Systems Pvt. Ltd.)",
-        url: "https://www.motadata.com",
-      },
       knowsAbout: [
-        "Artificial Intelligence",
-        "Machine Learning",
-        "LLMs",
-        "Generative AI",
-        "RAG",
-        "Agentic Systems",
+        "AI engineering",
+        "Large language models",
+        "Retrieval-augmented generation",
+        "Hybrid retrieval",
+        "AI agents",
+        "Agent harnesses",
+        "Model Context Protocol",
+        "LLM evaluation",
+        "Red teaming",
+        "Text-to-SQL",
+        "Python",
+        "TypeScript",
       ],
+      knowsLanguage: ["English", "Hindi", "Gujarati"],
+      sameAs: [
+        "https://www.linkedin.com/in/ahmed-1-ansari/",
+        "https://github.com/AhmedA-afk",
+        "https://x.com/Ahmed1Ansari",
+        "https://medium.com/@ahmedraza1ansari",
+        "https://linktr.ee/ahmed1ansari",
+        "https://www.chess.com/member/zenith1g",
+        "https://in.pinterest.com/ahmed1ansari/",
+        "https://www.instagram.com/howahmedyourmother/",
+        "https://www.goodreads.com/ahmedxansari",
+        "https://open.spotify.com/user/31p4kwi3qumxsh4mnseblao7cdlu",
+      ],
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://www.ahmedansari.me/#reticulos-org",
+      name: "ReticulOS",
+      url: "https://www.reticulos.com",
+      founder: { "@id": "https://www.ahmedansari.me/#person" },
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://www.ahmedansari.me/#reticulos",
+      name: "ReticulOS",
+      url: "https://www.reticulos.com",
+      applicationCategory: "ProductivityApplication",
+      operatingSystem: "macOS, Windows, Linux",
+      softwareVersion: "0.13.7",
+      description:
+        "A private desktop workspace where notes, files and AI live together: on-device embeddings, hybrid retrieval with citations, encryption at rest, and an agent (Ret Agent) that asks before anything irreversible.",
+      author: { "@id": "https://www.ahmedansari.me/#person" },
+      publisher: { "@id": "https://www.ahmedansari.me/#reticulos-org" },
     },
   ],
 };
