@@ -5,6 +5,7 @@ import { LocalTime } from "@/components/local-time";
 import { TitleBlock } from "./title-block";
 import { OutlineWord } from "./outline-word";
 import { NameSlice } from "./name-slice";
+import { SignalField } from "./signal-field";
 import { Decode } from "@/components/decode";
 import { useState } from "react";
 import { HoldButton } from "@/components/sides/hold-button";
@@ -291,9 +292,13 @@ export function Connect({
 
       {/* ------------------------------------------------ the end */}
       <footer className={c.footer}>
+        <SignalField />
         <NameSlice />
         <div className={c.footRow}>
           <span>© 2026 Ahmed Raza Ansari</span>
+          <span className={c.live}>
+            <i aria-hidden="true" /> Available now · Ahmedabad <LocalTime />
+          </span>
           <a href="#journey">Back to top ↑</a>
           <a href="/zenith" onClick={onLeave("/zenith")} className={c.toZenith}>
             The other side: Zenith ✦

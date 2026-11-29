@@ -1686,3 +1686,16 @@
     transform: none;
   }
 }
+
+/* keep the corner clear for Zenbot and its dock */
+@media (min-width: 641px) {
+  .footRow {
+    padding-right: calc(var(--pad) + 170px);
+  }
+}
+
+@media (max-width: 640px) {
+  .footRow {
+    padding-bottom: 96px;
+  }
+}

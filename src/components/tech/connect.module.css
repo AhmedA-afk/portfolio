@@ -520,3 +520,61 @@
     transition: none;
   }
 }
+
+/* the signal field over the name: characters flowing like a live trace, rippling under the pointer */
+.field {
+  display: block;
+  margin: 3vw 0 0;
+  overflow: hidden;
+  font: 400 clamp(9px, 0.86vw, 13px) / 1.12 var(--font-mono), monospace;
+  white-space: pre;
+  color: rgba(21, 17, 29, 0.38);
+  user-select: none;
+  cursor: crosshair;
+  min-height: calc(13 * 1.12em);
+}
+
+.field b {
+  font-weight: 400;
+  color: var(--violet);
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--online, #13a85a);
+  box-shadow: 0 0 0 3px rgba(19, 168, 90, 0.18);
+  animation: livePulse 2s ease-in-out infinite;
+}
+
+@keyframes livePulse {
+  50% {
+    box-shadow: 0 0 0 6px rgba(19, 168, 90, 0.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live i {
+    animation: none;
+  }
+}
+
+/* keep the corner clear for Zenbot and its dock */
+@media (min-width: 641px) {
+  .footRow {
+    padding-right: 190px;
+  }
+}
+
+@media (max-width: 640px) {
+  .footRow {
+    padding-bottom: 96px;
+  }
+}

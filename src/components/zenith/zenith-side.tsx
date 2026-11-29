@@ -59,17 +59,20 @@ export function ZenithSide() {
   const [stars, setStars] = useState(0);
   const dest = useRef("/");
 
-  // sound needs a gesture first
+  // sound needs a gesture first; then the night is quietly there (crickets, air), under everything
   useEffect(() => {
+    let stopNight: (() => void) | null = null;
     const go = () => {
       unlock();
       preloadSamples(["page-turn", "chime", "leaves", "chess-move", "whoosh"]);
+      if (!stopNight) stopNight = playSample("night-loop", 0.07, true);
     };
     window.addEventListener("pointerdown", go);
     window.addEventListener("keydown", go);
     return () => {
       window.removeEventListener("pointerdown", go);
       window.removeEventListener("keydown", go);
+      stopNight?.();
     };
   }, []);
 
