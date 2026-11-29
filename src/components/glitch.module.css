@@ -13,7 +13,8 @@
 
 .glitch[data-palette="art"] {
   --g-ink: #0e0a16;
-  --g-paper: #f1eadc;
+  /* moonlight, not the old paper cream: Zenith is a night now */
+  --g-paper: #f2eeff;
   --g-violet: #a98cff;
 }
 

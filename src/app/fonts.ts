@@ -13,6 +13,8 @@ export const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
   display: "swap",
+  // only the classic pages use it: no preload on the new ones
+  preload: false,
 });
 
 /** Display + text for the new site. Variable, with a width axis so names can stretch as panels open. */
@@ -37,6 +39,8 @@ export const serif = Newsreader({
   axes: ["opsz"],
   variable: "--font-serif",
   display: "swap",
+  // 270 KB the technical side never uses: it loads where it's set (the chooser, Zenith), not everywhere
+  preload: false,
 });
 
 /**
