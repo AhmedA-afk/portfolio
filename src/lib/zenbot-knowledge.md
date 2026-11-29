@@ -94,3 +94,5 @@ isn't answered here, Zenbot says it doesn't know rather than guessing.
 - On the technical side, ⌘K (Ctrl K, or /) opens a command palette: jump to any sheet, copy his email, open the résumé,
   call Zenbot, cross to Zenith. Typing "sudo" reveals "sudo hire ahmed"; "coffee" and "rm -rf /" answer too.
 - A night falls over a land on Zenith: ridgelines you travel across as you scroll, and a torii gate with a lantern.
+- Hold the moon on Zenith (press and keep holding it) and the night runs on by itself: the stars wheel, a meteor
+  shower falls, the land glides by and the clock races toward dawn. Let go and it all springs back.

@@ -56,12 +56,20 @@ export function Firefly() {
       });
       raf = moving ? requestAnimationFrame(tick) : 0;
     };
+    // over the moon, the firefly says what the moon does
+    const moon = (e: Event) => {
+      if ((e as CustomEvent<{ near: boolean }>).detail?.near)
+        el.setAttribute("data-moon", "");
+      else el.removeAttribute("data-moon");
+    };
     window.addEventListener("pointermove", move, { passive: true });
     document.addEventListener("pointerleave", leave);
+    window.addEventListener("zenith:moon", moon);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", move);
       document.removeEventListener("pointerleave", leave);
+      window.removeEventListener("zenith:moon", moon);
     };
   }, []);
 

@@ -70,6 +70,7 @@ export function ZenithSide() {
   const [section, setSection] = useState("top");
   const [stars, setStars] = useState(0);
   const [wish, setWish] = useState(0);
+  const scrollM = useRef(0);
   const [named, setNamed] = useState<string | null>(null);
   const dest = useRef("/");
 
@@ -150,6 +151,7 @@ export function ZenithSide() {
         }
       }
       sky.current?.setTime(m / NIGHT);
+      scrollM.current = m;
       // the land sinks away as the dawn footer rises with its own horizon
       const foot = el.querySelector("footer");
       if (foot) {
@@ -238,6 +240,12 @@ export function ZenithSide() {
             setNamed(CONSTELLATIONS[(n / 3 - 1) % CONSTELLATIONS.length]);
         }}
         onRestore={() => setNamed("__back")}
+        onLapse={(v) => {
+          // the clock and the dial run with the held night, then hand back to the scroll
+          const m = v === null ? scrollM.current : v * NIGHT;
+          if (clock.current) clock.current.textContent = fmt(m);
+          root.current?.style.setProperty("--night", (m / NIGHT).toFixed(4));
+        }}
         onWish={() => {
           setWish((w) => w + 1);
           playSample("chime", 0.6);

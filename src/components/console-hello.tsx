@@ -15,7 +15,7 @@ export function ConsoleHello() {
       "%c  ✦  ahmedansari.me  ✦\n%cHi, curious one. You read consoles; Ahmed builds things that live in them.\n" +
         "He's available now for AI engineering roles: ahmedansari.connect@gmail.com\n\n" +
         "Secrets: press Z to summon or hide Zenbot. Try the Konami code. ⌘K on the technical side (type sudo).\n" +
-        "On Zenith: click two stars, catch a shooting star mid-flight.",
+        "On Zenith: click two stars, catch a shooting star mid-flight, hold the moon.",
       v,
       t,
     );

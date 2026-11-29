@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type * as T from "three";
+import { playSample, unlock } from "@/lib/sound";
 
 /** Seeded noise, so the sky is the same on every visit. */
 function rand(seed: number) {
@@ -274,6 +275,7 @@ export function NightSky({
   onStar,
   onWish,
   onRestore,
+  onLapse,
   className,
 }: {
   api: React.MutableRefObject<SkyApi | null>;
@@ -281,16 +283,20 @@ export function NightSky({
   onWish?: () => void;
   /** a constellation from an earlier visit came back */
   onRestore?: (lines: number) => void;
+  /** while the moon is held the night runs on its own: the time on show, or null once it's back with the scroll */
+  onLapse?: (time: number | null) => void;
   className?: string;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const starCb = useRef(onStar);
   const wishCb = useRef(onWish);
   const restoreCb = useRef(onRestore);
+  const lapseCb = useRef(onLapse);
   useEffect(() => {
     starCb.current = onStar;
     wishCb.current = onWish;
     restoreCb.current = onRestore;
+    lapseCb.current = onLapse;
   });
 
   useEffect(() => {
@@ -450,8 +456,10 @@ export function NightSky({
       // ---------------------------------------------------------------- state
       let w = 1;
       let h = 1;
-      let t = 0; // time of night
+      let t = 0; // time of night, from the scroll
+      let tv = 0; // the time on show: follows t, or runs ahead while the moon is held
       let spin = 0;
+      const lapse = { on: false, v: 0, back: false };
       const par = { x: 0, y: 0, tx: 0, ty: 0 };
       const tmp = {
         top: new THREE.Color(),
@@ -472,7 +480,7 @@ export function NightSky({
       // where each star sits on screen right now, in clip space. The sky turns east to west with the hour (the
       // scroll) and a slow drift, wrapping around, on a gentle arc as if pivoting about the pole above the screen.
       const place = (s: Star, out: { x: number; y: number }) => {
-        const shift = (t * 1.1 + spin) * (0.75 + s.depth * 0.25);
+        const shift = (tv * 1.1 + spin) * (0.75 + s.depth * 0.25);
         let x = s.x - shift;
         x = ((((x + 1.6) % 3.2) + 3.2) % 3.2) - 1.6;
         out.x = x + par.x * (0.01 + s.depth * 0.03);
@@ -603,10 +611,27 @@ export function NightSky({
         }
         return best;
       };
+      // the moon, in CSS pixels, and whether a point is on it (generously: it's small)
+      const moonHit = (x: number, y: number) => {
+        if (skyU.uMoonA.value < 0.3) return false;
+        const mx = skyU.uMoon.value.x / dpr;
+        const my = h - skyU.uMoon.value.y / dpr;
+        const r = Math.max(w, h) * 0.0135;
+        return Math.hypot(x - mx, y - my) < Math.max(34, r * 2.4);
+      };
+      let nearMoon = false;
+      const endLapse = () => {
+        if (!lapse.on) return;
+        lapse.on = false;
+        lapse.back = true;
+        window.removeEventListener("pointerup", endLapse);
+        window.removeEventListener("pointercancel", endLapse);
+      };
       const onDown = (e: PointerEvent) => {
         // a shooting star caught in flight is a wish
         if (shootStart >= 0) {
-          const k = (performance.now() / 1000 - shootStart) / 0.9;
+          const k =
+            (performance.now() / 1000 - shootStart) / (lapse.on ? 0.5 : 0.9);
           if (k > 0 && k < 1) {
             const v = skyU.uShoot.value;
             const hx = (v.x + (v.z - v.x) * k) / dpr;
@@ -626,6 +651,23 @@ export function NightSky({
           )
         )
           return;
+        // hold the moon and the night runs on: stars wheel, meteors fall, the land glides by
+        if (!reduce && moonHit(e.clientX, e.clientY)) {
+          lapse.on = true;
+          lapse.back = false;
+          lapse.v = tv;
+          shootAt = 0;
+          // the moon leaves the pointer behind: drop the hint, and let the night rush in
+          nearMoon = false;
+          window.dispatchEvent(
+            new CustomEvent("zenith:moon", { detail: { near: false } }),
+          );
+          unlock();
+          playSample("whoosh", 0.35);
+          window.addEventListener("pointerup", endLapse);
+          window.addEventListener("pointercancel", endLapse);
+          return;
+        }
         const i = nearest(e.clientX, e.clientY);
         if (i < 0) {
           last = -1;
@@ -648,6 +690,14 @@ export function NightSky({
       const onMove = (e: PointerEvent) => {
         par.tx = (e.clientX / w) * 2 - 1;
         par.ty = -((e.clientY / h) * 2 - 1);
+        if (reduce || e.pointerType !== "mouse") return;
+        const near = moonHit(e.clientX, e.clientY);
+        if (near !== nearMoon) {
+          nearMoon = near;
+          window.dispatchEvent(
+            new CustomEvent("zenith:moon", { detail: { near } }),
+          );
+        }
       };
       window.addEventListener("pointermove", onMove, { passive: true });
 
@@ -676,12 +726,28 @@ export function NightSky({
         const dt = lastT ? Math.min(0.05, sec - lastT) : 0.016;
         lastT = sec;
         if (!reduce) {
-          spin += dt * 0.0025;
+          spin += dt * (lapse.on ? 0.05 : 0.0025);
           par.x += (par.tx - par.x) * 0.04;
           par.y += (par.ty - par.y) * 0.04;
         }
-        colourAt(t);
-        landU.uT.value = t;
+        if (reduce) tv = t;
+        else if (lapse.on) {
+          lapse.v = Math.min(1, lapse.v + dt * 0.11);
+          tv = lapse.v;
+          lapseCb.current?.(tv);
+        } else {
+          // ease back to the scroll's time (and smooth ordinary scrolling the same way)
+          tv += (t - tv) * Math.min(1, dt * (lapse.back ? 3 : 6));
+          if (Math.abs(t - tv) < 0.0004) {
+            tv = t;
+            if (lapse.back) {
+              lapse.back = false;
+              lapseCb.current?.(null);
+            }
+          } else if (lapse.back) lapseCb.current?.(tv);
+        }
+        colourAt(tv);
+        landU.uT.value = tv;
         landU.uNight.value = skyU.uNight.value;
         landU.uLow.value.copy(skyU.uLow.value);
         landU.uPar.value.set(par.x, par.y);
@@ -694,12 +760,15 @@ export function NightSky({
         if (!reduce && skyU.uNight.value > 0.6) {
           if (shootStart < 0 && sec > shootAt) launch(sec);
           if (shootStart >= 0) {
-            const k = (sec - shootStart) / 0.9;
+            const k = (sec - shootStart) / (lapse.on ? 0.5 : 0.9);
             skyU.uShootT.value = k;
             if (k >= 1) {
               shootStart = -1;
               skyU.uShootT.value = -1;
-              shootAt = sec + 7 + Math.random() * 9;
+              // while the moon is held, a meteor shower
+              shootAt =
+                sec +
+                (lapse.on ? 0.1 + Math.random() * 0.3 : 7 + Math.random() * 9);
             }
           }
         } else skyU.uShootT.value = -1;
@@ -735,6 +804,8 @@ export function NightSky({
         window.removeEventListener("resize", onResize);
         window.removeEventListener("pointerdown", onDown);
         window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", endLapse);
+        window.removeEventListener("pointercancel", endLapse);
         sg.dispose();
         (points.material as T.Material).dispose();
         sky.geometry.dispose();

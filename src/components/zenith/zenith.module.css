@@ -2022,3 +2022,36 @@
     animation: none;
   }
 }
+
+/* over the moon the firefly grows and says what to do */
+.firefly i:first-child::after {
+  content: "hold the moon";
+  position: absolute;
+  left: 18px;
+  top: -4px;
+  font: italic 400 14px var(--serif);
+  white-space: nowrap;
+  color: #ffe3a6;
+  text-shadow: 0 0 12px rgba(243, 196, 124, 0.7);
+  opacity: 0;
+  transform: translateX(-6px);
+  transition:
+    opacity 0.3s,
+    transform 0.4s var(--ease-out);
+}
+
+.firefly[data-moon] i:first-child::after {
+  opacity: 1;
+  transform: none;
+}
+
+/* the glow grows rather than the dot: scaling it would scale its position (its transform) too */
+.firefly i:first-child {
+  transition: box-shadow 0.4s var(--ease-out);
+}
+
+.firefly[data-moon] i:first-child {
+  box-shadow:
+    0 0 0 7px rgba(243, 196, 124, 0.22),
+    0 0 34px rgba(243, 196, 124, 1);
+}
