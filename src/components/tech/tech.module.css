@@ -1455,3 +1455,59 @@
     transform: translate(-50%, -46%);
   }
 }
+
+/* ---------------------------------------------------------------- journey: logos and detail callouts */
+
+.cardLogos {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.cardLogos > span {
+  --size: 28px;
+}
+
+.detailBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 6px 12px 6px 6px;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: 600 10.5px/1 var(--font-mono), monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+
+.detailBtn:hover,
+.detailBtn:focus-visible {
+  background: var(--ink);
+  color: #fff;
+}
+
+.detailBubble {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font: 800 11px/1 var(--font-archivo), sans-serif;
+  letter-spacing: 0;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

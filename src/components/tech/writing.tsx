@@ -76,9 +76,9 @@ export function Writing() {
     <section id="writing" className={w.section} aria-labelledby="writing-title">
       <div className={w.head}>
         <OutlineWord text="Writing" />
-        <TitleBlock sheet={3} title="Writing" />
+        <TitleBlock sheet={4} title="Writing" />
         <p className={t.label} data-reveal>
-          <span>03</span> <Decode text="Writing" />
+          <span>04</span> <Decode text="Writing" />
         </p>
         <h2 id="writing-title" className={w.title}>
           <span className={w.mask} data-reveal="line">

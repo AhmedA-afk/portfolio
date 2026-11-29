@@ -13,6 +13,10 @@ export type Stop = {
   org: string;
   line: string;
   facts: [value: string, label: string][];
+  /** organisations behind this stop, by logo slug in /public/logos (manifest.json) */
+  logos: string[];
+  /** the enlarged view, like a detail callout on a drawing */
+  detail: { points: string[]; links?: { href: string; label: string }[] };
 };
 
 export const journeyIntro = {
@@ -43,6 +47,13 @@ export const stops: Stop[] = [
       ["9.30", "CGPA"],
       ["3", "years"],
     ],
+    logos: ["lec-morbi"],
+    detail: {
+      points: [
+        "Diploma in Information Technology, 2019 to 2022, CGPA 9.30.",
+        "Programming fundamentals, web development and Android apps: the first things he built.",
+      ],
+    },
   },
   {
     id: "btech",
@@ -59,6 +70,18 @@ export const stops: Stop[] = [
       ["395", "CodeChef problems"],
       ["22", "rated contests"],
     ],
+    logos: ["charusat", "codechef"],
+    detail: {
+      points: [
+        "B.Tech in Computer Science and Engineering at CHARUSAT (CSPIT), Anand, 2022 to 2025. CGPA 9.15.",
+        "Competitive programming on the side: 395 problems solved on CodeChef and 22 rated contests, as zenith1g.",
+        "Data science coursework, and practice on LeetCode and Kaggle.",
+      ],
+      links: [
+        { href: "https://www.codechef.com/users/zenith1g", label: "CodeChef" },
+        { href: "https://www.kaggle.com/ahmedransari", label: "Kaggle" },
+      ],
+    },
   },
   {
     id: "ml",
@@ -74,6 +97,15 @@ export const stops: Stop[] = [
       ["7", "virtual internships"],
       ["2", "national hackathons"],
     ],
+    logos: ["deeplearning-ai", "stanford", "nvidia", "forage"],
+    detail: {
+      points: [
+        "Machine Learning Specialization from DeepLearning.AI and Stanford.",
+        "NVIDIA Deep Learning Institute: Getting Started with Deep Learning, and Disaster Risk Management using Satellite Imagery.",
+        "Seven virtual internships on Forage, for AWS, Accenture, Visa, Deloitte, Goldman Sachs, Quantium and British Airways: predictive ML, NLP, cloud architecture and fintech security.",
+        "Two national hackathons. Later: Google's Advanced Data Analytics certificate (2024) and Intermediate Python on DataCamp.",
+      ],
+    },
   },
   {
     id: "trionic",
@@ -89,6 +121,15 @@ export const stops: Stop[] = [
       ["7B", "model, offline"],
       ["GGUF", "Ollama · Docker"],
     ],
+    logos: ["trionic"],
+    detail: {
+      points: [
+        "Generative AI R&D intern, remote, May to July 2024.",
+        "Built RAG proofs of concept over proprietary knowledge bases.",
+        "Researched open-source LLM fine-tuning and parameter-efficient methods.",
+        "Converted Mistral 7B v0.3 Instruct to GGUF, served it with Ollama and LM Studio, and containerised offline inference with Docker for Windows, Linux and WSL.",
+      ],
+    },
   },
   {
     id: "motadata-intern",
@@ -104,6 +145,14 @@ export const stops: Stop[] = [
       ["50→80%", "accuracy"],
       ["100", "prompt eval set"],
     ],
+    logos: ["motadata"],
+    detail: {
+      points: [
+        "AI/ML engineer intern at Motadata (Mindarray Systems), Ahmedabad, an IT operations and service management company.",
+        "Built Text-to-SQL for the ITSM product from scratch, then wrote a 100-prompt evaluation set to measure it.",
+        "Raised accuracy from about 50% to 80% by improving the retrieved schema context and the few-shot examples.",
+      ],
+    },
   },
   {
     id: "motadata",
@@ -120,6 +169,16 @@ export const stops: Stop[] = [
       ["~500", "tests"],
       ["25/40", "use cases broken"],
     ],
+    logos: ["motadata"],
+    detail: {
+      points: [
+        "Shipped an internal multi-user AI assistant over 41 ITSM modules and about 8,500 knowledge chunks: dense retrieval plus PostgreSQL full-text search, authentication, per-user credentials, memory and a four-server MCP tool layer. About 500 tests, eight daily users.",
+        "A three-week proof of concept earned approval; workflow configuration went from 30 minutes to 2 hours down to about 5 minutes, and it replaced the product's own assistant for several users.",
+        "Sole adversarial tester on a shipping LLM feature for about a month: prompt injection, jailbreaks, scope escape, client-side exploits. Failures in roughly 25 of 40 use cases, each reproducible.",
+        "Designed an AI enablement programme for about 200 people across 9+ departments: prompting, agents, memory and n8n automation.",
+        "Also: a hardware and BOQ sizing tool (two days of estimation down to two hours) and a WhatsApp support-ticket automation on Meta's APIs and n8n, serving hundreds of customers a day, with self-healing token refresh.",
+      ],
+    },
   },
   {
     id: "reticulos",
@@ -136,6 +195,19 @@ export const stops: Stop[] = [
       ["3", "platforms"],
       ["1", "developer"],
     ],
+    logos: ["reticulos", "google-deepmind"],
+    detail: {
+      points: [
+        "Founder and the only engineer. Mac 0.13.7 shipped on 20 Nov 2026; Windows and Linux are on 0.13.2.",
+        'From the first betas in March 2026 to encryption (0.8), "Ask your notes" (0.10), the Mac app with Ret Agent (0.13), Retty the mascot (0.13.5), and connectors and voice calls (0.13.7).',
+        "Roughly 100k lines of source in the Mac app and about 3,000 labelled checks across its tests and evals.",
+        "Shown at the Google Startup Buildathon, run by Google DeepMind and hack2skill.",
+      ],
+      links: [
+        { href: "https://www.reticulos.com", label: "reticulos.com" },
+        { href: "#flagship", label: "How the AI works ↓" },
+      ],
+    },
   },
   {
     id: "next",
@@ -148,5 +220,16 @@ export const stops: Stop[] = [
     org: "Open to AI engineering roles",
     line: "Available now, remote or ready to relocate.",
     facts: [],
+    logos: [],
+    detail: {
+      points: [
+        "Available now for AI engineering roles: applied GenAI, agents and harnesses, retrieval, evals.",
+        "Remote, or ready to relocate.",
+      ],
+      links: [
+        { href: "#connect", label: "Write to me ↓" },
+        { href: "/resume.pdf", label: "Résumé (PDF)" },
+      ],
+    },
   },
 ];

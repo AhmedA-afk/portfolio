@@ -13,6 +13,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Glitch } from "@/components/glitch";
 import { SheetFrame } from "./sheet-frame";
+import { DetailSheet } from "./detail-sheet";
+import { Flagship } from "./flagship";
+import { Logo } from "@/components/logo";
 import { SoundToggle } from "@/components/sound-toggle";
 import { enter as enterSound, glitch, tick, unlock } from "@/lib/sound";
 import { Connect } from "./connect";
@@ -21,8 +24,11 @@ import { branchAt, journeyIntro, mergeAt, stops } from "./journey-data";
 import { Writing } from "./writing";
 import t from "./tech.module.css";
 
+const LETTERS = "ABCDEFGH";
+
 const NAV = [
   { id: "journey", label: "Journey" },
+  { id: "flagship", label: "Flagship" },
   { id: "expertise", label: "Expertise" },
   { id: "writing", label: "Writing" },
   { id: "connect", label: "Connect" },
@@ -92,6 +98,7 @@ export function TechSide() {
   const [rail, setRail] = useState<Rail | null>(null);
   const [cut, setCut] = useState<"in" | "out">("in");
   const [section, setSection] = useState("journey");
+  const [detail, setDetail] = useState<number | null>(null);
   const dest = useRef("/");
   const router = useRouter();
 
@@ -571,6 +578,13 @@ export function TechSide() {
                         </header>
                         <h3 className={t.cardTitle}>{st.title}</h3>
                         <p className={t.org}>{st.org}</p>
+                        {st.logos.length > 0 && (
+                          <span className={t.cardLogos}>
+                            {st.logos.map((slug) => (
+                              <Logo key={slug} slug={slug} />
+                            ))}
+                          </span>
+                        )}
                         <p className={t.cardLine}>{st.line}</p>
                         {st.facts.length > 0 && (
                           <dl className={t.facts}>
@@ -584,6 +598,17 @@ export function TechSide() {
                             ))}
                           </dl>
                         )}
+                        <button
+                          type="button"
+                          className={t.detailBtn}
+                          onClick={() => setDetail(i)}
+                        >
+                          <span className={t.detailBubble} aria-hidden="true">
+                            {LETTERS[i]}
+                          </span>
+                          Detail {LETTERS[i]}
+                          <span className={t.srOnly}>: {st.title}</span>
+                        </button>
                         {st.tag === "Next" && (
                           <p className={t.nextLinks}>
                             <a href="#connect">Write to me ↓</a>
@@ -609,6 +634,15 @@ export function TechSide() {
           </div>
         </section>
 
+        {detail !== null && (
+          <DetailSheet
+            stop={stops[detail]}
+            letter={LETTERS[detail]}
+            onClose={() => setDetail(null)}
+          />
+        )}
+
+        <Flagship />
         <Expertise />
         <Writing />
         <Connect onLeave={leave} />

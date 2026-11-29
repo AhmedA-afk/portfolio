@@ -65,7 +65,7 @@ export function SheetFrame({ sheet, title }: { sheet: number; title: string }) {
       <p className={f.spine}>
         <b>Ahmed</b>
         <span>
-          Sheet {String(sheet).padStart(2, "0")} / 04 · {title}
+          Sheet {String(sheet).padStart(2, "0")} / 05 · {title}
         </span>
       </p>
       <p className={f.zone}>
