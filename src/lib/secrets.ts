@@ -16,16 +16,17 @@ export const SECRETS = [
 export type SecretId = (typeof SECRETS)[number]["id"];
 
 const KEY = "ahmed-secrets";
+// if storage is blocked, the tally still holds for this tab
+const memory = new Set<string>();
 
 export function foundSecrets(): string[] {
+  let stored: string[] = [];
   try {
     const v: unknown = JSON.parse(window.localStorage.getItem(KEY) ?? "[]");
-    return Array.isArray(v)
-      ? v.filter((x): x is string => typeof x === "string")
-      : [];
-  } catch {
-    return [];
-  }
+    if (Array.isArray(v))
+      stored = v.filter((x): x is string => typeof x === "string");
+  } catch {}
+  return [...new Set([...stored, ...memory])];
 }
 
 /** Records a secret; the first time, returns the line to announce it with (or null if it was already found). */
@@ -33,6 +34,7 @@ export function findSecret(id: SecretId): string | null {
   const have = foundSecrets();
   if (have.includes(id)) return null;
   const next = [...have, id];
+  memory.add(id);
   try {
     window.localStorage.setItem(KEY, JSON.stringify(next));
   } catch {}

@@ -635,16 +635,24 @@ export function Letters() {
             <span className={z.flight} aria-hidden="true" />
           </div>
           <p className={z.sentNote} aria-live="polite">
-            {sent && copied === null && (
+            {sent && (
               <>
-                It&apos;s on its way. Your mail app is opening with the note.{" "}
+                {copied === null ? (
+                  <>
+                    It&apos;s on its way. Your mail app is opening with the
+                    note.
+                  </>
+                ) : copied ? (
+                  <>Copied. Paste it into a mail to {email}.</>
+                ) : (
+                  <>Couldn&apos;t copy. Write to {email}.</>
+                )}{" "}
+                {/* stays put after copying, so keyboard focus does too */}
                 <button type="button" onClick={copyNote}>
-                  No mail app? Copy it
+                  {copied ? "Copy again" : "No mail app? Copy it"}
                 </button>
               </>
             )}
-            {copied === true && <>Copied. Paste it into a mail to {email}.</>}
-            {copied === false && <>Couldn&apos;t copy. Write to {email}.</>}
           </p>
         </form>
         <ul className={z.socials}>

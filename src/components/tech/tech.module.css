@@ -1564,8 +1564,8 @@
   border-bottom-width: 1px;
 }
 
-/* under ~1180px the header has no room for it (the shortcut still works) */
-@media (max-width: 1180px) {
+/* phones have no keyboard for it; from 900px up it's the palette's way in for touch tablets too */
+@media (max-width: 899px) {
   .cmdChip {
     display: none;
   }
@@ -1711,5 +1711,12 @@
   .legend {
     flex-wrap: wrap;
     gap: 8px 14px;
+  }
+}
+
+/* the tightest band with the full header: the name stands alone, so the palette's key and Zenith both fit */
+@media (min-width: 900px) and (max-width: 1000px) {
+  .markSide {
+    display: none;
   }
 }

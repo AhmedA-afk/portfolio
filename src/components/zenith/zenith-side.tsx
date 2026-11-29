@@ -97,12 +97,24 @@ export function ZenithSide() {
     const away = (e: PointerEvent) => {
       if (!hoursBox.current?.contains(e.target as Node)) setHoursOpen(false);
     };
-    const key = (e: KeyboardEvent) => e.key === "Escape" && setHoursOpen(false);
+    const box = hoursBox.current;
+    // Escape closes it and hands focus back to the clock; tabbing out of the list closes it too
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      const inside = box?.contains(document.activeElement);
+      setHoursOpen(false);
+      if (inside) box?.querySelector("button")?.focus();
+    };
+    const out = (e: FocusEvent) => {
+      if (!box?.contains(e.relatedTarget as Node | null)) setHoursOpen(false);
+    };
     window.addEventListener("pointerdown", away);
     window.addEventListener("keydown", key);
+    box?.addEventListener("focusout", out);
     return () => {
       window.removeEventListener("pointerdown", away);
       window.removeEventListener("keydown", key);
+      box?.removeEventListener("focusout", out);
     };
   }, [hoursOpen]);
   const [stars, setStars] = useState(0);
@@ -244,7 +256,8 @@ export function ZenithSide() {
         }),
       { rootMargin: "-45% 0px -50% 0px" },
     );
-    ["top", ...NAV.map((n) => n.id)].forEach((id) => {
+    // every chapter the clock's list knows, the sketchbook included
+    HOURS.map((h) => h.id).forEach((id) => {
       const s = document.getElementById(id);
       if (s) spy.observe(s);
     });
@@ -380,7 +393,12 @@ export function ZenithSide() {
               <li key={n.id}>
                 <a
                   href={`#${n.id}`}
-                  aria-current={section === n.id ? "true" : undefined}
+                  aria-current={
+                    section === n.id ||
+                    (n.id === "sketches" && section === "sketchbook")
+                      ? "true"
+                      : undefined
+                  }
                   onPointerEnter={(e) => e.pointerType === "mouse" && tick(0.9)}
                   onClick={() => playSample("page-turn", 0.25)}
                 >

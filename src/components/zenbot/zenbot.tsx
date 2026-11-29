@@ -333,6 +333,9 @@ export function Zenbot() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  // while a reply streams in, the stream owns the last message: announcements wait their turn
+  const busyRef = useRef(false);
+  const sayQueue = useRef<string[]>([]);
   const [mode, setMode] = useState<"cloud" | "offline">("cloud");
   const [hello, setHello] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
@@ -534,7 +537,10 @@ export function Zenbot() {
       if (!d || !readShown()) return;
       // with the chat open, something worth saying (a secret found) goes into the chat instead
       if (openNow.current) {
-        if (d.force) setMsgs((m) => [...m, { role: "bot", text: d.text }]);
+        if (d.force) {
+          if (busyRef.current) sayQueue.current.push(d.text);
+          else setMsgs((m) => [...m, { role: "bot", text: d.text }]);
+        }
         return;
       }
       act(d.gesture ?? "nod");
@@ -698,6 +704,7 @@ export function Zenbot() {
     setMsgs(next);
     setDraft("");
     setBusy(true);
+    busyRef.current = true;
     setFace("think");
     playSample("zen-think", 0.25);
     const answerOffline = () => {
@@ -751,6 +758,14 @@ export function Zenbot() {
       answerOffline();
     } finally {
       setBusy(false);
+      busyRef.current = false;
+      // anything announced mid-reply comes after the reply
+      const queued = sayQueue.current.splice(0);
+      if (queued.length)
+        setMsgs((m) => [
+          ...m,
+          ...queued.map((text) => ({ role: "bot" as const, text })),
+        ]);
     }
   };
 

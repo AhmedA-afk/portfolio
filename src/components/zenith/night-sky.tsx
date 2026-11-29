@@ -25,9 +25,12 @@ const KEYS: [number, string, string, string][] = [
 
 const MAX_SEGS = 32;
 
-/** What isn't open sky: text, links, buttons, pictures. Clicks and the moon's hint ignore these. */
+/**
+ * What isn't open sky: text, links, buttons, pictures, and anything laid over the page (dialogs and their backdrops,
+ * the header and its menus, lists, forms, Zenbot's drawing). Clicks and the moon's hint ignore these.
+ */
 const SOLID =
-  "a, button, input, textarea, select, img, canvas[data-own], [data-solid], p, h1, h2, h3, li, figure, iframe";
+  "a, button, input, textarea, select, img, svg, canvas[data-own], [data-solid], [role=dialog], [aria-modal], header, nav, ol, ul, form, label, p, h1, h2, h3, li, figure, iframe";
 
 /** How much of the screen, from the bottom, the land quad covers. */
 const LAND_SPAN = 0.26;

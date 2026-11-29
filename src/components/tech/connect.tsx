@@ -279,15 +279,18 @@ export function Connect({
               {res ? (
                 <>
                   <b>{res.code}</b> {res.text}
-                  {res.code === 202 && draft && (
+                  {(res.code === 202 || res.code === 200) && draft && (
                     <>
                       {" "}
+                      {/* stays put after copying, so keyboard focus does too */}
                       <button
                         type="button"
                         className={c.resCopy}
                         onClick={copyDraft}
                       >
-                        No mail app? Copy it
+                        {res.code === 200
+                          ? "Copy again"
+                          : "No mail app? Copy it"}
                       </button>
                     </>
                   )}

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 import {
   books,
   poemNights,
@@ -215,6 +216,8 @@ function Lightbox({
   onStep: (d: number) => void;
 }) {
   const closeBtn = useRef<HTMLButtonElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  useFocusTrap(box);
   useEffect(() => {
     // focus moves into the dialog, and back to the drawing that opened it on the way out
     const opener = document.activeElement as HTMLElement | null;
@@ -225,6 +228,7 @@ function Lightbox({
   const host = document.querySelector("main")?.parentElement ?? document.body;
   return createPortal(
     <div
+      ref={box}
       className={z.lightbox}
       role="dialog"
       aria-modal="true"

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 import { Logo } from "@/components/logo";
 import type { Stop } from "./journey-data";
 import d from "./detail-sheet.module.css";
@@ -35,6 +36,8 @@ export function DetailSheet({
 }) {
   const close = useRef<HTMLButtonElement>(null);
   const back = useRef<Element | null>(null);
+  const sheet = useRef<HTMLElement>(null);
+  useFocusTrap(sheet);
 
   useEffect(() => {
     back.current = document.activeElement;
@@ -54,6 +57,7 @@ export function DetailSheet({
   return createPortal(
     <div className={d.scrim} onClick={onClose}>
       <aside
+        ref={sheet}
         className={d.sheet}
         role="dialog"
         aria-modal="true"
