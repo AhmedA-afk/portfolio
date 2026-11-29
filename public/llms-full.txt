@@ -82,9 +82,9 @@ and public profiles (November 2026). Site: https://www.ahmedansari.me · Contact
   5 Centimeters per Second, Genshin Impact, Death Stranding, Peak.
 - Chess: zenith1g on chess.com since April 2022, nearly 2,000 rapid games. Chess is his personal benchmark for AI
   models: "Adapting on the fly, make strategies and counter strategies, basically HLD and LLD both apply in chess."
-
 - Profiles: Instagram @howahmedyourmother, poems @apoetry_aday, Pinterest ahmed1ansari, Spotify "Zenith", Goodreads
   ahmedxansari, chess.com zenith1g.
+
 ## This site
 - Built by Ahmed (Next.js, GSAP, Lenis, three.js). The chooser at / splits the two sides; hold a button to enter.
 - On Zenith, scrolling is the clock (dusk to dawn) and you can click stars to draw constellations.
