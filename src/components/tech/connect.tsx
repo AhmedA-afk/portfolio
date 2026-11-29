@@ -10,6 +10,7 @@ import { Decode } from "@/components/decode";
 import { useState, useEffect } from "react";
 import { HoldButton } from "@/components/sides/hold-button";
 import { tick } from "@/lib/sound";
+import { FAQ } from "./faq";
 import c from "./connect.module.css";
 import t from "./tech.module.css";
 
@@ -338,6 +339,24 @@ export function Connect({
             right now. Available now, remote or ready to relocate.
           </p>
         </div>
+      </div>
+
+      {/* ------------------------------------------------ general notes: what people ask, answered */}
+      <div className={c.notes}>
+        <p className={c.sideHead}>General notes</p>
+        <ol className={c.noteList}>
+          {FAQ.map(([q, a], i) => (
+            <li key={q}>
+              <details>
+                <summary>
+                  <span className={c.noteNo}>{i + 1}.</span>
+                  {q}
+                </summary>
+                <p>{a}</p>
+              </details>
+            </li>
+          ))}
+        </ol>
       </div>
 
       {/* ------------------------------------------------ the end */}

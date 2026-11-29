@@ -591,3 +591,97 @@
   text-underline-offset: 3px;
   cursor: pointer;
 }
+
+/* ------------------------------------------------ general notes: a drawing's numbered notes, here the FAQ */
+
+.notes {
+  display: grid;
+  gap: 14px;
+  margin-top: 9vh;
+  padding-top: 18px;
+  border-top: 1.5px solid var(--ink);
+}
+
+.noteList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 5vw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.noteList li {
+  border-bottom: 1px solid var(--line);
+}
+
+.noteList summary {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 14px 32px 14px 0;
+  cursor: pointer;
+  list-style: none;
+  font: 600 16px/1.35 var(--font-archivo), system-ui, sans-serif;
+  transition: color 0.2s;
+}
+
+.noteList summary::-webkit-details-marker {
+  display: none;
+}
+
+.noteList summary::after {
+  content: "+";
+  position: absolute;
+  right: 4px;
+  top: 12px;
+  font: 400 20px/1 var(--font-mono), monospace;
+  color: var(--violet);
+  transition: transform 0.35s var(--ease-out);
+}
+
+.noteList details[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.noteList summary:hover {
+  color: var(--violet);
+}
+
+.noteNo {
+  flex: none;
+  min-width: 1.6em;
+  font: 600 11px var(--font-mono), monospace;
+  letter-spacing: 0.1em;
+  color: var(--violet);
+}
+
+.noteList details p {
+  margin: 0;
+  /* lined up under the question, past its number */
+  padding: 0 32px 16px 30px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+  animation: noteIn 0.35s var(--ease-out) both;
+}
+
+@keyframes noteIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (max-width: 899px) {
+  .noteList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .noteList details p {
+    animation: none;
+  }
+}
