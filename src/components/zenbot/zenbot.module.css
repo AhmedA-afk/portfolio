@@ -750,10 +750,10 @@
   .chat {
     left: 10px;
     right: 10px;
-    bottom: 84px;
+    bottom: calc(84px + var(--kb, 0px));
     width: auto;
-    max-height: calc(100vh - 150px);
-    max-height: calc(100svh - 150px);
+    max-height: calc(100vh - 150px - var(--kb, 0px));
+    max-height: calc(100svh - 150px - var(--kb, 0px));
   }
 
   /* the bubble rises above the bot instead of reaching across the text */

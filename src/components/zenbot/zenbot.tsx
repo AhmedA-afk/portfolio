@@ -333,6 +333,27 @@ export function Zenbot() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  // on phones the on-screen keyboard can cover the chat: the panel rises by however much of the screen it takes
+  const chatBox = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const el = chatBox.current;
+    if (!open || !vv || !el) return;
+    const fit = () => {
+      const covered = Math.max(
+        0,
+        window.innerHeight - vv.height - vv.offsetTop,
+      );
+      el.style.setProperty("--kb", `${Math.round(covered)}px`);
+    };
+    fit();
+    vv.addEventListener("resize", fit);
+    vv.addEventListener("scroll", fit);
+    return () => {
+      vv.removeEventListener("resize", fit);
+      vv.removeEventListener("scroll", fit);
+    };
+  }, [open]);
   // while a reply streams in, the stream owns the last message: announcements wait their turn
   const busyRef = useRef(false);
   const sayQueue = useRef<string[]>([]);
@@ -823,6 +844,7 @@ export function Zenbot() {
 
       {shown && open && (
         <section
+          ref={chatBox}
           className={b.chat}
           role="dialog"
           aria-label="Chat with Zenbot"
