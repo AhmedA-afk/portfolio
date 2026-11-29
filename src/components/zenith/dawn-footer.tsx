@@ -33,15 +33,30 @@ export function DawnFooter({
       "(prefers-reduced-motion: reduce)",
     ).matches;
     let cols = 120;
+    let cw = 8;
     const measure = () => {
       const probe = document.createElement("span");
       probe.textContent = "M".repeat(10);
       el.appendChild(probe);
-      const cw = probe.getBoundingClientRect().width / 10 || 8;
+      cw = probe.getBoundingClientRect().width / 10 || 8;
       el.removeChild(probe);
       cols = Math.max(40, Math.floor(el.clientWidth / cw));
     };
     measure();
+    // the pointer, in character cells: the grass parts around it and birds keep their distance
+    const ptr = { x: 0, y: 0, on: false };
+    const onMove = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      ptr.x = (e.clientX - r.left) / cw;
+      ptr.y = ((e.clientY - r.top) / r.height) * ROWS;
+      ptr.on = ptr.y > -2 && ptr.y < ROWS + 1;
+    };
+    const onLeave = () => {
+      ptr.on = false;
+    };
+    const host = el.parentElement ?? el;
+    host.addEventListener("pointermove", onMove, { passive: true });
+    host.addEventListener("pointerleave", onLeave);
     const horizon = 13;
     const rnd = (x: number, y: number) => {
       const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
@@ -77,8 +92,14 @@ export function DawnFooter({
           if (y > hb) {
             // the near hill, with grass along its edge
             if (y - hb < 1) {
-              const sway = Math.sin(x * 0.6 + t * 2.4);
-              ch = sway > 0.4 ? "/" : sway < -0.4 ? "\\" : "|";
+              const px = x - ptr.x;
+              if (ptr.on && Math.abs(px) < 7 && Math.abs(y - ptr.y) < 4) {
+                // parted by the pointer: flat beneath it, leaning away either side
+                ch = Math.abs(px) < 1 ? "_" : px < 0 ? "\\" : "/";
+              } else {
+                const sway = Math.sin(x * 0.6 + t * 2.4);
+                ch = sway > 0.4 ? "/" : sway < -0.4 ? "\\" : "|";
+              }
             } else ch = rnd(x, y) > 0.82 ? ":" : ".";
           } else if (y > ha) {
             ch = y - ha < 1 ? "^" : rnd(x, y) > 0.7 ? "~" : "-";
@@ -103,8 +124,12 @@ export function DawnFooter({
       // birds
       for (let b = 0; b < 3; b++) {
         const bx = Math.floor(((t * (3 + b) + b * 37) % (cols + 20)) - 10);
-        const by = 3 + b * 2 + Math.round(Math.sin(t + b) * 0.6);
-        const wing = Math.sin(t * 6 + b) > 0 ? "v" : "^";
+        let by = 3 + b * 2 + Math.round(Math.sin(t + b) * 0.6);
+        // too close to the pointer: up and away, flapping hard
+        const scared =
+          ptr.on && Math.abs(bx - ptr.x) < 9 && Math.abs(by - ptr.y) < 4;
+        if (scared) by = Math.max(0, by - 2);
+        const wing = Math.sin(t * (scared ? 16 : 6) + b) > 0 ? "v" : "^";
         if (bx > 0 && bx < cols - 1 && by < horizon)
           out[by] = out[by].slice(0, bx) + wing + out[by].slice(bx + 1);
       }
@@ -130,6 +155,8 @@ export function DawnFooter({
       cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();
+      host.removeEventListener("pointermove", onMove);
+      host.removeEventListener("pointerleave", onLeave);
     };
   }, []);
 
