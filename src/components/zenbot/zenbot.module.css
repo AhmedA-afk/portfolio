@@ -1,0 +1,775 @@
+/* Zenbot: a small drone in the corner. Solid shapes in each side's own colours: no glass, no gradients on text. */
+
+.zone {
+  --zb-violet: #a98cff;
+  --zb-panel: #f7f5fc;
+  --zb-ink: #15111d;
+  --zb-muted: rgba(21, 17, 29, 0.6);
+  --zb-line: rgba(21, 17, 29, 0.14);
+  --zb-accent: #6a4cff;
+  --zb-dock-bg: #15111d;
+  --zb-dock-ink: #f7f5fc;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: var(--font-archivo), system-ui, sans-serif;
+}
+
+.zone[data-side="art"] {
+  --zb-panel: #120d22;
+  --zb-ink: #f2eeff;
+  --zb-muted: rgba(242, 238, 255, 0.62);
+  --zb-line: rgba(242, 238, 255, 0.16);
+  --zb-accent: #f3c47c;
+  --zb-dock-bg: #f2eeff;
+  --zb-dock-ink: #0e0a16;
+}
+
+/* ---------------------------------------------------------------- the bot */
+
+.bot {
+  --gx: 0;
+  --gy: 0;
+  position: fixed;
+  z-index: 120;
+  right: 28px;
+  bottom: 86px;
+  width: 92px;
+  height: 92px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  animation: zbArrive 0.9s var(--ease-out) both;
+}
+
+.bot[data-moved] {
+  right: auto;
+  bottom: auto;
+  left: var(--x);
+  top: var(--y);
+}
+
+.bot:active {
+  cursor: grabbing;
+}
+
+.bot:focus-visible {
+  outline: 2px solid var(--zb-violet);
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+
+@keyframes zbArrive {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.3) rotate(-40deg);
+  }
+}
+
+.float {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  animation: zbBob 3.4s ease-in-out infinite;
+}
+
+@keyframes zbBob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(1.5deg);
+  }
+}
+
+.svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 10px 18px rgba(21, 17, 29, 0.28));
+}
+
+.zone[data-side="art"] .svg {
+  filter: drop-shadow(0 0 14px rgba(169, 140, 255, 0.35)) drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5));
+}
+
+.thrust {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: zbThrust 1.6s ease-in-out infinite;
+}
+
+@keyframes zbThrust {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scaleX(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1.1);
+  }
+}
+
+.antenna {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: zbAntenna 2.8s ease-in-out infinite;
+}
+
+@keyframes zbAntenna {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+.bulb {
+  fill: var(--zb-violet);
+  animation: zbBulb 2.2s ease-in-out infinite;
+}
+
+@keyframes zbBulb {
+  50% {
+    fill: #f3c47c;
+  }
+}
+
+.finLight {
+  fill: var(--zb-violet);
+  opacity: 0.85;
+}
+
+.cheek {
+  fill: #ff9cc0;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.svg:has(.eyes[data-face="love"]) .cheek,
+.svg:has(.eyes[data-face="happy"]) .cheek,
+.svg:has(.eyes[data-face="wink"]) .cheek {
+  opacity: 0.75;
+}
+
+/* eyes: violet light on the visor; one group per mood */
+.eyes {
+  fill: var(--zb-violet);
+  stroke: var(--zb-violet);
+  filter: drop-shadow(0 0 3px rgba(169, 140, 255, 0.9));
+  transform: translate(calc(var(--gx) * 4px), calc(var(--gy) * 3px));
+  transition: transform 0.15s linear;
+}
+
+.eyes > g {
+  display: none;
+}
+
+.eyes > g rect,
+.eyes > g circle:not(.pupil),
+.eyeLove path,
+.eyeSad path {
+  stroke: none;
+}
+
+.eyes[data-face="idle"] .eyeIdle,
+.eyes[data-face="happy"] .eyeHappy,
+.eyes[data-face="curious"] .eyeCurious,
+.eyes[data-face="shock"] .eyeShock,
+.eyes[data-face="sleep"] .eyeSleep,
+.eyes[data-face="love"] .eyeLove,
+.eyes[data-face="wink"] .eyeWink,
+.eyes[data-face="dizzy"] .eyeDizzy,
+.eyes[data-face="sad"] .eyeSad,
+.eyes[data-face="think"] .eyeThink {
+  display: inline;
+}
+
+.eyeIdle rect {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: zbBlink 4.6s infinite;
+}
+
+.eyeIdle rect:last-child {
+  animation-delay: 0.04s;
+}
+
+@keyframes zbBlink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.12);
+  }
+}
+
+.pupil {
+  fill: #0d0a16;
+  stroke: none;
+}
+
+.eyeLove path {
+  fill: #ff7aa8;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: zbBeat 0.7s ease-in-out infinite;
+}
+
+.eyes[data-face="love"] {
+  filter: drop-shadow(0 0 4px rgba(255, 122, 168, 0.9));
+}
+
+@keyframes zbBeat {
+  50% {
+    transform: scale(1.18);
+  }
+}
+
+.eyeDizzy path {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: zbSpinEye 0.8s linear infinite;
+}
+
+@keyframes zbSpinEye {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.mouthHappy,
+.mouthShock {
+  opacity: 0;
+  stroke: var(--zb-violet);
+  fill: var(--zb-violet);
+  transition: opacity 0.2s;
+}
+
+.mouthHappy {
+  fill: none;
+}
+
+.svg:has(.eyes[data-face="happy"]) .mouthHappy,
+.svg:has(.eyes[data-face="love"]) .mouthHappy,
+.svg:has(.eyes[data-face="shock"]) .mouthShock {
+  opacity: 1;
+}
+
+.hand {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: zbHand 3.4s ease-in-out infinite;
+}
+
+.handR {
+  animation-delay: -1.7s;
+}
+
+@keyframes zbHand {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+/* ---------------------------------------------------------------- gestures */
+
+.bot[data-gesture="spin"] .float {
+  animation: zbSpin 0.9s var(--ease-out);
+}
+
+@keyframes zbSpin {
+  0% {
+    transform: scaleX(1);
+  }
+  25% {
+    transform: scaleX(-1) translateY(-10px);
+  }
+  50% {
+    transform: scaleX(1) translateY(-14px) rotate(8deg);
+  }
+  75% {
+    transform: scaleX(-1) translateY(-6px);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.bot[data-gesture="wave"] .handR {
+  animation: zbWave 1.2s ease-in-out;
+}
+
+@keyframes zbWave {
+  0%,
+  100% {
+    transform: none;
+  }
+  20%,
+  60% {
+    transform: translate(-6px, -34px) rotate(-25deg);
+  }
+  40%,
+  80% {
+    transform: translate(4px, -38px) rotate(20deg);
+  }
+}
+
+.bot[data-gesture="nod"] .float {
+  animation: zbNod 0.9s ease-in-out;
+}
+
+@keyframes zbNod {
+  25%,
+  75% {
+    transform: translateY(4px) rotate(4deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(-2deg);
+  }
+}
+
+.bot[data-gesture="dance"] .float {
+  animation: zbDance 1.3s ease-in-out;
+}
+
+@keyframes zbDance {
+  20% {
+    transform: translate(-8px, -6px) rotate(-12deg);
+  }
+  40% {
+    transform: translate(8px, 0) rotate(12deg);
+  }
+  60% {
+    transform: translate(-8px, -6px) rotate(-12deg);
+  }
+  80% {
+    transform: translate(8px, 0) rotate(12deg);
+  }
+}
+
+.bot[data-gesture="dance"] .hand {
+  animation: zbHandsUp 0.33s ease-in-out 4 alternate;
+}
+
+@keyframes zbHandsUp {
+  to {
+    transform: translateY(-22px);
+  }
+}
+
+.bot[data-gesture="shock"] .float {
+  animation: zbJump 0.55s var(--ease-out);
+}
+
+@keyframes zbJump {
+  40% {
+    transform: translateY(-18px) scale(1.06);
+  }
+}
+
+.bot[data-gesture="love"] .float,
+.bot[data-gesture="wink"] .float,
+.bot[data-gesture="think"] .float {
+  animation: zbTilt 1.2s ease-in-out;
+}
+
+@keyframes zbTilt {
+  30%,
+  70% {
+    transform: rotate(-10deg) translateY(-4px);
+  }
+}
+
+/* sleeping and thinking extras */
+.zzz {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  font: 800 14px/1 var(--font-archivo), sans-serif;
+  color: var(--zb-violet);
+  animation: zbZ 2.4s ease-in-out infinite;
+}
+
+.zzz i {
+  font-style: normal;
+  font-size: 11px;
+  margin-left: 2px;
+}
+
+.zzz b {
+  font-size: 9px;
+  margin-left: 2px;
+}
+
+@keyframes zbZ {
+  50% {
+    transform: translate(4px, -8px);
+    opacity: 0.5;
+  }
+}
+
+.dots {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  display: flex;
+  gap: 3px;
+  transform: translateX(-50%);
+}
+
+.dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--zb-violet);
+  animation: zbDot 1s ease-in-out infinite;
+}
+
+.dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes zbDot {
+  50% {
+    transform: translateY(-5px);
+    opacity: 0.4;
+  }
+}
+
+.hello {
+  position: absolute;
+  right: calc(100% + 10px);
+  bottom: 52%;
+  width: 200px;
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--zb-dock-bg);
+  color: var(--zb-dock-ink);
+  font: 600 13px/1.35 var(--font-archivo), sans-serif;
+  clip-path: polygon(0 0, 100% 0, 100% 70%, calc(100% + 0px) 100%, 0 100%);
+  animation: zbHello 0.6s var(--ease-out) both;
+}
+
+@keyframes zbHello {
+  from {
+    opacity: 0;
+    transform: translateX(10px) scale(0.9);
+  }
+}
+
+/* ---------------------------------------------------------------- the dock */
+
+.dock {
+  position: fixed;
+  z-index: 121;
+  right: 26px;
+  bottom: 26px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  padding: 0 14px 0 10px;
+  border: 0;
+  background: var(--zb-dock-bg);
+  color: var(--zb-dock-ink);
+  cursor: pointer;
+  font: 600 11px/1 var(--font-mono), monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  transition: transform 0.4s var(--ease-out);
+}
+
+.dock:hover {
+  transform: translateY(-2px);
+}
+
+.dock:focus-visible {
+  outline: 2px solid var(--zb-violet);
+  outline-offset: 3px;
+}
+
+.dockFace {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 18px;
+  border-radius: 9px;
+  background: #0d0a16;
+}
+
+.dockFace i {
+  width: 5px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--zb-violet);
+  box-shadow: 0 0 6px var(--zb-violet);
+}
+
+.dock[data-shown] .dockFace i {
+  height: 2px;
+}
+
+/* ---------------------------------------------------------------- the chat */
+
+.chat {
+  position: fixed;
+  z-index: 122;
+  right: 134px;
+  bottom: 26px;
+  width: min(380px, calc(100vw - 160px));
+  max-height: min(580px, calc(100vh - 120px));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  background: var(--zb-panel);
+  color: var(--zb-ink);
+  border: 1px solid var(--zb-line);
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  box-shadow: 0 24px 60px rgba(13, 10, 22, 0.35);
+  animation: zbOpen 0.45s var(--ease-out) both;
+}
+
+@keyframes zbOpen {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+}
+
+.chatHead {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 16px 18px 14px;
+  border-bottom: 1px solid var(--zb-line);
+}
+
+.chatName {
+  margin: 0;
+  font: 800 17px/1 var(--font-archivo), sans-serif;
+  font-variation-settings: "wdth" 110;
+}
+
+.chatName span {
+  margin-left: 8px;
+  font: 500 10px var(--font-mono), monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--zb-muted);
+}
+
+.chatMode {
+  grid-column: 1;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 10px var(--font-mono), monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--zb-muted);
+}
+
+.chatMode i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #13a85a;
+  box-shadow: 0 0 6px #13a85a;
+}
+
+.chatMode[data-mode="offline"] i {
+  background: #f3c47c;
+  box-shadow: 0 0 6px #f3c47c;
+}
+
+.chatClose {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--zb-line);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.chatClose:hover {
+  background: var(--zb-ink);
+  color: var(--zb-panel);
+}
+
+.msgs {
+  margin: 0;
+  padding: 16px 18px;
+  list-style: none;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  overscroll-behavior: contain;
+}
+
+.botMsg,
+.userMsg {
+  max-width: 92%;
+  font: 400 15px/1.5 var(--font-archivo), sans-serif;
+  white-space: pre-wrap;
+  animation: zbMsg 0.35s var(--ease-out) both;
+}
+
+.botMsg {
+  padding-left: 12px;
+  border-left: 2px solid var(--zb-accent);
+}
+
+.userMsg {
+  justify-self: end;
+  padding: 9px 13px;
+  background: var(--zb-accent);
+  color: #fff;
+}
+
+.zone[data-side="art"] .userMsg {
+  color: #0e0a16;
+}
+
+@keyframes zbMsg {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.typing {
+  display: inline-block;
+  width: 26px;
+  height: 10px;
+  background:
+    radial-gradient(circle, var(--zb-accent) 2.5px, transparent 3px) 0 50% / 9px 9px repeat-x;
+  animation: zbType 0.9s steps(3) infinite;
+}
+
+@keyframes zbType {
+  to {
+    background-position-x: 9px;
+  }
+}
+
+.suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 18px 12px;
+}
+
+.suggest button {
+  padding: 7px 10px;
+  border: 1px solid var(--zb-line);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: 500 12px var(--font-archivo), sans-serif;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.suggest button:hover {
+  background: var(--zb-ink);
+  color: var(--zb-panel);
+}
+
+.form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  border-top: 1px solid var(--zb-line);
+}
+
+.form input {
+  min-width: 0;
+  padding: 15px 18px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 400 15px var(--font-archivo), sans-serif;
+}
+
+.form input:focus {
+  outline: none;
+}
+
+.form input::placeholder {
+  color: var(--zb-muted);
+}
+
+.form button {
+  width: 52px;
+  border: 0;
+  background: var(--zb-ink);
+  color: var(--zb-panel);
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.form button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* ---------------------------------------------------------------- phones */
+
+@media (max-width: 640px) {
+  .bot {
+    right: 16px;
+    bottom: 74px;
+    width: 70px;
+    height: 70px;
+  }
+
+  .dock {
+    right: 14px;
+    bottom: 16px;
+  }
+
+  .chat {
+    left: 10px;
+    right: 10px;
+    bottom: 152px;
+    width: auto;
+    max-height: calc(100vh - 220px);
+  }
+
+  .hello {
+    width: 170px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bot,
+  .float,
+  .thrust,
+  .antenna,
+  .bulb,
+  .hand,
+  .eyeIdle rect,
+  .chat,
+  .hello {
+    animation: none !important;
+  }
+}
