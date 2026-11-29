@@ -14,10 +14,23 @@ export default function NotFound() {
         <span className={n.bubble}>?</span> Detail ? · scale 1:1
       </p>
       <h1 className={n.code} aria-label="404">
-        404
+        <span aria-hidden="true">404</span>
+        {/* the outline is plotted, digit by digit, like the outline words on the technical side */}
+        <svg className={n.plot} aria-hidden="true">
+          <text x="0" y="0.8em">
+            {["4", "0", "4"].map((d, i) => (
+              <tspan key={i} style={{ "--i": i } as React.CSSProperties}>
+                {d}
+              </tspan>
+            ))}
+          </text>
+        </svg>
       </h1>
       <p className={n.title}>This sheet was never drawn.</p>
-      <p className={n.sub}>The address leads off the edge of the drawing. Both sides are still here:</p>
+      <p className={n.sub}>
+        The address leads off the edge of the drawing. Both sides are still
+        here:
+      </p>
       <nav className={n.links} aria-label="Ways back">
         <Link href="/">The two sides</Link>
         <Link href="/ahmed">Ahmed, technical →</Link>

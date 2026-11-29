@@ -42,6 +42,7 @@
 }
 
 .code {
+  position: relative;
   margin: 0;
   font-size: clamp(120px, 26vw, 360px);
   font-weight: 800;
@@ -49,7 +50,49 @@
   letter-spacing: -0.04em;
   font-variation-settings: "wdth" 62;
   color: transparent;
-  -webkit-text-stroke: 2px #6a4cff;
+}
+
+/* the HTML digits hold the box; the SVG copy over them is drawn */
+.code > span {
+  visibility: hidden;
+}
+
+.plot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.plot text {
+  font: inherit;
+  font-variation-settings: "wdth" 62;
+  letter-spacing: -0.04em;
+  fill: transparent;
+  stroke: #6a4cff;
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+
+.plot tspan {
+  stroke-dasharray: 4.4em;
+  stroke-dashoffset: 4.4em;
+  animation: plot 1.8s cubic-bezier(0.55, 0.1, 0.25, 1) forwards;
+  animation-delay: calc(0.2s + var(--i) * 0.28s);
+}
+
+@keyframes plot {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plot tspan {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
 }
 
 .title {
