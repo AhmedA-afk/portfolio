@@ -15,7 +15,7 @@ import {
   type Gesture,
 } from "./brain";
 import { playSample, unlock } from "@/lib/sound";
-import { findSecret } from "@/lib/secrets";
+import { findSecret, foundSecrets, SECRETS } from "@/lib/secrets";
 import b from "./zenbot.module.css";
 
 type Face =
@@ -359,6 +359,9 @@ export function Zenbot() {
   const sayQueue = useRef<string[]>([]);
   const [mode, setMode] = useState<"cloud" | "offline">("cloud");
   const [hello, setHello] = useState(false);
+  const [helloText, setHelloText] = useState(
+    "Hi! I'm Zenbot. Ask me anything about Ahmed.",
+  );
   const wrap = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLOListElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -399,9 +402,24 @@ export function Zenbot() {
       window.sessionStorage.setItem("zenbot-hello", "1");
     } catch {}
     if (seen) return;
+    // someone who has been here before is welcomed back (with their secrets so far, if they've started)
+    let back = false;
+    try {
+      back = window.localStorage.getItem("zenbot-met") === "1";
+      window.localStorage.setItem("zenbot-met", "1");
+    } catch {}
+    const found = foundSecrets().length;
+    const line = !back
+      ? "Hi! I'm Zenbot. Ask me anything about Ahmed."
+      : found > 0
+        ? `Welcome back! ${found} of ${SECRETS.length} secrets found so far.`
+        : "Welcome back! Ask me anything, I've been waiting.";
     // on a phone the bubble sits over the text, so it says hello briefly
     const small = window.matchMedia("(max-width: 640px)").matches;
-    const a = window.setTimeout(() => setHello(true), 2200);
+    const a = window.setTimeout(() => {
+      setHelloText(line);
+      setHello(true);
+    }, 2200);
     const c = window.setTimeout(() => setHello(false), small ? 6200 : 9000);
     return () => {
       window.clearTimeout(a);
@@ -836,7 +854,7 @@ export function Zenbot() {
           </div>
           {!open && (hello || quip) && (
             <p className={b.hello} role="status" key={quip ?? "hello"}>
-              {quip ?? "Hi! I'm Zenbot. Ask me anything about Ahmed."}
+              {quip ?? helloText}
             </p>
           )}
         </div>
