@@ -470,6 +470,8 @@ export function NightSky({
       // ---------------------------------------------------------------- state
       let w = 1;
       let h = 1;
+      // the last time anyone did anything here: when nothing has happened for a while, the sky draws at half rate
+      let lastInput = performance.now();
       let t = 0; // time of night, from the scroll
       let tv = 0; // the time on show: follows t, or runs ahead while the moon is held
       let spin = 0;
@@ -536,6 +538,7 @@ export function NightSky({
       api.current = {
         setTime: (time: number) => {
           t = Math.min(1, Math.max(0, time));
+          lastInput = performance.now();
           if (reduce) draw(0);
         },
         setLand: (alpha: number) => {
@@ -646,6 +649,7 @@ export function NightSky({
         document.removeEventListener("visibilitychange", endLapse);
       };
       const onDown = (e: PointerEvent) => {
+        lastInput = performance.now();
         // a shooting star caught in flight is a wish
         if (shootStart >= 0) {
           const k =
@@ -708,6 +712,7 @@ export function NightSky({
       window.addEventListener("pointerdown", onDown);
 
       const onMove = (e: PointerEvent) => {
+        lastInput = performance.now();
         par.tx = (e.clientX / w) * 2 - 1;
         par.ty = -((e.clientY / h) * 2 - 1);
         if (reduce || e.pointerType !== "mouse") return;
@@ -796,9 +801,19 @@ export function NightSky({
         } else skyU.uShootT.value = -1;
         renderer.render(scene, camera);
       };
+      let lastFrame = 0;
       const loop = (now: number) => {
-        draw(now);
         raf = visible ? requestAnimationFrame(loop) : 0;
+        // idle (no pointer, no scroll, nothing flying, nothing easing): about thirty frames a second is plenty for
+        // twinkling stars, and half the work for the GPU and the battery
+        const idle =
+          now - lastInput > 4000 &&
+          !lapse.on &&
+          shootStart < 0 &&
+          Math.abs(t - tv) < 0.0005;
+        if (idle && now - lastFrame < 31) return;
+        lastFrame = now;
+        draw(now);
       };
       const onVis = () => {
         visible = document.visibilityState === "visible";
