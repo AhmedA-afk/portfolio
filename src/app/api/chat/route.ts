@@ -46,11 +46,38 @@ ${portfolioData}
 - **Helpful Navigation**: You can suggest commands like "cd projects" or "cd resume" if relevant to the answer.
 `;
 
-export async function POST(request: NextRequest) {
-    try {
-        const { message, history } = await request.json();
+// The classic site's terminal chat. Same light protection as Zenbot's route: a per-visitor limit per server
+// instance, and capped input, so a valid key can't be run up from here.
+const hits = new Map<string, number[]>();
+function limited(ip: string) {
+    const now = Date.now();
+    const recent = (hits.get(ip) ?? []).filter((t) => now - t < 10 * 60 * 1000);
+    recent.push(now);
+    hits.set(ip, recent);
+    if (hits.size > 5000) hits.clear();
+    return recent.length > 30;
+}
 
-        if (!message || typeof message !== "string") {
+export async function POST(request: NextRequest) {
+    const ip = (
+        request.headers.get("x-real-ip") ??
+        request.headers.get("x-forwarded-for")?.split(",")[0] ??
+        "local"
+    ).trim();
+    if (limited(ip))
+        return NextResponse.json({ error: "Rate limited - please wait a moment and try again" }, { status: 429 });
+    if (Number(request.headers.get("content-length") ?? 0) > 32_000)
+        return NextResponse.json({ error: "Message too long" }, { status: 413 });
+    try {
+        const body = await request.json();
+        const message: unknown = body?.message;
+        const history = Array.isArray(body?.history)
+            ? (body.history as { role: string; content: unknown }[])
+                .filter((m) => m && typeof m.content === "string")
+                .map((m) => ({ role: m.role, content: (m.content as string).slice(0, 1200) }))
+            : [];
+
+        if (!message || typeof message !== "string" || message.length > 1200) {
             return NextResponse.json(
                 { error: "Message is required" },
                 { status: 400 }
