@@ -15,6 +15,7 @@ import {
   type Gesture,
 } from "./brain";
 import { playSample, unlock } from "@/lib/sound";
+import { findSecret } from "@/lib/secrets";
 import b from "./zenbot.module.css";
 
 type Face =
@@ -495,6 +496,7 @@ export function Zenbot() {
       ].slice(-SEQ.length);
       if (konami.current.join() !== SEQ.join()) return;
       konami.current = [];
+      findSecret("konami");
       unlock();
       writeShown(true);
       window.setTimeout(() => {
@@ -526,10 +528,17 @@ export function Zenbot() {
   const sayTimer = useRef(0);
   useEffect(() => {
     const say = (e: Event) => {
-      const d = (e as CustomEvent<{ text: string; gesture?: Gesture }>).detail;
-      if (!d || !readShown() || openNow.current) return;
+      const d = (
+        e as CustomEvent<{ text: string; gesture?: Gesture; force?: boolean }>
+      ).detail;
+      if (!d || !readShown()) return;
+      // with the chat open, something worth saying (a secret found) goes into the chat instead
+      if (openNow.current) {
+        if (d.force) setMsgs((m) => [...m, { role: "bot", text: d.text }]);
+        return;
+      }
       act(d.gesture ?? "nod");
-      if (window.matchMedia("(max-width: 640px)").matches) return;
+      if (!d.force && window.matchMedia("(max-width: 640px)").matches) return;
       window.clearTimeout(sayTimer.current);
       setQuip(d.text);
       sayTimer.current = window.setTimeout(() => setQuip(null), 3800);
@@ -607,6 +616,7 @@ export function Zenbot() {
     petTimer.current = window.setTimeout(() => {
       mood("love", 1800);
       playSample("zen-happy", 0.35);
+      findSecret("pet");
     }, 1200);
   };
   const onPetEnd = () => window.clearTimeout(petTimer.current);
@@ -665,6 +675,7 @@ export function Zenbot() {
       mood("dizzy", 1800);
       act("spin");
       playSample("zen-curious", 0.4);
+      findSecret("dizzy");
       return;
     }
     unlock();

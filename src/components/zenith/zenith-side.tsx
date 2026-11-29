@@ -19,6 +19,7 @@ import { Prologue, Sketchbook, Poems, Books } from "./chapters";
 import { Radio, Frames, Chess, Letters } from "./chapters-two";
 import { DawnFooter } from "./dawn-footer";
 import { Firefly } from "./firefly";
+import { findSecret } from "@/lib/secrets";
 import z from "./zenith.module.css";
 
 const NAV = [
@@ -279,6 +280,7 @@ export function ZenithSide() {
               "Ooh. I'd name a star after you, but they're taken.",
               "wink",
             );
+            findSecret("constellation");
           }
         }}
         onRestore={() => setNamed("__back")}
@@ -286,6 +288,7 @@ export function ZenithSide() {
           if (v !== null && !lapsing.current) {
             lapsing.current = true;
             zenbotSay("Whoa, whoa! The whole night is going by!", "shock");
+            findSecret("moon");
           } else if (v === null) lapsing.current = false;
           // the clock and the dial run with the held night, then hand back to the scroll
           const m = v === null ? scrollM.current : v * NIGHT;
@@ -296,6 +299,7 @@ export function ZenithSide() {
           setWish((w) => w + 1);
           playSample("chime", 0.6);
           zenbotSay("You caught one! Wish for something good.", "love");
+          findSecret("wish");
         }}
       />
       {named && (

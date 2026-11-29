@@ -96,3 +96,7 @@ isn't answered here, Zenbot says it doesn't know rather than guessing.
 - A night falls over a land on Zenith: ridgelines you travel across as you scroll, and a torii gate with a lantern.
 - Hold the moon on Zenith (press and keep holding it) and the night runs on by itself: the stars wheel, a meteor
   shower falls, the land glides by and the clock races toward dawn. Let go and it all springs back.
+- There are eight secrets in all, and the site counts the ones each visitor finds (Zenbot announces "Secret 3 of 8"):
+  the Konami code, sudo hire ahmed, a wish on a shooting star, a constellation with a name, the held moon, a dizzy
+  Zenbot (double-click it), a petted Zenbot (hover it for a moment) and the sheet that was never drawn (any 404).
+  Give hints, never the whole list at once.

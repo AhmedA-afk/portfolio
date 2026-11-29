@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { glitch, isEnabled, setEnabled, tick, unlock } from "@/lib/sound";
+import { findSecret } from "@/lib/secrets";
 import c from "./command-palette.module.css";
 
 const EMAIL = "ahmedansari.connect@gmail.com";
@@ -242,6 +243,7 @@ export function CommandPalette({
         secret: "sudo hire ahmed",
         run: () => {
           compose("A role");
+          findSecret("sudo");
           return "Permission granted. The composer is yours.";
         },
       },

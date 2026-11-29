@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LostFound } from "./lost-found";
 import n from "./not-found.module.css";
 
 export const metadata = {
@@ -36,6 +37,7 @@ export default function NotFound() {
         <Link href="/ahmed">Ahmed, technical →</Link>
         <Link href="/zenith">Zenith, creative →</Link>
       </nav>
+      <LostFound />
       <dl className={n.block} aria-hidden="true">
         <div>
           <dt>Sheet</dt>

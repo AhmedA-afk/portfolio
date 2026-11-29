@@ -1,3 +1,4 @@
+import { secretsProgress } from "@/lib/secrets";
 // Zenbot's offline brain: what it can still say when the cloud brain is unreachable (no key, a quota, no network).
 // Short, in character, and only facts from src/lib/zenbot-knowledge.md.
 
@@ -157,8 +158,12 @@ const RULES: Rule[] = [
 
 export function offlineAnswer(q: string): { text: string; g?: Gesture } {
   for (const r of RULES) {
-    if (r.test.test(q))
-      return { text: r.say[Math.floor(Math.random() * r.say.length)], g: r.g };
+    if (!r.test.test(q)) continue;
+    const text = r.say[Math.floor(Math.random() * r.say.length)];
+    // asked about secrets: say how many this visitor has found
+    if (/secret|easter egg|hidden/i.test(q))
+      return { text: `${text} ${secretsProgress()}`, g: r.g };
+    return { text, g: r.g };
   }
   return {
     text: "My cloud brain is taking a nap, so I only know the basics right now. Try: ReticulOS, his work, hiring, the sketches, or chess.",
