@@ -34,7 +34,7 @@ const KEY_SHOWN = "zenbot";
 
 // emails, web addresses, his project domains and the site's own paths become links in Zenbot's replies
 const LINKABLE =
-  /([\w.+-]+@[\w-]+\.[\w.]+|https?:\/\/[^\s)]+|\b(?:reticulos|lmversity)\.com\b|(?<![\w/])\/(?:resume\.pdf|ahmed|zenith)\b)/g;
+  /([\w.+-]+@[\w-]+\.[\w.]+|https?:\/\/[^\s)]+|\b(?:reticulos|lmversity)\.com\b|\B\/(?:resume\.pdf|ahmed|zenith)\b)/g;
 
 function Linked({ text }: { text: string }) {
   const parts = text.split(LINKABLE);
