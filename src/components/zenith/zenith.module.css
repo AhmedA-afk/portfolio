@@ -2204,3 +2204,15 @@
 .clock {
   position: relative;
 }
+
+.sentNote button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-style: italic;
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

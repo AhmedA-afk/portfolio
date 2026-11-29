@@ -538,13 +538,28 @@ export function Letters() {
   const [msg, setMsg] = useState("");
   const [name, setName] = useState("");
   const [sent, setSent] = useState(false);
+  const [copied, setCopied] = useState<boolean | null>(null);
+  const subject = "A lantern from the night side";
+  const body = () =>
+    `${msg.trim()}\n\n— ${name.trim() || "someone who passed by at dawn"}`;
   const release = () => {
     setSent(true);
     playSample("chime", 0.4);
-    const body = `${msg.trim()}\n\n— ${name.trim() || "someone who passed by at dawn"}`;
+    const text = body();
     window.setTimeout(() => {
-      window.location.href = `mailto:${email}?subject=${encodeURIComponent("A lantern from the night side")}&body=${encodeURIComponent(body)}`;
+      window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
     }, 1400);
+  };
+  // no mail app on this machine: the note goes to the clipboard instead, so it isn't lost
+  const copyNote = async () => {
+    try {
+      await navigator.clipboard.writeText(
+        `To: ${email}\nSubject: ${subject}\n\n${body()}`,
+      );
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
   };
   const socials = [
     links.pinterest,
@@ -620,9 +635,16 @@ export function Letters() {
             <span className={z.flight} aria-hidden="true" />
           </div>
           <p className={z.sentNote} aria-live="polite">
-            {sent
-              ? "It's on its way. Your mail app is opening with the note."
-              : ""}
+            {sent && copied === null && (
+              <>
+                It&apos;s on its way. Your mail app is opening with the note.{" "}
+                <button type="button" onClick={copyNote}>
+                  No mail app? Copy it
+                </button>
+              </>
+            )}
+            {copied === true && <>Copied. Paste it into a mail to {email}.</>}
+            {copied === false && <>Couldn&apos;t copy. Write to {email}.</>}
           </p>
         </form>
         <ul className={z.socials}>

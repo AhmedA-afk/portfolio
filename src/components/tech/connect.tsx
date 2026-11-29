@@ -91,6 +91,8 @@ export function Connect({
     return () => window.removeEventListener("compose", compose);
   }, []);
   const [copied, setCopied] = useState(false);
+  // what was handed to the mail app, kept in case there isn't one
+  const [draft, setDraft] = useState<string | null>(null);
   const hint = useCycle(HINTS);
 
   const send = () => {
@@ -108,10 +110,26 @@ export function Connect({
       .join(" ");
     const body = `${message.trim()}\n\n${sign ? `— ${sign}\n` : ""}Sent from ahmedansari.me`;
     window.location.href = `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setDraft(`To: ${TO}\nSubject: ${subject}\n\n${body}`);
     setRes({
       code: 202,
       text: "Accepted. Your mail app should open with this written; press send there.",
     });
+    setRound((r) => r + 1);
+  };
+
+  // no mail app on this machine: the whole message goes to the clipboard instead
+  const copyDraft = async () => {
+    if (!draft) return;
+    try {
+      await navigator.clipboard.writeText(draft);
+      setRes({
+        code: 200,
+        text: `Copied: paste it into any mail to ${TO}.`,
+      });
+    } catch {
+      setRes({ code: 500, text: `Couldn't copy. Write to ${TO} directly.` });
+    }
     setRound((r) => r + 1);
   };
 
@@ -261,6 +279,18 @@ export function Connect({
               {res ? (
                 <>
                   <b>{res.code}</b> {res.text}
+                  {res.code === 202 && draft && (
+                    <>
+                      {" "}
+                      <button
+                        type="button"
+                        className={c.resCopy}
+                        onClick={copyDraft}
+                      >
+                        No mail app? Copy it
+                      </button>
+                    </>
+                  )}
                 </>
               ) : (
                 <>Or just write to {TO}.</>
