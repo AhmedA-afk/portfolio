@@ -519,6 +519,25 @@ export function Zenbot() {
   useEffect(() => {
     openNow.current = open;
   }, [open]);
+
+  // other parts of the site can make it say something: { text, gesture } (a bubble on wide screens, the gesture always)
+  const sayTimer = useRef(0);
+  useEffect(() => {
+    const say = (e: Event) => {
+      const d = (e as CustomEvent<{ text: string; gesture?: Gesture }>).detail;
+      if (!d || !readShown() || openNow.current) return;
+      act(d.gesture ?? "nod");
+      if (window.matchMedia("(max-width: 640px)").matches) return;
+      window.clearTimeout(sayTimer.current);
+      setQuip(d.text);
+      sayTimer.current = window.setTimeout(() => setQuip(null), 3800);
+    };
+    window.addEventListener("zenbot:say", say);
+    return () => {
+      window.removeEventListener("zenbot:say", say);
+      window.clearTimeout(sayTimer.current);
+    };
+  }, [act]);
   useEffect(() => {
     if (!shown) return;
     let seen: string[] = [];

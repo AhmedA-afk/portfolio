@@ -39,6 +39,13 @@ function mins(hhmm: string) {
 }
 const NIGHT = mins("06:30"); // 690 minutes from dusk to dawn
 
+/** a word from Zenbot, if it's out */
+function zenbotSay(text: string, gesture: string) {
+  window.dispatchEvent(
+    new CustomEvent("zenbot:say", { detail: { text, gesture } }),
+  );
+}
+
 /** names for the visitor's constellations, from lines of his poems */
 const CONSTELLATIONS = [
   "the scarlet shadow",
@@ -71,6 +78,7 @@ export function ZenithSide() {
   const [stars, setStars] = useState(0);
   const [wish, setWish] = useState(0);
   const scrollM = useRef(0);
+  const lapsing = useRef(false);
   const [named, setNamed] = useState<string | null>(null);
   const dest = useRef("/");
 
@@ -236,11 +244,20 @@ export function ZenithSide() {
           setStars(n);
           playSample("chime", 0.35);
           // every third line, the sky names what you drew, after a phrase from his poems
-          if (n % 3 === 0)
+          if (n % 3 === 0) {
             setNamed(CONSTELLATIONS[(n / 3 - 1) % CONSTELLATIONS.length]);
+            zenbotSay(
+              "Ooh. I'd name a star after you, but they're taken.",
+              "wink",
+            );
+          }
         }}
         onRestore={() => setNamed("__back")}
         onLapse={(v) => {
+          if (v !== null && !lapsing.current) {
+            lapsing.current = true;
+            zenbotSay("Whoa, whoa! The whole night is going by!", "shock");
+          } else if (v === null) lapsing.current = false;
           // the clock and the dial run with the held night, then hand back to the scroll
           const m = v === null ? scrollM.current : v * NIGHT;
           if (clock.current) clock.current.textContent = fmt(m);
@@ -249,6 +266,7 @@ export function ZenithSide() {
         onWish={() => {
           setWish((w) => w + 1);
           playSample("chime", 0.6);
+          zenbotSay("You caught one! Wish for something good.", "love");
         }}
       />
       {named && (
