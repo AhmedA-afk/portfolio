@@ -1729,21 +1729,24 @@
     opacity 0.5s linear 0.45s;
 }
 
+/* anchored on the centre line and moved into place with a transform: the decode changes its width every frame, and a
+   box anchored by its right edge would shift layout each time */
 .loaderNameL {
-  right: calc(50% + 24px);
+  left: 50%;
   color: var(--tech-ink);
+  transform: translateX(calc(-100% - 24px));
 }
 
 .loaderNameR {
   left: calc(50% + 24px);
   color: transparent;
-  background: url("/media/sides/zenith.png") 18% 28% / cover, var(--art-violet);
+  background: url("/media/sides/zenith-fill.webp") 18% 28% / cover, var(--art-violet);
   -webkit-background-clip: text;
   background-clip: text;
 }
 
 .loader[data-phase="split"] .loaderNameL {
-  transform: translateX(-30vw);
+  transform: translateX(calc(-100% - 24px - 30vw));
   opacity: 0;
 }
 
