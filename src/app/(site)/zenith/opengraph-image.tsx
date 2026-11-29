@@ -102,7 +102,7 @@ export default async function Image() {
               fontFamily: "Mono",
               fontSize: 18,
               letterSpacing: 3,
-              background: "#f1eadc",
+              background: "#f2eeff",
               color: "#221a14",
               padding: "4px 10px",
             }}
