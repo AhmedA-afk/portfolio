@@ -31,6 +31,19 @@ const NAV = [
   { id: "letters", label: "Letters" },
 ];
 
+/** the chapters by the hour they fall, for the clock's list */
+const HOURS = [
+  { id: "top", hour: "19:00", label: "Dusk" },
+  { id: "sketches", hour: "21:00", label: "Kazuha" },
+  { id: "sketchbook", hour: "22:00", label: "The sketchbook" },
+  { id: "poems", hour: "23:00", label: "Poems" },
+  { id: "books", hour: "01:00", label: "Books" },
+  { id: "music", hour: "02:00", label: "Night radio" },
+  { id: "frames", hour: "03:00", label: "Frames" },
+  { id: "chess", hour: "05:00", label: "Chess" },
+  { id: "letters", hour: "06:00", label: "Letters" },
+];
+
 /** "21:00" → minutes after 19:00, running past midnight */
 function mins(hhmm: string) {
   const [h, m] = hhmm.split(":").map(Number);
@@ -75,6 +88,22 @@ export function ZenithSide() {
   const router = useRouter();
   const [cut, setCut] = useState<"in" | "out">("in");
   const [section, setSection] = useState("top");
+  // the clock opens the night's hours: every chapter by the time it falls
+  const [hoursOpen, setHoursOpen] = useState(false);
+  const hoursBox = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!hoursOpen) return;
+    const away = (e: PointerEvent) => {
+      if (!hoursBox.current?.contains(e.target as Node)) setHoursOpen(false);
+    };
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setHoursOpen(false);
+    window.addEventListener("pointerdown", away);
+    window.addEventListener("keydown", key);
+    return () => {
+      window.removeEventListener("pointerdown", away);
+      window.removeEventListener("keydown", key);
+    };
+  }, [hoursOpen]);
   const [stars, setStars] = useState(0);
   const [wish, setWish] = useState(0);
   const scrollM = useRef(0);
@@ -306,10 +335,41 @@ export function ZenithSide() {
         >
           Zenith
         </Link>
-        <p className={z.clock} aria-hidden="true">
-          <i className={z.moonDot} />
-          <span ref={clock}>19:00</span>
-        </p>
+        <div className={z.clock} ref={hoursBox}>
+          <i className={z.moonDot} aria-hidden="true" />
+          <button
+            type="button"
+            className={z.clockBtn}
+            aria-expanded={hoursOpen}
+            aria-controls="night-hours"
+            aria-label="The night's hours: jump to a chapter"
+            onClick={() => {
+              setHoursOpen((o) => !o);
+              tick(1.1);
+            }}
+          >
+            <span ref={clock}>19:00</span>
+          </button>
+          {hoursOpen && (
+            <ol id="night-hours" className={z.hours}>
+              {HOURS.map((h) => (
+                <li key={h.id}>
+                  <a
+                    href={`#${h.id}`}
+                    aria-current={section === h.id ? "true" : undefined}
+                    onClick={() => {
+                      setHoursOpen(false);
+                      playSample("page-turn", 0.25);
+                    }}
+                  >
+                    {h.hour}
+                    <span>{h.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
         <nav className={z.nav} aria-label="Chapters">
           <ol>
             {NAV.map((n) => (

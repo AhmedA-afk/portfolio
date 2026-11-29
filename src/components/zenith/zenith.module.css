@@ -1682,8 +1682,9 @@
     justify-self: center;
   }
 
-  .clock {
-    display: none;
+  /* the clock stays: on small screens it's the way between chapters */
+  .top {
+    gap: 14px;
   }
 
   .ascii {
@@ -2198,4 +2199,8 @@
   .hours {
     animation: none;
   }
+}
+
+.clock {
+  position: relative;
 }
