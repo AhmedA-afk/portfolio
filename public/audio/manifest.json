@@ -1,0 +1,117 @@
+[
+  {
+    "name": "zen-summon",
+    "file": "/audio/zen-summon.mp3",
+    "duration_s": 0.87,
+    "description": "A tiny cute robot companion powering on, bright rising digital chirp with a soft shimmer",
+    "kind": "sfx"
+  },
+  {
+    "name": "zen-hide",
+    "file": "/audio/zen-hide.mp3",
+    "duration_s": 0.656,
+    "description": "The same robot powering down, gentle falling boop",
+    "kind": "sfx"
+  },
+  {
+    "name": "zen-happy",
+    "file": "/audio/zen-happy.mp3",
+    "duration_s": 0.322,
+    "description": "Cheerful two-note robot beep, like a small happy giggle",
+    "kind": "sfx"
+  },
+  {
+    "name": "zen-curious",
+    "file": "/audio/zen-curious.mp3",
+    "duration_s": 0.258,
+    "description": "A rising questioning robot beep \"hm?\"",
+    "kind": "sfx"
+  },
+  {
+    "name": "zen-think",
+    "file": "/audio/zen-think.mp3",
+    "duration_s": 0.558,
+    "description": "Soft quick data blips while thinking",
+    "kind": "sfx"
+  },
+  {
+    "name": "zen-pop",
+    "file": "/audio/zen-pop.mp3",
+    "duration_s": 0.173,
+    "description": "A tiny bubble pop for a message arriving",
+    "kind": "sfx"
+  },
+  {
+    "name": "page-turn",
+    "file": "/audio/page-turn.mp3",
+    "duration_s": 0.642,
+    "description": "A single paper book page turning, crisp and close",
+    "kind": "sfx"
+  },
+  {
+    "name": "pencil",
+    "file": "/audio/pencil.mp3",
+    "duration_s": 1.59,
+    "description": "A pencil sketching quickly on paper, a few strokes",
+    "kind": "sfx"
+  },
+  {
+    "name": "leaves",
+    "file": "/audio/leaves.mp3",
+    "duration_s": 1.961,
+    "description": "Maple leaves rustling in a gust of wind, gentle",
+    "kind": "sfx"
+  },
+  {
+    "name": "chime",
+    "file": "/audio/chime.mp3",
+    "duration_s": 1.559,
+    "description": "One soft glass wind chime, airy",
+    "kind": "sfx"
+  },
+  {
+    "name": "chess-move",
+    "file": "/audio/chess-move.mp3",
+    "duration_s": 0.197,
+    "description": "A wooden chess piece placed on a wooden board",
+    "kind": "sfx"
+  },
+  {
+    "name": "night-loop",
+    "file": "/audio/night-loop.mp3",
+    "duration_s": 10.0,
+    "description": "Quiet night ambience, distant soft wind and faint crickets, seamless loop",
+    "kind": "sfx"
+  },
+  {
+    "name": "whoosh",
+    "file": "/audio/whoosh.mp3",
+    "duration_s": 0.628,
+    "description": "A soft airy transition whoosh, cinematic but quiet",
+    "kind": "sfx"
+  },
+  {
+    "name": "zen-hello",
+    "file": "/audio/zen-hello.mp3",
+    "duration_s": 2.596,
+    "description": "Hi! I'm Zenbot. Ask me anything about Ahmed.",
+    "kind": "voice",
+    "voice_name": "Jessica"
+  },
+  {
+    "name": "zen-bye",
+    "file": "/audio/zen-bye.mp3",
+    "duration_s": 1.73,
+    "description": "Okay! Whistle if you need me.",
+    "kind": "voice",
+    "voice_name": "Jessica"
+  },
+  {
+    "name": "zen-hmm",
+    "file": "/audio/zen-hmm.mp3",
+    "duration_s": 1.092,
+    "description": "Ooh, good question.",
+    "kind": "voice",
+    "voice_name": "Jessica"
+  }
+]

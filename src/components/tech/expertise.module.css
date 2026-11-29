@@ -9,6 +9,7 @@
 .head,
 .sheetsHead {
   position: relative;
+  isolation: isolate;
   display: grid;
   gap: 18px;
   margin-bottom: 7vh;

@@ -12,6 +12,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Glitch } from "@/components/glitch";
+import { SheetFrame } from "./sheet-frame";
 import { SoundToggle } from "@/components/sound-toggle";
 import { enter as enterSound, glitch, tick, unlock } from "@/lib/sound";
 import { Connect } from "./connect";
@@ -389,6 +390,11 @@ export function TechSide() {
         </div>
       </header>
 
+      <SheetFrame
+        sheet={Math.max(1, NAV.findIndex((n) => n.id === section) + 1)}
+        title={NAV.find((n) => n.id === section)?.label ?? "Journey"}
+      />
+
       {/* phones: the section nav as a sheet selector at the bottom */}
       <label className={t.jump}>
         <span className="sr-only">Jump to a section</span>
@@ -417,6 +423,10 @@ export function TechSide() {
           className={t.hero}
           aria-labelledby="journey-title"
         >
+          {/* the "AI" of the headline, drawn huge in outline behind it */}
+          <span className={t.ghost} aria-hidden="true">
+            AI
+          </span>
           <p className={t.label}>
             <span>01</span> <Decode text={journeyIntro.label} />
           </p>

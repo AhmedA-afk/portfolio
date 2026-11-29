@@ -3,6 +3,8 @@
 import { useCycle } from "@/components/use-cycle";
 import { LocalTime } from "@/components/local-time";
 import { TitleBlock } from "./title-block";
+import { OutlineWord } from "./outline-word";
+import { NameSlice } from "./name-slice";
 import { Decode } from "@/components/decode";
 import { useState } from "react";
 import { HoldButton } from "@/components/sides/hold-button";
@@ -109,6 +111,7 @@ export function Connect({
   return (
     <section id="connect" className={c.section} aria-labelledby="connect-title">
       <div className={c.head}>
+        <OutlineWord text="Connect" />
         <TitleBlock sheet={4} title="Connect" />
         <p className={t.label} data-reveal>
           <span>04</span> <Decode text="Connect" />
@@ -288,42 +291,9 @@ export function Connect({
 
       {/* ------------------------------------------------ the end */}
       <footer className={c.footer}>
-        <svg className={c.word} viewBox="0 0 1000 176" aria-hidden="true">
-          <defs>
-            <linearGradient id="wordScan" x1="0" x2="1" y1="0" y2="0">
-              <stop offset="0" stopColor="#6a4cff" stopOpacity="0" />
-              <stop offset="0.5" stopColor="#6a4cff" stopOpacity="0.9" />
-              <stop offset="1" stopColor="#6a4cff" stopOpacity="0" />
-              <animate
-                attributeName="x1"
-                values="-1;1"
-                dur="5s"
-                repeatCount="indefinite"
-              />
-              <animate
-                attributeName="x2"
-                values="0;2"
-                dur="5s"
-                repeatCount="indefinite"
-              />
-            </linearGradient>
-          </defs>
-          <text x="0" y="172" textLength="1000" lengthAdjust="spacingAndGlyphs">
-            AHMED
-          </text>
-          <text
-            className={c.wordScan}
-            x="0"
-            y="172"
-            textLength="1000"
-            lengthAdjust="spacingAndGlyphs"
-          >
-            AHMED
-          </text>
-        </svg>
+        <NameSlice />
         <div className={c.footRow}>
           <span>© 2026 Ahmed Raza Ansari</span>
-          <span>Built in Ahmedabad</span>
           <a href="#journey">Back to top ↑</a>
           <a href="/zenith" onClick={onLeave("/zenith")} className={c.toZenith}>
             The other side: Zenith ✦

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { ArtSide } from "@/components/art/art-side";
+import { ZenithSide } from "@/components/zenith/zenith-side";
 
 const title = "Zenith · Creative side";
 const description =
-  "Zenith, the other half of Ahmed Raza Ansari: a poem a day, 61 books and counting, sketches and chess.";
+  "Zenith, the other half of Ahmed Raza Ansari: one night, dusk to dawn. His sketches (Kazuha first), a month of poems, 61 books, twenty playlists, the anime and games that stay with him, and a game of chess.";
 
 export const metadata: Metadata = {
   title,
@@ -22,5 +22,5 @@ export const metadata: Metadata = {
 };
 
 export default function ZenithPage() {
-  return <ArtSide />;
+  return <ZenithSide />;
 }

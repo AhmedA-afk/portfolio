@@ -1,6 +1,7 @@
 "use client";
 
 import { TitleBlock } from "./title-block";
+import { OutlineWord } from "./outline-word";
 import { Decode } from "@/components/decode";
 import { useState } from "react";
 import { tick } from "@/lib/sound";
@@ -74,6 +75,7 @@ export function Writing() {
   return (
     <section id="writing" className={w.section} aria-labelledby="writing-title">
       <div className={w.head}>
+        <OutlineWord text="Writing" />
         <TitleBlock sheet={3} title="Writing" />
         <p className={t.label} data-reveal>
           <span>03</span> <Decode text="Writing" />

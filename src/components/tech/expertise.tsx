@@ -2,6 +2,7 @@
 
 import { RetrievalCloud } from "./retrieval-cloud";
 import { TitleBlock } from "./title-block";
+import { OutlineWord } from "./outline-word";
 import { Decode } from "@/components/decode";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -103,6 +104,7 @@ export function Expertise() {
       aria-labelledby="expertise-title"
     >
       <div className={x.head}>
+        <OutlineWord text="Expertise" />
         <TitleBlock sheet={2} title="Expertise" />
         <p className={t.label} data-reveal>
           <span>02</span> <Decode text="Expertise" />

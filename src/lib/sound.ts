@@ -29,7 +29,8 @@ export function setEnabled(on: boolean) {
   try {
     window.localStorage.setItem("sound", on ? "on" : "off");
   } catch {}
-  if (master && ctx) master.gain.setTargetAtTime(on ? 0.55 : 0, ctx.currentTime, 0.05);
+  if (master && ctx)
+    master.gain.setTargetAtTime(on ? 0.55 : 0, ctx.currentTime, 0.05);
   listeners.forEach((fn) => fn(on));
 }
 
@@ -42,7 +43,10 @@ export function subscribe(fn: (on: boolean) => void) {
 export function unlock() {
   if (typeof window === "undefined") return;
   if (!ctx) {
-    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AC =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext })
+        .webkitAudioContext;
     if (!AC) return;
     ctx = new AC();
     master = ctx.createGain();
@@ -57,10 +61,18 @@ export function unlock() {
 
 function ready() {
   // a context that is still resuming queues the sound and plays it a moment later
-  return ctx && master && ctx.state !== "closed" && enabled ? { ctx, out: master } : null;
+  return ctx && master && ctx.state !== "closed" && enabled
+    ? { ctx, out: master }
+    : null;
 }
 
-function env(g: GainNode, t: number, peak: number, attack: number, decay: number) {
+function env(
+  g: GainNode,
+  t: number,
+  peak: number,
+  attack: number,
+  decay: number,
+) {
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(peak, t + attack);
   g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
@@ -255,4 +267,57 @@ export function knock() {
   o.connect(f).connect(g).connect(out);
   o.start(t);
   o.stop(t + 0.12);
+}
+
+// ------------------------------------------------------------------ recorded samples
+// A few sounds are recordings rather than synth voices (made with ElevenLabs): /audio/<name>.mp3. They are fetched
+// and decoded on first use, then cached; a missing file is simply silent.
+
+const samples = new Map<string, Promise<AudioBuffer | null>>();
+
+function load(name: string) {
+  if (!ctx) return Promise.resolve(null);
+  let p = samples.get(name);
+  if (!p) {
+    const c = ctx;
+    p = fetch(`/audio/${name}.mp3`)
+      .then((r) =>
+        r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status))),
+      )
+      .then((b) => c.decodeAudioData(b))
+      .catch(() => null);
+    samples.set(name, p);
+  }
+  return p;
+}
+
+/** Play a recorded sample at a volume (0..1). Returns a stopper, for loops. */
+export function playSample(name: string, volume = 0.6, loop = false) {
+  const r = ready();
+  if (!r) return () => {};
+  let src: AudioBufferSourceNode | null = null;
+  let stopped = false;
+  const gain = r.ctx.createGain();
+  gain.gain.value = volume;
+  gain.connect(r.out);
+  void load(name).then((buf) => {
+    if (!buf || stopped) return;
+    src = r.ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = loop;
+    src.connect(gain);
+    src.start();
+  });
+  return () => {
+    stopped = true;
+    try {
+      gain.gain.setTargetAtTime(0, r.ctx.currentTime, 0.2);
+      src?.stop(r.ctx.currentTime + 0.8);
+    } catch {}
+  };
+}
+
+/** Warm the cache so the first play is instant. */
+export function preloadSamples(names: string[]) {
+  names.forEach((n) => void load(n));
 }

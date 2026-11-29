@@ -328,7 +328,9 @@
   object-fit: cover;
   object-position: 0% 30%;
   filter: saturate(calc(1 - var(--hold) * 0.5)) contrast(calc(1 + var(--hold) * 0.12));
-  transition: object-position var(--dur) var(--ease);
+  transition:
+    object-position var(--dur) var(--ease),
+    filter 0.6s var(--ease-out);
   animation: breathe 9s ease-in-out infinite alternate;
 }
 
@@ -338,6 +340,25 @@
 
 .zenith[data-level="1"] .artInner img {
   object-position: 21% 26%;
+  filter: saturate(0) contrast(1.3) brightness(0.95);
+}
+
+/* the violet wash: the picture's light, in one colour */
+.zenith .art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #5b3df5;
+  mix-blend-mode: color;
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-out);
+  pointer-events: none;
+}
+
+.zenith[data-level="1"] .art::before {
+  opacity: 0.9;
+  transition-delay: 0.25s;
 }
 
 @keyframes breathe {
@@ -361,7 +382,7 @@
 }
 
 .zenith[data-level="1"] .art::after {
-  background: linear-gradient(to left, rgba(14, 10, 22, 0.86), rgba(14, 10, 22, 0.55));
+  background: linear-gradient(to left, rgba(14, 10, 22, 0.7), rgba(14, 10, 22, 0.35));
 }
 
 /* ---------------------------------------------------------------- layers */
@@ -400,15 +421,42 @@
   transition: opacity 0.6s var(--ease-out) 0.62s;
 }
 
+/* The folded side keeps its name as a giant outline, condensed to run the height of the strip. As a side
+   folds away its name arrives solid and drains to the outline, like a charge running out. */
 .vName {
+  --stroke: var(--violet);
+  position: relative;
   writing-mode: vertical-rl;
-  font-size: clamp(56px, 11vh, 128px);
+  font-size: min(29vh, 16vw);
   font-weight: 800;
-  line-height: 0.86;
-  letter-spacing: -0.04em;
+  line-height: 0.8;
+  letter-spacing: -0.01em;
   text-transform: uppercase;
-  font-variation-settings: "wdth" 100;
+  font-variation-settings: "wdth" 62;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--stroke);
+  transform: translateY(calc(var(--py) * -10px));
 }
+
+/* the solid copy over the outline, wiped away once the side has folded */
+.vName::after {
+  content: attr(data-name);
+  position: absolute;
+  inset: 0;
+  color: var(--stroke);
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.9s var(--ease);
+}
+
+.panel[data-level="1"] .vName::after {
+  clip-path: inset(0 0 100% 0);
+  transition-delay: 0.8s;
+}
+
+.zenith .vName {
+  --stroke: var(--art-violet);
+}
+
 
 .vSide {
   writing-mode: vertical-rl;
@@ -417,6 +465,10 @@
 .ahmed .vName,
 .ahmed .vSide {
   transform: rotate(180deg);
+}
+
+.ahmed .vName {
+  transform: rotate(180deg) translateY(calc(var(--py) * 10px));
 }
 
 .ahmed .vSide {
@@ -1778,6 +1830,25 @@
   }
 }
 
+/* laptop screens with the browser's toolbars taking their share (1366 x 768 leaves about 600) */
+@media (max-height: 660px) and (min-width: 761px) {
+  .zenith[data-level="3"] .tagline {
+    opacity: 0;
+    margin-top: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  .ahmed .roles,
+  .zenith .roles {
+    display: none;
+  }
+
+  .hold {
+    height: 64px;
+  }
+}
+
 /* ---------------------------------------------------------------- phones */
 
 @media (max-width: 760px) {
@@ -1968,6 +2039,10 @@
   .stage *::before,
   .stage *::after {
     animation: none !important;
+  }
+
+  .vName::after {
+    transition: none;
   }
 }
 

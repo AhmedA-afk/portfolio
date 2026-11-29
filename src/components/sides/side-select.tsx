@@ -374,7 +374,9 @@ function Panel({
 
       {/* Level 1: the folded strip */}
       <div className={`${s.layer} ${s.l1}`} inert={level !== 1}>
-        <span className={s.vName}>{d.name}</span>
+        <span className={s.vName} data-name={d.name} aria-hidden="true">
+          {d.name}
+        </span>
         <span className={s.vSide}>{isTech ? `> ${d.side}_` : d.side}</span>
       </div>
 

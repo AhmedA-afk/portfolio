@@ -1,0 +1,275 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import Lenis from "lenis";
+import { Glitch } from "@/components/glitch";
+import { SoundToggle } from "@/components/sound-toggle";
+import {
+  enter as enterSound,
+  tick,
+  unlock,
+  playSample,
+  preloadSamples,
+} from "@/lib/sound";
+import { NightSky, type SkyApi } from "./night-sky";
+import { Kazuha } from "./kazuha";
+import { Prologue, Sketchbook, Poems, Books } from "./chapters";
+import { Radio, Frames, Chess, Letters } from "./chapters-two";
+import { DawnFooter } from "./dawn-footer";
+import z from "./zenith.module.css";
+
+const NAV = [
+  { id: "sketches", label: "Sketches" },
+  { id: "poems", label: "Poems" },
+  { id: "books", label: "Books" },
+  { id: "music", label: "Music" },
+  { id: "frames", label: "Frames" },
+  { id: "chess", label: "Chess" },
+  { id: "letters", label: "Letters" },
+];
+
+/** "21:00" → minutes after 19:00, running past midnight */
+function mins(hhmm: string) {
+  const [h, m] = hhmm.split(":").map(Number);
+  const t = h * 60 + m;
+  return (t < 19 * 60 ? t + 24 * 60 : t) - 19 * 60;
+}
+const NIGHT = mins("06:30"); // 690 minutes from dusk to dawn
+
+function fmt(m: number) {
+  const t = (19 * 60 + Math.round(m)) % (24 * 60);
+  return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+}
+
+/**
+ * Zenith, the creative side: one night, dusk to dawn. Scrolling is the clock. Each chapter happens at an hour of the
+ * night (sketches at nine, poems before midnight, books at one, music, anime and games in the small hours, one more
+ * game of chess at five, letters at first light), and the sky behind it all keeps time: the colour of the hour, the
+ * moon crossing, the stars drifting west.
+ */
+export function ZenithSide() {
+  const root = useRef<HTMLDivElement>(null);
+  const sky = useRef<SkyApi | null>(null);
+  const clock = useRef<HTMLSpanElement>(null);
+  const router = useRouter();
+  const [cut, setCut] = useState<"in" | "out">("in");
+  const [section, setSection] = useState("top");
+  const [stars, setStars] = useState(0);
+  const dest = useRef("/");
+
+  // sound needs a gesture first
+  useEffect(() => {
+    const go = () => {
+      unlock();
+      preloadSamples(["page-turn", "chime", "leaves", "chess-move", "whoosh"]);
+    };
+    window.addEventListener("pointerdown", go);
+    window.addEventListener("keydown", go);
+    return () => {
+      window.removeEventListener("pointerdown", go);
+      window.removeEventListener("keydown", go);
+    };
+  }, []);
+
+  // night background on the document, so overscroll never flashes white
+  useEffect(() => {
+    const html = document.documentElement;
+    const prev = html.style.backgroundColor;
+    html.style.backgroundColor = "#0a0714";
+    html.setAttribute("data-js", "");
+    return () => {
+      html.style.backgroundColor = prev;
+    };
+  }, []);
+
+  // smooth scroll, and the clock: where you are in the page is what time it is
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const lenis = reduce ? null : new Lenis({ anchors: true, lerp: 0.085 });
+    let raf = 0;
+    const loop = (t: number) => {
+      lenis?.raf(t);
+      raf = requestAnimationFrame(loop);
+    };
+    if (lenis) raf = requestAnimationFrame(loop);
+
+    let anchors: { top: number; m: number }[] = [];
+    const measure = () => {
+      anchors = [...el.querySelectorAll<HTMLElement>("[data-hour]")]
+        .map((s) => ({
+          top: s.getBoundingClientRect().top + window.scrollY,
+          m: mins(s.dataset.hour!),
+        }))
+        .sort((a, b) => a.top - b.top);
+    };
+    let lastShown = "";
+    const onScroll = () => {
+      if (!anchors.length) measure();
+      const y = window.scrollY + window.innerHeight * 0.45;
+      let m = 0;
+      if (y <= anchors[0].top) m = anchors[0].m;
+      else if (y >= anchors[anchors.length - 1].top) {
+        const lastA = anchors[anchors.length - 1];
+        const end =
+          document.documentElement.scrollHeight - window.innerHeight * 0.55;
+        m =
+          lastA.m +
+          (NIGHT - lastA.m) *
+            Math.min(1, (y - lastA.top) / Math.max(1, end - lastA.top));
+      } else {
+        for (let i = 0; i < anchors.length - 1; i++) {
+          const a = anchors[i];
+          const b = anchors[i + 1];
+          if (y >= a.top && y < b.top) {
+            m = a.m + (b.m - a.m) * ((y - a.top) / (b.top - a.top));
+            break;
+          }
+        }
+      }
+      sky.current?.setTime(m / NIGHT);
+      el.style.setProperty("--night", (m / NIGHT).toFixed(4));
+      const label = fmt(m);
+      if (label !== lastShown && clock.current) {
+        lastShown = label;
+        clock.current.textContent = label;
+      }
+      el.setAttribute("data-scrolled", String(window.scrollY > 8));
+    };
+    measure();
+    onScroll();
+    const ro = new ResizeObserver(() => {
+      measure();
+      onScroll();
+    });
+    ro.observe(document.body);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      lenis?.destroy();
+      ro.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  // reveal on scroll, and which chapter is in view
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const reveal = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.setAttribute("data-shown", "");
+          reveal.unobserve(e.target);
+        }),
+      { rootMargin: "0px 0px -10% 0px" },
+    );
+    el.querySelectorAll("[data-reveal]").forEach((n) => reveal.observe(n));
+    const spy = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) setSection(e.target.id);
+        }),
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    ["top", ...NAV.map((n) => n.id)].forEach((id) => {
+      const s = document.getElementById(id);
+      if (s) spy.observe(s);
+    });
+    return () => {
+      reveal.disconnect();
+      spy.disconnect();
+    };
+  }, []);
+
+  const leave = (href: string) => (e: React.MouseEvent) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
+      return;
+    e.preventDefault();
+    if (cut === "out") return;
+    dest.current = href;
+    unlock();
+    enterSound();
+    setCut("out");
+  };
+
+  return (
+    <div ref={root} className={z.root}>
+      <NightSky
+        api={sky}
+        className={z.sky}
+        onStar={(n) => {
+          setStars(n);
+          playSample("chime", 0.35);
+        }}
+      />
+      <Glitch
+        key={cut}
+        mode={cut}
+        onCovered={() => router.push(dest.current)}
+        seed={cut === "out" ? 41 : 19}
+        palette="art"
+      />
+
+      <a className={z.skip} href="#sketches">
+        Skip to content
+      </a>
+
+      <header className={z.top}>
+        <Link
+          href="/"
+          className={z.mark}
+          onClick={leave("/")}
+          aria-label="Zenith, the creative side. Back to the two sides"
+        >
+          Zenith
+        </Link>
+        <p className={z.clock} aria-hidden="true">
+          <i className={z.moonDot} />
+          <span ref={clock}>19:00</span>
+        </p>
+        <nav className={z.nav} aria-label="Chapters">
+          <ol>
+            {NAV.map((n) => (
+              <li key={n.id}>
+                <a
+                  href={`#${n.id}`}
+                  aria-current={section === n.id ? "true" : undefined}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && tick(0.9)}
+                  onClick={() => playSample("page-turn", 0.25)}
+                >
+                  {n.label}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <div className={z.topRight}>
+          <SoundToggle />
+          <a href="/ahmed" className={z.switch} onClick={leave("/ahmed")}>
+            Ahmed <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </header>
+
+      <main>
+        <Prologue stars={stars} />
+        <Kazuha />
+        <Sketchbook />
+        <Poems />
+        <Books />
+        <Radio />
+        <Frames />
+        <Chess />
+        <Letters />
+      </main>
+      <DawnFooter onLeave={leave} />
+    </div>
+  );
+}

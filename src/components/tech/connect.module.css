@@ -6,6 +6,7 @@
 
 .head {
   position: relative;
+  isolation: isolate;
   display: grid;
   gap: 18px;
   margin-bottom: 8vh;
@@ -394,6 +395,50 @@
 /* a scan of violet runs through the letters now and then */
 .word .wordScan {
   fill: url(#wordScan);
+}
+
+/* the same name in Hindi and Gujarati, in Anek, which shares Archivo's wide, heavy build */
+.word .nameDeva {
+  font-family: var(--font-deva), sans-serif;
+  font-size: 250px;
+}
+
+.word .nameGuja {
+  font-family: var(--font-guja), sans-serif;
+  font-size: 250px;
+}
+
+.word .nameJapa {
+  font-family: var(--font-jp), sans-serif;
+  font-size: 196px;
+  font-variation-settings: normal;
+}
+
+/* a cut: each band jumps sideways and back in hard steps, with a violet copy pulled the other way */
+.band {
+  transform-box: view-box;
+}
+
+.word[data-cut] .band {
+  animation: bandCut 0.38s steps(1) both;
+}
+
+@keyframes bandCut {
+  0% { transform: translateX(var(--dx)); }
+  22% { transform: translateX(calc(var(--dx) * -0.7)); }
+  46% { transform: translateX(calc(var(--dx) * 0.45)); }
+  72% { transform: translateX(calc(var(--dx) * -0.2)); }
+  100% { transform: none; }
+}
+
+.word .bandGhost {
+  fill: var(--violet);
+  opacity: 0;
+}
+
+.word[data-cut] .bandGhost {
+  opacity: 0.85;
+  transform: translateX(calc(var(--dx) * -0.6));
 }
 
 .footRow {

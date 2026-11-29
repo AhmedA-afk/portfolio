@@ -1,0 +1,242 @@
+[
+  {
+    "slug": "motadata",
+    "file": "motadata.svg",
+    "kind": "mark",
+    "colour": "colour",
+    "source_url": "https://www.motadata.com/",
+    "notes": "Current pie-chart 'o' symbol taken from the live header wordmark (inline SVG); it's the same symbol as the site favicon. Ring is currentColor, so it takes the text colour when the SVG is inlined but renders black in an <img> and disappears on #0e0a16. Wedge is #F17463. A CSS mask gives a clean single-colour version."
+  },
+  {
+    "slug": "trionic",
+    "file": "trionic.svg",
+    "kind": "mark",
+    "colour": "colour",
+    "source_url": "https://trionic.co.in/iqonic/wp-content/uploads/2019/07/fevicon.svg",
+    "notes": "Official favicon SVG with its dark #0E0F1A tile removed: white ring plus cyan #3EDBF0 bubbles, made for dark backgrounds. The ring barely shows on #efecf7, so tint it with a mask on the light side. trionic.co.in ('TRIONIC - AI Engineering Studio') is the domain ZoomInfo lists for Trionic Technologies LLP; the site itself never says 'LLP'."
+  },
+  {
+    "slug": "charusat",
+    "file": "charusat.png",
+    "kind": "mark",
+    "colour": "colour",
+    "source_url": "https://www.charusat.ac.in/_next/static/media/CHARUSAT_NEW.6cad095d.png",
+    "notes": "University emblem cropped from the 4838x880 header lockup; the CHARUSAT wordmark is dropped. Blue emblem with a Gujarati motto that cannot be read at 20-28 px. No SVG is published."
+  },
+  {
+    "slug": "cspit",
+    "file": "cspit.png",
+    "kind": "mark",
+    "colour": "colour",
+    "source_url": "https://cspit.charusat.ac.in/logo.webp",
+    "notes": "CSPIT has its own logo, separate from CHARUSAT's. White background removed and the 'Chandubhai S Patel Institute of Technology' caption cropped off. Light-blue tile with navy orbits, so it is a light-background logo: the navy parts get lost on #0e0a16. Source is only 550 px."
+  },
+  {
+    "slug": "lec-morbi",
+    "file": "lec-morbi.png",
+    "kind": "mark",
+    "colour": "colour",
+    "source_url": "https://www.lecollege.ac.in/storage/branding/crest-lg.png",
+    "notes": "Official crest from lecollege.ac.in (the college site, under the Directorate of Technical Education, Government of Gujarat). Very detailed seal: at 20-28 px it reads as a gold and navy disc. No SVG is published."
+  },
+  {
+    "slug": "nvidia",
+    "file": "nvidia.svg",
+    "kind": "mark",
+    "colour": "mono",
+    "source_url": "https://cdn.jsdelivr.net/npm/simple-icons@16.39.0/icons/nvidia.svg",
+    "notes": "Simple Icons 16.39.0 (CC0), unchanged apart from cleaning. Brand colour #76B900. The eye symbol only. NVIDIA DLI uses the same mark."
+  },
+  {
+    "slug": "deeplearning-ai",
+    "file": "deeplearning-ai.png",
+    "kind": "mark",
+    "colour": "mono",
+    "source_url": "https://www.deeplearning.ai/dlai/assets/dlai-logo.png",
+    "notes": "Symbol cropped from the official 2677x601 header logo PNG; the wordmark is dropped. It matches the site favicon. Single colour (coral); the gaps between rings are transparent, so it masks or tints cleanly. No SVG is published."
+  },
+  {
+    "slug": "stanford",
+    "file": "stanford.svg",
+    "kind": "mark",
+    "colour": "colour",
+    "source_url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Stanford_Cardinal_logo.svg",
+    "notes": "Block S with tree: cardinal #8C1515 with a white tree. stanford.edu uses this same mark as its site icon (icon1.png), but strictly it is the Stanford Athletics mark. Stanford Online has no separate compact mark, and online.stanford.edu blocked automated fetches. Wikimedia lists the file as public domain. A mask flattens it to a plain block S and the tree is lost."
+  },
+  {
+    "slug": "coursera",
+    "file": "coursera.svg",
+    "kind": "mark",
+    "colour": "mono",
+    "source_url": "https://cdn.jsdelivr.net/npm/simple-icons@16.39.0/icons/coursera.svg",
+    "notes": "Simple Icons 16.39.0 (CC0), unchanged apart from cleaning. Brand colour #0056D2. Circular 'C' symbol."
+  },
+  {
+    "slug": "google",
+    "file": "google.svg",
+    "kind": "mark",
+    "colour": "colour",
+    "source_url": "https://www.gstatic.com/images/branding/productlogos/googleg/v6/24px.svg",
+    "notes": "Official four-colour 'G' from Google's own static CDN. This is the classic flat G, not the 2025 gradient one. Works on both backgrounds, and a mask gives a clean single-colour G."
+  },
+  {
+    "slug": "google-deepmind",
+    "file": "google-deepmind.svg",
+    "kind": "mark",
+    "colour": "mono",
+    "source_url": "https://storage.googleapis.com/gdm-deepmind-com-prod-public/icons/google_deepmind_48dp.svg",
+    "notes": "Official site icon (SVG favicon) from deepmind.google. Single colour #4285F4."
+  },
+  {
+    "slug": "hack2skill",
+    "file": "hack2skill.png",
+    "kind": "mark",
+    "colour": "colour",
+    "source_url": "https://avatars.githubusercontent.com/u/93039591?v=4&s=460",
+    "notes": "No real SVG exists: the site's favicon.svg just wraps a 64 px PNG, and the header logo is 100x38. Used the larger official GitHub org avatar (github.com/hack2skill, which links to hack2skill.com) and removed its white background. 'H2S' monogram with 'HACK2SKILL' in a cut-out band, in navy and blue: a light-background logo, so mask or tint it on #0e0a16."
+  },
+  {
+    "slug": "forage",
+    "file": "forage.svg",
+    "kind": "mark",
+    "colour": "mono",
+    "source_url": "https://www.theforage.com/",
+    "notes": "Symbol taken from the live header logo (inline SVG); the wordmark is dropped. Matches their apple-touch-icon. Single colour #144C8B, which has low contrast on #0e0a16, so tint it there."
+  },
+  {
+    "slug": "datacamp",
+    "file": "datacamp.svg",
+    "kind": "mark",
+    "colour": "mono",
+    "source_url": "https://cdn.jsdelivr.net/npm/simple-icons@16.39.0/icons/datacamp.svg",
+    "notes": "Simple Icons 16.39.0 (CC0), unchanged apart from cleaning. Brand colour #03EF62. 'DC' symbol."
+  },
+  {
+    "slug": "codechef",
+    "file": "codechef.svg",
+    "kind": "mark",
+    "colour": "mono",
+    "source_url": "https://cdn.jsdelivr.net/npm/simple-icons@16.39.0/icons/codechef.svg",
+    "notes": "Simple Icons 16.39.0 (CC0), unchanged apart from cleaning. Brand colour #5B4638. Chef-hat symbol; fine detail at 20 px."
+  },
+  {
+    "slug": "kaggle",
+    "file": "kaggle.svg",
+    "kind": "wordmark",
+    "colour": "mono",
+    "source_url": "https://cdn.jsdelivr.net/npm/simple-icons@16.39.0/icons/kaggle.svg",
+    "notes": "Simple Icons 16.39.0 (CC0). Kaggle's only vector logo is the 'kaggle' wordmark; the viewBox is trimmed to the word, about 2.6:1, so use height with auto width. The compact 'k' exists only as a raster favicon on a gradient tile (2025 rebrand). Classic brand blue #20BEFF."
+  },
+  {
+    "slug": "leetcode",
+    "file": "leetcode.svg",
+    "kind": "mark",
+    "colour": "mono",
+    "source_url": "https://cdn.jsdelivr.net/npm/simple-icons@16.39.0/icons/leetcode.svg",
+    "notes": "Simple Icons 16.39.0 (CC0), unchanged apart from cleaning. Brand colour #FFA116."
+  },
+  {
+    "slug": "agno",
+    "file": "agno.svg",
+    "kind": "mark",
+    "colour": "mono",
+    "source_url": "https://www.agno.com/",
+    "notes": "'A' symbol taken from the live header wordmark (an inline data-URI SVG); the 'gno' letters are dropped. Same glyph as their apple-touch-icon. Single colour #FF4017."
+  },
+  {
+    "slug": "typesafe",
+    "file": "typesafe.svg",
+    "kind": "mark",
+    "colour": "mono",
+    "source_url": "https://typesafe.ai/",
+    "notes": "Isometric line mark from the SVG symbol on the typesafe.ai (Framer) page. Single colour #1E1E1E: invisible on #0e0a16 in an <img>, so tint it with a mask. Their favicon puts it on a magenta disc."
+  },
+  {
+    "slug": "reticulos",
+    "file": "reticulos.svg",
+    "kind": "mark",
+    "colour": "mono",
+    "source_url": "file:///Users/ahmed/Documents/Development/ReticulOS/reticulos-marketing/assets/brand/mark-action-blue.svg",
+    "notes": "Official v15 octagon mark, action blue #3B82F6. Added fill-rule=evenodd to match the website's Mark component. A white variant (mark-white.svg) is in the same folder."
+  },
+  {
+    "slug": "lmversity",
+    "file": "lmversity.svg",
+    "kind": "mark",
+    "colour": "colour",
+    "source_url": "https://lmversity.com/",
+    "notes": "'LMV' monogram with a gold #A8741C asterisk, from the live header inline SVG (no tile). Letters are currentColor, so they render black in an <img>; inline or mask it on the dark side. Wide (about 2.4:1), so use height with auto width. favicon.svg is the same monogram on a rounded tile."
+  },
+  {
+    "slug": "medium",
+    "file": "medium.svg",
+    "kind": "mark",
+    "colour": "mono",
+    "source_url": "https://cdn.jsdelivr.net/npm/simple-icons@16.39.0/icons/medium.svg",
+    "notes": "Simple Icons 16.39.0 (CC0), unchanged apart from cleaning. Brand colour #000000. App-icon style rounded square."
+  },
+  {
+    "slug": "github",
+    "file": "github.svg",
+    "kind": "mark",
+    "colour": "mono",
+    "source_url": "https://cdn.jsdelivr.net/npm/simple-icons@16.39.0/icons/github.svg",
+    "notes": "Simple Icons 16.39.0 (CC0), unchanged apart from cleaning. Brand colour #181717. Invertocat."
+  },
+  {
+    "slug": "linkedin",
+    "file": "linkedin.svg",
+    "kind": "mark",
+    "colour": "mono",
+    "source_url": "https://content.linkedin.com/content/dam/me/business/en-us/amp/brand-site/v2/bg/LI-Bug.svg.original.svg",
+    "notes": "Official 'in' bug from LinkedIn's brand site. Removed the small registered-trademark symbol, which is unreadable at this size and threw off the centring. #0A66C2 with the 'in' cut out. LinkedIn is no longer in Simple Icons."
+  },
+  {
+    "slug": "x",
+    "file": "x.svg",
+    "kind": "mark",
+    "colour": "mono",
+    "source_url": "https://cdn.jsdelivr.net/npm/simple-icons@16.39.0/icons/x.svg",
+    "notes": "Simple Icons 16.39.0 (CC0), unchanged apart from cleaning. Brand colour #000000."
+  },
+  {
+    "slug": "instagram",
+    "file": "instagram.svg",
+    "kind": "mark",
+    "colour": "mono",
+    "source_url": "https://cdn.jsdelivr.net/npm/simple-icons@16.39.0/icons/instagram.svg",
+    "notes": "Simple Icons 16.39.0 (CC0), unchanged apart from cleaning. Brand colour #FF0069. Glyph only, without the gradient."
+  },
+  {
+    "slug": "pinterest",
+    "file": "pinterest.svg",
+    "kind": "mark",
+    "colour": "mono",
+    "source_url": "https://cdn.jsdelivr.net/npm/simple-icons@16.39.0/icons/pinterest.svg",
+    "notes": "Simple Icons 16.39.0 (CC0), unchanged apart from cleaning. Brand colour #BD081C."
+  },
+  {
+    "slug": "spotify",
+    "file": "spotify.svg",
+    "kind": "mark",
+    "colour": "mono",
+    "source_url": "https://cdn.jsdelivr.net/npm/simple-icons@16.39.0/icons/spotify.svg",
+    "notes": "Simple Icons 16.39.0 (CC0), unchanged apart from cleaning. Brand colour #1ED760."
+  },
+  {
+    "slug": "goodreads",
+    "file": "goodreads.svg",
+    "kind": "mark",
+    "colour": "mono",
+    "source_url": "https://cdn.jsdelivr.net/npm/simple-icons@16.39.0/icons/goodreads.svg",
+    "notes": "Simple Icons 16.39.0 (CC0), unchanged apart from cleaning. Brand colour #1E1914. 'g' symbol."
+  },
+  {
+    "slug": "chess-com",
+    "file": "chess-com.svg",
+    "kind": "mark",
+    "colour": "mono",
+    "source_url": "https://cdn.jsdelivr.net/npm/simple-icons@16.39.0/icons/chessdotcom.svg",
+    "notes": "Simple Icons 16.39.0 (CC0), unchanged apart from cleaning. Brand colour #81B64C. Pawn symbol."
+  }
+]

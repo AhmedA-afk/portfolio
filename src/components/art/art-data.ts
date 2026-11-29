@@ -35,7 +35,7 @@ export const links = {
   goodreads: { href: "https://www.goodreads.com/ahmedxansari", label: "Goodreads" },
   chess: { href: "https://www.chess.com/member/zenith1g", label: "zenith1g" },
   spotify: { href: "https://open.spotify.com/user/31p4kwi3qumxsh4mnseblao7cdlu", label: "Spotify" },
-  instagram: { href: "https://www.instagram.com/ahmedxansari/", label: "@ahmedxansari" },
+  instagram: { href: "https://www.instagram.com/howahmedyourmother/", label: "@howahmedyourmother" },
 };
 
 export const email = "ahmedansari.connect@gmail.com";
