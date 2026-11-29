@@ -1562,7 +1562,8 @@
   border-bottom-width: 1px;
 }
 
-@media (max-width: 899px) {
+/* under ~1180px the header has no room for it (the shortcut still works) */
+@media (max-width: 1180px) {
   .cmdChip {
     display: none;
   }
@@ -1671,5 +1672,25 @@
   .ghostPlot tspan {
     animation: none;
     stroke-dashoffset: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- a crowded header between tablet and desktop */
+
+.markSide {
+  white-space: nowrap;
+}
+
+@media (min-width: 900px) and (max-width: 1180px) {
+  .navNum {
+    display: none;
+  }
+
+  .nav ol {
+    gap: 18px;
+  }
+
+  .topRight {
+    gap: 16px;
   }
 }
