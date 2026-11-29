@@ -125,9 +125,14 @@ export function Kazuha() {
     // three.js loads after the page is up (see the night sky)
     let dead = false;
     let stop: (() => void) | undefined;
-    void import("three").then((THREE) => {
-      if (!dead) stop = mount(THREE);
-    });
+    import("three")
+      .then((THREE) => {
+        if (!dead) stop = mount(THREE);
+      })
+      .catch(() => {
+        // three.js didn't arrive: show the photographed drawing, as when WebGL is missing
+        section.current?.setAttribute("data-fallback", "");
+      });
     return () => {
       dead = true;
       stop?.();

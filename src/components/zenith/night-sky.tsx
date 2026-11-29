@@ -25,6 +25,10 @@ const KEYS: [number, string, string, string][] = [
 
 const MAX_SEGS = 32;
 
+/** What isn't open sky: text, links, buttons, pictures. Clicks and the moon's hint ignore these. */
+const SOLID =
+  "a, button, input, textarea, select, img, canvas[data-own], [data-solid], p, h1, h2, h3, li, figure, iframe";
+
 /** How much of the screen, from the bottom, the land quad covers. */
 const LAND_SPAN = 0.26;
 
@@ -313,9 +317,13 @@ export function NightSky({
     };
     let dead = false;
     let stop: (() => void) | undefined;
-    void import("three").then((THREE) => {
-      if (!dead) stop = mount(THREE);
-    });
+    import("three")
+      .then((THREE) => {
+        if (!dead) stop = mount(THREE);
+      })
+      .catch(() => {
+        // the chunk didn't arrive (a flaky network, or a deploy since the page loaded): the CSS gradient stays
+      });
     return () => {
       dead = true;
       stop?.();
@@ -530,6 +538,7 @@ export function NightSky({
         },
       };
       t = Math.min(1, Math.max(0, pending.t));
+      tv = t;
       landU.uLandA.value = pending.land;
 
       let shootAt = 4;
@@ -626,6 +635,9 @@ export function NightSky({
         lapse.back = true;
         window.removeEventListener("pointerup", endLapse);
         window.removeEventListener("pointercancel", endLapse);
+        window.removeEventListener("blur", endLapse);
+        window.removeEventListener("contextmenu", endLapse);
+        document.removeEventListener("visibilitychange", endLapse);
       };
       const onDown = (e: PointerEvent) => {
         // a shooting star caught in flight is a wish
@@ -644,15 +656,14 @@ export function NightSky({
         }
         const el = e.target as HTMLElement | null;
         // only open sky counts: not text, links, buttons or pictures
-        if (
-          !el ||
-          el.closest(
-            "a, button, input, textarea, select, img, canvas[data-own], [data-solid], p, h1, h2, h3, li, figure, iframe",
-          )
-        )
-          return;
+        if (!el || el.closest(SOLID)) return;
         // hold the moon and the night runs on: stars wheel, meteors fall, the land glides by
-        if (!reduce && moonHit(e.clientX, e.clientY)) {
+        if (
+          !reduce &&
+          e.button === 0 &&
+          !e.ctrlKey &&
+          moonHit(e.clientX, e.clientY)
+        ) {
           lapse.on = true;
           lapse.back = false;
           lapse.v = tv;
@@ -666,6 +677,9 @@ export function NightSky({
           playSample("whoosh", 0.35);
           window.addEventListener("pointerup", endLapse);
           window.addEventListener("pointercancel", endLapse);
+          window.addEventListener("blur", endLapse);
+          window.addEventListener("contextmenu", endLapse);
+          document.addEventListener("visibilitychange", endLapse);
           return;
         }
         const i = nearest(e.clientX, e.clientY);
@@ -691,7 +705,9 @@ export function NightSky({
         par.tx = (e.clientX / w) * 2 - 1;
         par.ty = -((e.clientY / h) * 2 - 1);
         if (reduce || e.pointerType !== "mouse") return;
-        const near = moonHit(e.clientX, e.clientY);
+        const over = e.target as HTMLElement | null;
+        const near =
+          !!over && !over.closest(SOLID) && moonHit(e.clientX, e.clientY);
         if (near !== nearMoon) {
           nearMoon = near;
           window.dispatchEvent(
@@ -806,6 +822,9 @@ export function NightSky({
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("pointerup", endLapse);
         window.removeEventListener("pointercancel", endLapse);
+        window.removeEventListener("blur", endLapse);
+        window.removeEventListener("contextmenu", endLapse);
+        document.removeEventListener("visibilitychange", endLapse);
         sg.dispose();
         (points.material as T.Material).dispose();
         sky.geometry.dispose();

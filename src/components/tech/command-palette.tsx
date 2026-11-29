@@ -46,6 +46,7 @@ export function CommandPalette({
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const back = useRef<HTMLElement | null>(null);
+  const ran = useRef(false);
 
   const close = () => {
     setOpen(false);
@@ -323,19 +324,38 @@ export function CommandPalette({
       } else if (e.key === "/" && !typing && !open) {
         e.preventDefault();
         setOpen(true);
+      } else if (open && document.activeElement !== input.current) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          setQ("");
+          setSel(0);
+          setOpen(false);
+        } else input.current?.focus();
       }
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [open, setOpen]);
 
-  // focus in, and back where it was on the way out
+  // focus in, and back where it was on the way out: only if no command took the visitor somewhere else, only to
+  // something still on screen, and without scrolling (the journey scrolls to whatever gets focus inside it)
   useEffect(() => {
     if (open) {
       back.current = document.activeElement as HTMLElement | null;
       tick(1.2);
       requestAnimationFrame(() => input.current?.focus());
-    } else back.current?.focus?.();
+      return;
+    }
+    const el = back.current;
+    back.current = null;
+    if (ran.current) {
+      ran.current = false;
+      return;
+    }
+    if (!el || !el.isConnected || el === document.body) return;
+    const r = el.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < window.innerHeight)
+      el.focus({ preventScroll: true });
   }, [open]);
 
   useEffect(() => {
@@ -354,6 +374,7 @@ export function CommandPalette({
   const run = (m: Cmd | undefined) => {
     if (!m) return;
     tick(0.9);
+    ran.current = true;
     if (!m.stay) close();
     const out = m.run();
     if (out) say(out);
@@ -388,13 +409,20 @@ export function CommandPalette({
   return (
     <>
       {open && (
-        <div className={c.backdrop} onPointerDown={close}>
+        <div
+          className={c.backdrop}
+          onClick={(e) => e.target === e.currentTarget && close()}
+        >
           <div
             className={c.panel}
             role="dialog"
             aria-modal="true"
             aria-label="Command palette"
-            onPointerDown={(e) => e.stopPropagation()}
+            onMouseDown={(e) => {
+              // keep focus (and so the keys) in the input; the list itself may still be scrolled by its bar
+              if (e.target !== input.current && e.target !== list.current)
+                e.preventDefault();
+            }}
           >
             <div className={c.inputRow}>
               <span className={c.tag} aria-hidden="true">

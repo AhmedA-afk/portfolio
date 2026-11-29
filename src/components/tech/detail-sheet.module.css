@@ -2,7 +2,8 @@
 
 .scrim {
   position: fixed;
-  z-index: 90;
+  /* above the header (50), the sheet frame (40) and Zenbot (120-122); below the command palette (140) */
+  z-index: 125;
   inset: 0;
   background: rgba(21, 17, 29, 0.38);
   animation: scrimIn 0.35s ease both;

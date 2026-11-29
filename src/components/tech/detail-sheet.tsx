@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { Logo } from "@/components/logo";
 import type { Stop } from "./journey-data";
 import d from "./detail-sheet.module.css";
@@ -48,7 +49,9 @@ export function DetailSheet({
     };
   }, [onClose]);
 
-  return (
+  // rendered outside <main>, whose z-index would otherwise keep the header and the sheet frame on top of it
+  const host = document.querySelector("main")?.parentElement ?? document.body;
+  return createPortal(
     <div className={d.scrim} onClick={onClose}>
       <aside
         className={d.sheet}
@@ -132,6 +135,7 @@ export function DetailSheet({
           <span>A. R. Ansari</span>
         </footer>
       </aside>
-    </div>
+    </div>,
+    host,
   );
 }

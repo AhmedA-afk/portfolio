@@ -70,9 +70,14 @@ export async function POST(req: Request) {
   if (!key)
     return Response.json({ offline: true, reason: "no-key" }, { status: 503 });
 
-  const ip = (req.headers.get("x-forwarded-for") ?? "local")
-    .split(",")[0]
-    .trim();
+  // Vercel sets x-real-ip itself; x-forwarded-for's first entry is the fallback elsewhere
+  const ip = (
+    req.headers.get("x-real-ip") ??
+    req.headers.get("x-forwarded-for")?.split(",")[0] ??
+    "local"
+  ).trim();
+  if (Number(req.headers.get("content-length") ?? 0) > 48_000)
+    return Response.json({ error: "too long" }, { status: 413 });
   if (limited(ip))
     return Response.json({ offline: true, reason: "busy" }, { status: 429 });
 

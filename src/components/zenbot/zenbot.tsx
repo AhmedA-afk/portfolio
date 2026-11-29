@@ -44,11 +44,13 @@ function Linked({ text }: { text: string }) {
         if (i % 2 === 0) return p;
         const clean = p.replace(/[.,;:!?]+$/, "");
         const rest = p.slice(clean.length);
-        const href = clean.includes("@")
-          ? `mailto:${clean}`
-          : clean.startsWith("/") || clean.startsWith("http")
+        // a web address first: medium.com/@name is a page, not an email
+        const href =
+          clean.startsWith("http") || clean.startsWith("/")
             ? clean
-            : `https://${clean}`;
+            : clean.includes("@")
+              ? `mailto:${clean}`
+              : `https://${clean}`;
         const external = href.startsWith("http") || href.endsWith(".pdf");
         return (
           <span key={i}>
