@@ -635,6 +635,8 @@ export function Zenbot() {
       window.clearTimeout(t);
       window.clearTimeout(hideT);
       io.disconnect();
+      // a line about one page doesn't follow the visitor to the next
+      setQuip(null);
     };
   }, [shown, path, act]);
 
