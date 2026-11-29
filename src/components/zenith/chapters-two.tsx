@@ -225,7 +225,12 @@ export function Frames() {
                     sizes="280px"
                   />
                 ) : (
-                  <span className={z.frameJp}>{f.jp ?? f.title}</span>
+                  <span
+                    className={z.frameJp}
+                    data-script={f.jp ? "jp" : "latin"}
+                  >
+                    {f.jp ?? f.title}
+                  </span>
                 )}
                 <span className={z.frameKind}>{f.kind}</span>
               </div>

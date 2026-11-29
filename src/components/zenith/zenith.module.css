@@ -2055,3 +2055,48 @@
     0 0 0 7px rgba(243, 196, 124, 0.22),
     0 0 34px rgba(243, 196, 124, 1);
 }
+
+/* ---------------------------------------------------------------- frames without a sketch: a title card */
+
+.frameShot:has(.frameJp) {
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 46%, rgba(169, 140, 255, 0.13), transparent 72%),
+    rgba(10, 7, 20, 0.72);
+}
+
+.frameJp {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+
+/* gold hairlines above and below, like an opening title */
+.frameJp::before,
+.frameJp::after {
+  content: "";
+  width: 34px;
+  height: 1px;
+  background: var(--gold);
+  opacity: 0.75;
+  transition: width 0.6s var(--ease-out);
+}
+
+.frame:hover .frameJp::before,
+.frame:hover .frameJp::after,
+.frame:focus-within .frameJp::before,
+.frame:focus-within .frameJp::after {
+  width: 64px;
+}
+
+.frameJp[data-script="latin"] {
+  font: 300 15px/1.5 var(--display);
+  font-variation-settings: "wdth" 125;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  padding-inline: 18px;
+}
+
+.frameJp[data-script="jp"] {
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
