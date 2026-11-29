@@ -123,5 +123,5 @@ export function SignalField() {
     };
   }, []);
 
-  return <pre ref={pre} className={c.field} aria-hidden="true" />;
+  return <pre ref={pre} className={c.signal} aria-hidden="true" />;
 }

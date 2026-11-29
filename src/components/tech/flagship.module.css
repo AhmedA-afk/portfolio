@@ -712,3 +712,10 @@
     transition: none;
   }
 }
+
+/* the smallest phones: the name and its mark scale with the screen instead of pushing past it */
+@media (max-width: 400px) {
+  .title {
+    font-size: 13vw;
+  }
+}

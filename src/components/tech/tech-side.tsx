@@ -564,9 +564,9 @@ export function TechSide() {
                         height={rail.h}
                         viewBox={`0 0 ${rail.w} ${rail.h}`}
                       >
-                        <path className={t.ghost} d={rail.learn} />
-                        <path className={t.ghost} d={rail.build} />
-                        <path className={t.ghost} d={rail.future} />
+                        <path className={t.railGhost} d={rail.learn} />
+                        <path className={t.railGhost} d={rail.build} />
+                        <path className={t.railGhost} d={rail.future} />
                       </svg>
                       <svg
                         className={`${t.rail} ${t.live}`}

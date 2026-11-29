@@ -897,7 +897,9 @@
   stroke-linecap: round;
 }
 
-.ghost {
+/* the faint full-length lanes behind the live rail. (Its own class: it once shared ".ghost" with the hero's giant
+   "AI", whose translate and reveal animation moved these paths thousands of pixels off to the left.) */
+.railGhost {
   stroke: rgba(21, 17, 29, 0.2);
   stroke-width: 2;
   stroke-dasharray: 1 7;
@@ -1692,5 +1694,22 @@
 
   .topRight {
     gap: 16px;
+  }
+}
+
+/* the smallest phones: the journey's legend goes under its label rather than past the edge */
+@media (max-width: 420px) {
+  .journeyHead {
+    flex-wrap: wrap;
+    row-gap: 14px;
+  }
+
+  .headRight {
+    align-items: flex-start;
+  }
+
+  .legend {
+    flex-wrap: wrap;
+    gap: 8px 14px;
   }
 }

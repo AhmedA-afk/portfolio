@@ -521,8 +521,9 @@
   }
 }
 
-/* the signal field over the name: characters flowing like a live trace, rippling under the pointer */
-.field {
+/* the signal field over the name: characters flowing like a live trace, rippling under the pointer.
+   (Its own class: it once shared ".field" with the composer's rows, which then took its margins and min-height.) */
+.signal {
   display: block;
   margin: 3vw 0 0;
   overflow: hidden;
@@ -534,7 +535,7 @@
   min-height: calc(13 * 1.12em);
 }
 
-.field b {
+.signal b {
   font-weight: 400;
   color: var(--violet);
 }
