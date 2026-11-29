@@ -778,3 +778,17 @@
     animation: none !important;
   }
 }
+
+/* links in Zenbot's replies */
+.botMsg a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--zb-accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  word-break: break-word;
+}
+
+.botMsg a:hover {
+  color: var(--zb-accent);
+}

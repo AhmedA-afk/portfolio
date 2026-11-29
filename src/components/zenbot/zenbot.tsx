@@ -32,6 +32,40 @@ type Msg = { role: "user" | "bot"; text: string };
 
 const KEY_SHOWN = "zenbot";
 
+// emails, web addresses, his project domains and the site's own paths become links in Zenbot's replies
+const LINKABLE =
+  /([\w.+-]+@[\w-]+\.[\w.]+|https?:\/\/[^\s)]+|\b(?:reticulos|lmversity)\.com\b|(?<![\w/])\/(?:resume\.pdf|ahmed|zenith)\b)/g;
+
+function Linked({ text }: { text: string }) {
+  const parts = text.split(LINKABLE);
+  return (
+    <>
+      {parts.map((p, i) => {
+        if (i % 2 === 0) return p;
+        const clean = p.replace(/[.,;:!?]+$/, "");
+        const rest = p.slice(clean.length);
+        const href = clean.includes("@")
+          ? `mailto:${clean}`
+          : clean.startsWith("/") || clean.startsWith("http")
+            ? clean
+            : `https://${clean}`;
+        const external = href.startsWith("http") || href.endsWith(".pdf");
+        return (
+          <span key={i}>
+            <a
+              href={href}
+              {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+            >
+              {clean}
+            </a>
+            {rest}
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
 /** What Zenbot says the first time a chapter comes into view (once per visit). */
 const QUIPS: Record<string, [string, Gesture]> = {
   journey: ["Scroll and the years go by sideways. Don't ask me how.", "wave"],
@@ -772,7 +806,13 @@ export function Zenbot() {
             )}
             {msgs.map((m, i) => (
               <li key={i} className={m.role === "user" ? b.userMsg : b.botMsg}>
-                {m.text || (
+                {m.text ? (
+                  m.role === "user" ? (
+                    m.text
+                  ) : (
+                    <Linked text={m.text} />
+                  )
+                ) : (
                   <span className={b.typing} aria-label="Zenbot is typing" />
                 )}
               </li>
