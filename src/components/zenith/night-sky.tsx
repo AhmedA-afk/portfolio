@@ -711,6 +711,56 @@ export function NightSky({
       };
       window.addEventListener("pointerdown", onDown);
 
+      // lanterns let go at dawn (in Letters) stay up there as warm stars, visit after visit
+      const LANTERN_KEY = "zenith-lanterns";
+      const lanterns: number[] = [];
+      const light = (i: number) => {
+        tint.set([1, 0.84, 0.52], i * 3);
+        size[i] = 10.5;
+        bright[i] = 1;
+      };
+      const touched = () => {
+        sg.attributes.aTint.needsUpdate = true;
+        sg.attributes.aSize.needsUpdate = true;
+        sg.attributes.aBright.needsUpdate = true;
+      };
+      try {
+        const saved: unknown = JSON.parse(
+          window.localStorage.getItem(LANTERN_KEY) ?? "[]",
+        );
+        if (Array.isArray(saved))
+          for (const i of saved.slice(-12))
+            if (
+              Number.isInteger(i) &&
+              i >= 0 &&
+              i < N &&
+              !lanterns.includes(i)
+            ) {
+              lanterns.push(i);
+              light(i);
+            }
+        if (lanterns.length) touched();
+      } catch {}
+      const onLantern = () => {
+        // a star high in the sky that isn't a lantern yet
+        let i = -1;
+        for (let tries = 0; tries < 60 && i < 0; tries++) {
+          const k = Math.floor(Math.random() * N);
+          if (stars[k].y > 0.35 && !lanterns.includes(k)) i = k;
+        }
+        if (i < 0) return;
+        lanterns.push(i);
+        light(i);
+        touched();
+        try {
+          window.localStorage.setItem(
+            LANTERN_KEY,
+            JSON.stringify(lanterns.slice(-12)),
+          );
+        } catch {}
+      };
+      window.addEventListener("zenith:lantern", onLantern);
+
       const onMove = (e: PointerEvent) => {
         lastInput = performance.now();
         par.tx = (e.clientX / w) * 2 - 1;
@@ -841,6 +891,7 @@ export function NightSky({
         window.removeEventListener("resize", onResize);
         window.removeEventListener("pointerdown", onDown);
         window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("zenith:lantern", onLantern);
         window.removeEventListener("pointerup", endLapse);
         window.removeEventListener("pointercancel", endLapse);
         window.removeEventListener("blur", endLapse);

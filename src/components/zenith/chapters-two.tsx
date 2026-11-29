@@ -595,6 +595,21 @@ export function Letters() {
   const release = () => {
     setSent(true);
     playSample("chime", 0.4);
+    // the lantern joins the sky as a warm star (it stays there for next time), and Zenbot says where to look
+    window.dispatchEvent(new CustomEvent("zenith:lantern"));
+    window.setTimeout(
+      () =>
+        window.dispatchEvent(
+          new CustomEvent("zenbot:say", {
+            detail: {
+              text: "Your lantern's up in the sky now. Scroll back into the night and look for the gold one.",
+              gesture: "love",
+              force: true,
+            },
+          }),
+        ),
+      2600,
+    );
     const text = body();
     window.setTimeout(() => {
       window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;

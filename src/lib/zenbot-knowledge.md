@@ -100,3 +100,4 @@ isn't answered here, Zenbot says it doesn't know rather than guessing.
   the Konami code, sudo hire ahmed, a wish on a shooting star, a constellation with a name, the held moon, a dizzy
   Zenbot (double-click it), a petted Zenbot (hover it for a moment) and the sheet that was never drawn (any 404).
   Give hints, never the whole list at once.
+- A note released as a lantern in Letters joins Zenith's sky as a gold star, and stays there on later visits.
