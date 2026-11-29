@@ -746,7 +746,9 @@ export function NightSky({
         let i = -1;
         for (let tries = 0; tries < 60 && i < 0; tries++) {
           const k = Math.floor(Math.random() * N);
-          if (stars[k].y > 0.35 && !lanterns.includes(k)) i = k;
+          // high in the sky but below the top edge (1.0), with room for the arc and the pointer's tilt
+          if (stars[k].y > 0.35 && stars[k].y < 0.88 && !lanterns.includes(k))
+            i = k;
         }
         if (i < 0) return;
         lanterns.push(i);

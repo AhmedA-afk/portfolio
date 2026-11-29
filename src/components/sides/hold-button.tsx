@@ -85,6 +85,8 @@ export function HoldButton({
   };
 
   const stop = () => {
+    // finished: the release that always follows mustn't drain it (it stays full until it's reset)
+    if (state.current.done) return;
     if (state.current.holding) stopCharge.current();
     state.current.holding = false;
     btn.current?.removeAttribute("data-holding");

@@ -377,13 +377,16 @@ export function Chess() {
   // start the first time the board comes into view; afterwards it only moves while it can be seen
   useEffect(() => {
     const el = board.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-      return;
+    if (!el) return;
+    // with less motion it doesn't start by itself, but Play still works (it needs to know the board is in view)
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     let started = false;
     const io = new IntersectionObserver(
       ([e]) => {
         setInView(e.isIntersecting);
-        if (e.isIntersecting && !started) {
+        if (e.isIntersecting && !started && !reduce) {
           started = true;
           setPlaying(true);
         }
@@ -589,6 +592,9 @@ export function Letters() {
   const [name, setName] = useState("");
   const [sent, setSent] = useState(false);
   const [copied, setCopied] = useState<boolean | null>(null);
+  // Zenbot's word about the lantern waits a moment; leaving the page first cancels it
+  const lanternSay = useRef(0);
+  useEffect(() => () => window.clearTimeout(lanternSay.current), []);
   const subject = "A lantern from the night side";
   const body = () =>
     `${msg.trim()}\n\n— ${name.trim() || "someone who passed by at dawn"}`;
@@ -597,7 +603,7 @@ export function Letters() {
     playSample("chime", 0.4);
     // the lantern joins the sky as a warm star (it stays there for next time), and Zenbot says where to look
     window.dispatchEvent(new CustomEvent("zenith:lantern"));
-    window.setTimeout(
+    lanternSay.current = window.setTimeout(
       () =>
         window.dispatchEvent(
           new CustomEvent("zenbot:say", {
