@@ -80,7 +80,7 @@ export const sketches: Sketch[] = [
   {
     id: "violet",
     title: "Violet Evergarden",
-    note: "Violet Evergarden.",
+    note: "Ribbons in her hair, the brooch at her collar.",
     w: 811,
     h: 675,
   },

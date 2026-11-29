@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   books,
   poemNights,
@@ -215,9 +216,14 @@ function Lightbox({
 }) {
   const closeBtn = useRef<HTMLButtonElement>(null);
   useEffect(() => {
+    // focus moves into the dialog, and back to the drawing that opened it on the way out
+    const opener = document.activeElement as HTMLElement | null;
     closeBtn.current?.focus();
+    return () => opener?.focus?.({ preventScroll: true });
   }, []);
-  return (
+  // rendered outside <main>, whose z-index caps everything inside it below the header and Zenbot
+  const host = document.querySelector("main")?.parentElement ?? document.body;
+  return createPortal(
     <div
       className={z.lightbox}
       role="dialog"
@@ -229,7 +235,12 @@ function Lightbox({
       <figure className={z.lightFig} onClick={(e) => e.stopPropagation()}>
         <div
           className={z.lightArt}
-          style={{ aspectRatio: `${sketch.w} / ${sketch.h}` }}
+          style={
+            {
+              aspectRatio: `${sketch.w} / ${sketch.h}`,
+              "--ar": sketch.w / sketch.h,
+            } as React.CSSProperties
+          }
         >
           <Image
             src={`/zenith/sketches/${sketch.id}.jpg`}
@@ -261,7 +272,8 @@ function Lightbox({
           →
         </button>
       </div>
-    </div>
+    </div>,
+    host,
   );
 }
 
