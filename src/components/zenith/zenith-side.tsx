@@ -237,6 +237,7 @@ export function ZenithSide() {
           if (n % 3 === 0)
             setNamed(CONSTELLATIONS[(n / 3 - 1) % CONSTELLATIONS.length]);
         }}
+        onRestore={() => setNamed("__back")}
         onWish={() => {
           setWish((w) => w + 1);
           playSample("chime", 0.6);
@@ -244,7 +245,13 @@ export function ZenithSide() {
       />
       {named && (
         <p key={named} className={z.wish} role="status">
-          You drew <em>{named}</em>.
+          {named === "__back" ? (
+            "Your constellation from last time is still up there."
+          ) : (
+            <>
+              You drew <em>{named}</em>.
+            </>
+          )}
         </p>
       )}
       {wish > 0 && (

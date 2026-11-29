@@ -273,19 +273,24 @@ export function NightSky({
   api,
   onStar,
   onWish,
+  onRestore,
   className,
 }: {
   api: React.MutableRefObject<SkyApi | null>;
   onStar?: (count: number) => void;
   onWish?: () => void;
+  /** a constellation from an earlier visit came back */
+  onRestore?: (lines: number) => void;
   className?: string;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const starCb = useRef(onStar);
   const wishCb = useRef(onWish);
+  const restoreCb = useRef(onRestore);
   useEffect(() => {
     starCb.current = onStar;
     wishCb.current = onWish;
+    restoreCb.current = onRestore;
   });
 
   useEffect(() => {
@@ -525,6 +530,39 @@ export function NightSky({
       // ---------------------------------------------------------------- constellations
       type Seg = [number, number]; // star indices
       const lines: Seg[] = [];
+      // the visitor's constellation stays up there between visits (the stars are seeded, so indices hold)
+      const SKY_KEY = "zenith-sky";
+      const save = () => {
+        try {
+          window.localStorage.setItem(
+            SKY_KEY,
+            JSON.stringify(lines.slice(-MAX_SEGS)),
+          );
+        } catch {}
+      };
+      try {
+        const saved: unknown = JSON.parse(
+          window.localStorage.getItem(SKY_KEY) ?? "[]",
+        );
+        if (Array.isArray(saved)) {
+          for (const p of saved.slice(-MAX_SEGS)) {
+            if (!Array.isArray(p) || p.length !== 2) continue;
+            const [i, j] = p as number[];
+            if (![i, j].every((n) => Number.isInteger(n) && n >= 0 && n < N))
+              continue;
+            lines.push([i, j]);
+            for (const k of [i, j]) {
+              bright[k] = 1;
+              size[k] = Math.max(size[k], 4);
+            }
+          }
+          if (lines.length) {
+            sg.attributes.aBright.needsUpdate = true;
+            sg.attributes.aSize.needsUpdate = true;
+            window.setTimeout(() => restoreCb.current?.(lines.length), 1600);
+          }
+        }
+      } catch {}
       let last = -1;
       let made = 0;
       const segPx = (i: number, out: { x: number; y: number }) => {
@@ -595,6 +633,7 @@ export function NightSky({
         }
         if (last >= 0 && last !== i) {
           lines.push([last, i]);
+          save();
           made++;
           starCb.current?.(made);
         }
