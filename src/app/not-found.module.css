@@ -1,0 +1,124 @@
+.page {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 18px;
+  padding: 10vh clamp(20px, 6vw, 96px);
+  background-color: #efecf7;
+  background-image:
+    linear-gradient(rgba(21, 17, 29, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(21, 17, 29, 0.07) 1px, transparent 1px),
+    linear-gradient(rgba(21, 17, 29, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(21, 17, 29, 0.032) 1px, transparent 1px);
+  background-size:
+    120px 120px,
+    120px 120px,
+    24px 24px,
+    24px 24px;
+  color: #15111d;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+}
+
+.callout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font: 600 11px/1 var(--font-mono), monospace;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.bubble {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid #15111d;
+  border-radius: 50%;
+  font: 800 15px/1 var(--font-archivo), sans-serif;
+}
+
+.code {
+  margin: 0;
+  font-size: clamp(120px, 26vw, 360px);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  font-variation-settings: "wdth" 62;
+  color: transparent;
+  -webkit-text-stroke: 2px #6a4cff;
+}
+
+.title {
+  margin: 10px 0 0;
+  font-size: clamp(28px, 3.4vw, 52px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  font-variation-settings: "wdth" 112;
+}
+
+.sub {
+  margin: 0;
+  max-width: 520px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: rgba(21, 17, 29, 0.62);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.links a {
+  padding: 13px 16px;
+  background: #15111d;
+  color: #fff;
+  text-decoration: none;
+  font: 600 11px var(--font-mono), monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.links a:hover {
+  background: #6a4cff;
+}
+
+.block {
+  display: flex;
+  gap: 0;
+  margin: 26px 0 0;
+  box-shadow: inset 0 0 0 1px #15111d;
+}
+
+.block div {
+  padding: 8px 14px;
+  border-right: 1px solid #15111d;
+}
+
+.block div:last-child {
+  border-right: 0;
+}
+
+.block dt {
+  font: 500 9px var(--font-mono), monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(21, 17, 29, 0.55);
+}
+
+.block dd {
+  margin: 4px 0 0;
+  font: 600 12px var(--font-mono), monospace;
+  text-transform: uppercase;
+}
+
+:global(body):has(.page) {
+  margin: 0;
+}
