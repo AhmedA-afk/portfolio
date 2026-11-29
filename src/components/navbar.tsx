@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "./theme-toggle";
 import { Terminal as TerminalIcon } from "lucide-react";
-import { useState, useMemo, useEffect } from "react";
+import { useState } from "react";
 import dynamic from "next/dynamic";
 
 // Lazy load Terminal to reduce initial bundle size (Terminal + framer-motion)
