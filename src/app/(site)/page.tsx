@@ -6,7 +6,7 @@ export const metadata: Metadata = {
     absolute: "Ahmed Raza Ansari · AI engineer and founder of ReticulOS",
   },
   description:
-    "Two sides of one person. Ahmed, the technical side: AI engineer building agents, retrieval and ReticulOS. Zenith, the creative side: sketches, poems, books, music and chess. Choose a side.",
+    "Ahmed Raza Ansari, AI engineer building agents, retrieval and ReticulOS; and Zenith, his creative side: sketches, poems, books and chess. Choose a side.",
 };
 
 export default function Home() {

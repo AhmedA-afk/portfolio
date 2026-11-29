@@ -3,9 +3,9 @@ import { ZenithSide } from "@/components/zenith/zenith-side";
 
 export const viewport: Viewport = { themeColor: "#0e0a16" };
 
-const title = "Zenith · Creative side";
+const title = "Zenith · Ahmed Raza Ansari's creative side";
 const description =
-  "Zenith, the other half of Ahmed Raza Ansari: one night, dusk to dawn. His sketches (Kazuha first), a month of poems, 61 books, twenty playlists, the anime and games that stay with him, and a game of chess.";
+  "Zenith, the creative side of Ahmed Raza Ansari: one night, dusk to dawn, with his sketches (Kazuha first), a month of poems, books, playlists and chess.";
 
 export const metadata: Metadata = {
   title,

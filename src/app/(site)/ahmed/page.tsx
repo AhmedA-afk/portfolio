@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { FAQ } from "@/components/tech/faq";
 import { TechSide } from "@/components/tech/tech-side";
 
-const title = "Ahmed · Technical side";
+const title = "Ahmed Raza Ansari, AI engineer · Technical side";
 const description =
   "Ahmed Raza Ansari, AI engineer in Ahmedabad: the journey so far, from a diploma in Morbi to production LLM systems and ReticulOS.";
 
