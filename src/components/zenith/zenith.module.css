@@ -21,6 +21,8 @@
 
   position: relative;
   min-height: 100vh;
+  /* the dial turns with the night; a rotated square's box grows, so clip sideways (clip keeps sticky working) */
+  overflow-x: clip;
   color: var(--ink);
   background: #0a0714;
   font-family: var(--serif);

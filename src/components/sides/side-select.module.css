@@ -1004,28 +1004,21 @@
 
 /* ---------------------------------------------------------------- creative language */
 
+/* Zenith's notes: no paper any more, a solid night panel with moonlight type, like the side itself */
 .paper {
+  --paper-ink: #f2eeff;
+  --paper-muted: rgba(242, 238, 255, 0.62);
   position: relative;
   padding: 20px 22px 18px;
-  border-radius: 3px;
-  background: var(--paper);
+  background: #120d22;
   color: var(--paper-ink);
-  box-shadow: 0 26px 50px -26px rgba(0, 0, 0, 0.75);
+  box-shadow:
+    inset 0 0 0 1px rgba(242, 238, 255, 0.14),
+    0 26px 50px -26px rgba(0, 0, 0, 0.75);
   font-family: var(--font-serif), Georgia, serif;
   text-align: left;
-  transform: rotate(-1deg);
 }
 
-.paper::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0.32;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .48  0 0 0 0 .4  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>");
-}
 
 .zenith .overview {
   width: min(36vw, 440px);
@@ -1059,7 +1052,6 @@
   display: grid;
   gap: 12px;
   padding: 22px 26px 20px;
-  transform: rotate(0.6deg);
 }
 
 .zenith .why {
@@ -1195,10 +1187,10 @@
 }
 
 .holdArt {
-  --btn-bg: var(--paper);
-  --btn-ink: var(--paper-ink);
+  --btn-bg: #f2eeff;
+  --btn-ink: #0e0a16;
   --btn-fill: var(--art-violet);
-  --btn-micro: #6e5d4e;
+  --btn-micro: rgba(14, 10, 22, 0.6);
 }
 
 .hold:hover {
