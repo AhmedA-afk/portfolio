@@ -24,6 +24,114 @@ const KEYS: [number, string, string, string][] = [
 
 const MAX_SEGS = 32;
 
+/** How much of the screen, from the bottom, the land quad covers. */
+const LAND_SPAN = 0.26;
+
+// The land under the sky: three ridgelines, far to near, that the night carries you across as you scroll, a torii gate
+// with a lantern on the middle ridge, a treeline on the near one, mist in the valleys, and a rim of light at dusk and dawn.
+const landVert = /* glsl */ `
+varying vec2 vUv;
+uniform float uSpan;
+void main() {
+  vUv = uv;
+  gl_Position = vec4(position.x, -1.0 + uv.y * uSpan * 2.0, 0.0, 1.0);
+}
+`;
+
+const landFrag = /* glsl */ `
+precision highp float;
+varying vec2 vUv;
+uniform vec2 uRes;
+uniform float uTime;
+uniform float uT;        // night progress 0..1
+uniform float uNight;
+uniform vec2 uPar;       // pointer lean, -1..1
+uniform vec3 uLow;
+uniform float uSpan;
+uniform float uScale;
+uniform float uLandA;
+
+float h1(float x) { return fract(sin(x * 127.1) * 43758.5453); }
+float n1(float x) { float i = floor(x), f = fract(x); return mix(h1(i), h1(i + 1.0), f * f * (3.0 - 2.0 * f)); }
+float ridge(float x) { float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { v += a * n1(x); x *= 2.07; a *= 0.48; } return v; }
+float box(vec2 p, vec2 b) { vec2 d = abs(p) - b; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }
+
+const float TX = 0.46; // where the gate stands, in world units along the middle ridge
+
+float torii(vec2 p) {
+  float d = box(p - vec2(-0.024, 0.026), vec2(0.0029, 0.036));
+  d = min(d, box(p - vec2(0.024, 0.026), vec2(0.0029, 0.036)));
+  d = min(d, box(p - vec2(0.0, 0.047), vec2(0.033, 0.0022)));
+  d = min(d, box(p - vec2(0.0, 0.0565), vec2(0.036, 0.0018)));
+  d = min(d, box(p - vec2(0.0, 0.052), vec2(0.0024, 0.0045)));
+  vec2 k = p - vec2(0.0, 0.0615 + 0.006 * pow(abs(p.x) / 0.043, 2.2));
+  d = min(d, box(k, vec2(0.043, 0.0031)));
+  return d;
+}
+
+void main() {
+  float aspect = uRes.x / uRes.y;
+  float y = vUv.y * uSpan;
+  float X = (vUv.x - 0.5) * aspect;
+  float px = 1.0 / uRes.y;
+
+  float xf = X + uPar.x * 0.012 + uT * 0.35;
+  float xm = X + uPar.x * 0.026 + uT * 0.8;
+  float xn = X + uPar.x * 0.05 + uT * 1.7;
+  float hf = (0.10 + 0.10 * ridge(xf * 1.5 + 3.0)) * uScale;
+  float hm = (0.055 + 0.08 * ridge(xm * 2.4 + 11.0)) * uScale;
+  float hn = (0.018 + 0.05 * ridge(xn * 3.6 + 23.0)) * uScale;
+  hn += (pow(n1(xn * 90.0), 4.0) * 0.012 + pow(n1(xn * 37.0 + 5.0), 3.0) * 0.008) * uScale;
+
+  float dawn = smoothstep(0.84, 1.0, uT);
+  float dusk = 1.0 - smoothstep(0.0, 0.14, uT);
+  // shadows lean violet, so dawn turns the ridges dusty rose and plum rather than brown
+  vec3 ink = vec3(0.04, 0.025, 0.08);
+  vec3 farC = mix(uLow, vec3(0.3, 0.2, 0.42), 0.55);
+  vec3 midC = mix(uLow, vec3(0.12, 0.07, 0.2), 0.78);
+  vec3 nearC = mix(uLow, ink, 0.94);
+  vec3 warm = vec3(1.0, 0.74, 0.5);
+
+  vec3 col = uLow * 1.08;
+  // haze over the far ridge, gone before the quad's top edge
+  float a = 0.24 * exp(-max(0.0, y - hf) / 0.045) * smoothstep(uSpan, uSpan * 0.72, y);
+
+  float cf = smoothstep(hf + px, hf - px, y);
+  vec3 fc = farC * (0.82 + 0.18 * smoothstep(hf - 0.1, hf, y));
+  fc = mix(fc, warm * 0.9, smoothstep(3.0 * px, 0.0, hf - y) * cf * max(dawn, dusk * 0.6));
+  col = mix(col, fc, cf);
+  a = max(a, cf);
+
+  // the middle ridge, with the gate standing on it
+  float gy = (0.055 + 0.08 * ridge(TX * 2.4 + 11.0)) * uScale;
+  vec2 gp = vec2(xm - TX, y - gy + 0.004 * uScale) / uScale;
+  float g = torii(gp);
+  float cm = max(smoothstep(hm + px, hm - px, y), smoothstep(px, -px, g * uScale));
+  vec3 mc = midC * (0.8 + 0.2 * smoothstep(hm - 0.08, hm, y));
+  mc = mix(mc, warm * 0.7, smoothstep(2.0 * px, 0.0, hm - y) * max(dawn, dusk * 0.5) * 0.7);
+  col = mix(col, mc, cm);
+  a = max(a, cm);
+
+  // mist settling in front of the middle ridge
+  float mist = exp(-max(0.0, y - hn) / 0.022) * smoothstep(hn, hn + 0.004, y) * 0.22;
+  col = mix(col, uLow * 0.9 + 0.04, mist * cm);
+
+  float cn = smoothstep(hn + px, hn - px, y);
+  col = mix(col, nearC * (0.85 + 0.15 * smoothstep(hn - 0.05, hn, y)), cn);
+  a = max(a, cn);
+
+  // the lantern under the gate, flickering
+  vec2 lp = (gp - vec2(0.0, 0.036)) * uScale;
+  float fl = 0.82 + 0.1 * sin(uTime * 7.3 + sin(uTime * 2.1) * 2.0) + 0.08 * sin(uTime * 13.7);
+  float lamp = exp(-length(lp) / (0.0028 * uScale)) * 0.9 + exp(-length(lp) / (0.02 * uScale)) * 0.22;
+  lamp *= fl * (0.35 + 0.65 * uNight) * (1.0 - cn);
+  col += vec3(1.0, 0.72, 0.38) * lamp;
+  a = max(a, min(1.0, lamp));
+
+  gl_FragColor = vec4(col, a * uLandA);
+}
+`;
+
 const skyVert = /* glsl */ `
 varying vec2 vUv;
 void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
@@ -150,6 +258,8 @@ void main() {
 export type SkyApi = {
   /** a moment of the night, 0 at dusk to 1 at dawn */
   setTime: (t: number) => void;
+  /** how much of the land shows, 0..1 (the dawn footer brings its own horizon) */
+  setLand: (a: number) => void;
 };
 
 type Star = { x: number; y: number; depth: number };
@@ -282,6 +392,33 @@ export function NightSky({
     points.frustumCulled = false;
     scene.add(points);
 
+    // ---------------------------------------------------------------- land, drawn over the stars
+    const landU = {
+      uRes: { value: new THREE.Vector2(1, 1) },
+      uTime: { value: 0 },
+      uT: { value: 0 },
+      uNight: { value: 0 },
+      uPar: { value: new THREE.Vector2() },
+      uLow: { value: new THREE.Color() },
+      uSpan: { value: LAND_SPAN },
+      uScale: { value: 1 },
+      uLandA: { value: 1 },
+    };
+    const land = new THREE.Mesh(
+      new THREE.PlaneGeometry(2, 2),
+      new THREE.ShaderMaterial({
+        vertexShader: landVert,
+        fragmentShader: landFrag,
+        uniforms: landU,
+        transparent: true,
+        depthWrite: false,
+        depthTest: false,
+      }),
+    );
+    land.frustumCulled = false;
+    land.renderOrder = 10;
+    scene.add(land);
+
     // ---------------------------------------------------------------- state
     let w = 1;
     let h = 1;
@@ -298,6 +435,8 @@ export function NightSky({
       w = window.innerWidth;
       h = window.innerHeight;
       renderer.setSize(w, h, false);
+      landU.uRes.value.set(w * dpr, h * dpr);
+      landU.uScale.value = Math.min(1, Math.max(0.55, (w / h) * 0.9));
       skyU.uRes.value.set(w * dpr, h * dpr);
     };
     resize();
@@ -347,6 +486,10 @@ export function NightSky({
     api.current = {
       setTime: (time: number) => {
         t = Math.min(1, Math.max(0, time));
+        if (reduce) draw(0);
+      },
+      setLand: (alpha: number) => {
+        landU.uLandA.value = Math.min(1, Math.max(0, alpha));
         if (reduce) draw(0);
       },
     };
@@ -474,6 +617,11 @@ export function NightSky({
         par.y += (par.ty - par.y) * 0.04;
       }
       colourAt(t);
+      landU.uT.value = t;
+      landU.uNight.value = skyU.uNight.value;
+      landU.uLow.value.copy(skyU.uLow.value);
+      landU.uPar.value.set(par.x, par.y);
+      landU.uTime.value = reduce ? 0 : sec;
       skyU.uTime.value = reduce ? 0 : sec;
       starU.uTime.value = reduce ? 0 : sec;
       writeStars();
@@ -520,6 +668,8 @@ export function NightSky({
       (points.material as THREE.Material).dispose();
       sky.geometry.dispose();
       (sky.material as THREE.Material).dispose();
+      land.geometry.dispose();
+      (land.material as THREE.Material).dispose();
       renderer.dispose();
       api.current = null;
     };

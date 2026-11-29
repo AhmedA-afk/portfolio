@@ -150,6 +150,15 @@ export function ZenithSide() {
         }
       }
       sky.current?.setTime(m / NIGHT);
+      // the land sinks away as the dawn footer rises with its own horizon
+      const foot = el.querySelector("footer");
+      if (foot) {
+        const top = foot.getBoundingClientRect().top;
+        const vh = window.innerHeight;
+        sky.current?.setLand(
+          Math.min(1, Math.max(0, (top - vh * 0.35) / (vh * 0.5))),
+        );
+      }
       el.style.setProperty("--night", (m / NIGHT).toFixed(4));
       const label = fmt(m);
       if (label !== lastShown && clock.current) {
