@@ -26,6 +26,15 @@ const nextConfig: NextConfig = {
       transform: 'lucide-react/dist/esm/icons/{{ kebabCase member }}',
     },
   },
+  // a few plain aliases. (Not capitalised names: redirect sources match case-insensitively, so "/Ahmed" would also
+  // catch "/ahmed" itself and loop.)
+  async redirects() {
+    return [
+      ...["/technical", "/tech"].map((source) => ({ source, destination: "/ahmed", permanent: true })),
+      { source: "/creative", destination: "/zenith", permanent: true },
+      { source: "/cv", destination: "/resume.pdf", permanent: false },
+    ];
+  },
   // React optimizations
   reactStrictMode: true,
   // Reduce bundle size by externalizing packages that shouldn't be bundled
