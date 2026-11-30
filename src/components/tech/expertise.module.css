@@ -863,3 +863,8 @@
     transition: none;
   }
 }
+
+/* chamfered, so the focus ring is drawn inside (outside it would be clipped away) */
+a.link:focus-visible {
+  outline-offset: -4px;
+}

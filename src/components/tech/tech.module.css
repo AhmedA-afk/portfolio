@@ -91,6 +91,12 @@
   outline-offset: 4px;
 }
 
+/* chamfered controls clip anything drawn outside them, focus rings included, so theirs are drawn inside */
+.root .switch:focus-visible,
+.root .nextLinks a:focus-visible {
+  outline-offset: -4px;
+}
+
 /* keyboard users can jump past the bar */
 .skip {
   position: fixed;
