@@ -1842,35 +1842,33 @@ button.hold:focus-visible {
 /* ---------------------------------------------------------------- phones */
 
 @media (max-width: 760px) {
+  /* side by side, as on a wide screen: at rest both halves are strips with their names running up them (a phone's
+     half is too narrow for an overview); a tap opens one to 80% and folds the other */
   .stage {
-    --pad: 20px;
+    --pad: 16px;
     --col-top: 64px;
     --col-bottom: 20px;
-    flex-direction: column;
-  }
-
-  .layer,
-  .l1 {
-    width: 100%;
-    height: 100%;
-    top: 0;
-    bottom: 0;
   }
 
   .l1 {
-    gap: 12px;
+    gap: 10px;
   }
 
-  .vName,
-  .vSide,
-  .ahmed .vName,
+  /* at rest each strip fills its half, so the names stand large in the middle of it */
+  .stage[data-focus="none"] .l1 {
+    width: 50vw;
+  }
+
+  .stage[data-focus="none"] .vName {
+    font-size: min(40svh, 30vw);
+  }
+
   .ahmed .vSide {
-    writing-mode: horizontal-tb;
-    transform: none;
+    font-size: 15px;
   }
 
-  .vName {
-    font-size: clamp(36px, 8svh, 64px);
+  .zenith .vSide {
+    font-size: 24px;
   }
 
   .col,
@@ -1879,22 +1877,6 @@ button.hold:focus-visible {
     left: var(--pad);
     right: var(--pad);
     width: auto;
-  }
-
-  .seamLine {
-    top: var(--seam);
-    bottom: auto;
-    left: 0;
-    right: 0;
-    width: auto;
-    height: 1px;
-    transform: translateY(-0.5px);
-    background: linear-gradient(to right, transparent, rgba(169, 140, 255, 0.85) 18%, rgba(169, 140, 255, 0.85) 82%, transparent);
-  }
-
-  .seam {
-    top: var(--seam);
-    left: 50%;
   }
 
   .tab,
@@ -2001,6 +1983,13 @@ button.hold:focus-visible {
 
   .holdLabel {
     font-size: 22px;
+  }
+
+  /* the small line over it stays on one line in a phone's 80% panel */
+  .holdMicro {
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
   }
 
   .loaderNameL,

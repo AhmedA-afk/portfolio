@@ -702,7 +702,8 @@ export function Zenbot() {
   // Z toggles it, Escape closes the chat
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
+      // a key event can target the window or document (from a script, or with nothing focused), which has no closest()
+      const t = e.target instanceof Element ? e.target : null;
       if (t?.closest("input, textarea, [contenteditable='true']")) {
         if (e.key === "Escape") setOpen(false);
         return;
