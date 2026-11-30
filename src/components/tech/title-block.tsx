@@ -18,7 +18,8 @@ export function TitleBlock({ sheet, title }: { sheet: number; title: string }) {
       </div>
       <div>
         <dt>Rev</dt>
-        <dd>2026.11</dd>
+        {/* the commit this build came from, as a drawing's revision (the month when built elsewhere) */}
+        <dd>{process.env.NEXT_PUBLIC_BUILD_SHA || "2026.11"}</dd>
       </div>
     </dl>
   );
