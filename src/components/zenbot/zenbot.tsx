@@ -370,6 +370,28 @@ export function Zenbot() {
   const lastMove = useRef(0);
   const clicks = useRef<number[]>([]);
   const pos = useRef<{ x: number; y: number } | null>(null);
+  // a window that shrinks after a drag mustn't strand the bot off screen
+  useEffect(() => {
+    const clamp = () => {
+      const el = wrap.current;
+      const p = pos.current;
+      if (!el || !p || !el.hasAttribute("data-moved")) return;
+      const x = Math.max(
+        8,
+        Math.min(window.innerWidth - el.offsetWidth - 8, p.x),
+      );
+      const y = Math.max(
+        8,
+        Math.min(window.innerHeight - el.offsetHeight - 8, p.y),
+      );
+      if (x === p.x && y === p.y) return;
+      pos.current = { x, y };
+      el.style.setProperty("--x", `${x}px`);
+      el.style.setProperty("--y", `${y}px`);
+    };
+    window.addEventListener("resize", clamp);
+    return () => window.removeEventListener("resize", clamp);
+  }, []);
 
   // the conversation survives moving between the two sides
   useEffect(() => {
