@@ -35,6 +35,20 @@ const nextConfig: NextConfig = {
       { source: "/cv", destination: "/resume.pdf", permanent: false },
     ];
   },
+  // Baseline hardening that can't break anything here. No CSP (three.js, inline JSON-LD and embeds would need careful
+  // allow-lists) and no frame blocking (award showcases sometimes frame a site); the site uses none of these devices.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+    ];
+  },
   // React optimizations
   reactStrictMode: true,
   // Reduce bundle size by externalizing packages that shouldn't be bundled
