@@ -402,6 +402,8 @@ export function CommandPalette({
       );
     } else if (e.key === "Escape") {
       e.preventDefault();
+      // only the palette closes, not a detail sheet open underneath it
+      e.stopPropagation();
       close();
     }
   };
