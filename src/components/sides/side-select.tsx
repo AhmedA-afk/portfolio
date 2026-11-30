@@ -295,20 +295,24 @@ function Panel({
   const root = useRef<HTMLElement>(null);
   const overview = useRef<HTMLDivElement>(null);
   const more = useRef<HTMLDivElement>(null);
+  const head = useRef<HTMLDivElement>(null);
   const isTech = id === "ahmed";
 
   // The slot under the name is as tall as whichever block is showing; measure both so it can animate.
   useLayoutEffect(() => {
     const el = root.current;
-    if (!el || !overview.current || !more.current) return;
+    if (!el || !overview.current || !more.current || !head.current) return;
     const measure = () => {
       el.style.setProperty("--ov-h", `${overview.current!.offsetHeight}px`);
       el.style.setProperty("--more-h", `${more.current!.offsetHeight}px`);
+      // on phones the open technical view fits the portrait between the heading and the details
+      el.style.setProperty("--head-h", `${head.current!.offsetHeight}px`);
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(overview.current);
     ro.observe(more.current);
+    ro.observe(head.current);
     return () => ro.disconnect();
   }, []);
 
@@ -395,7 +399,7 @@ function Panel({
       {/* Levels 2 and 3: one column, top to bottom, so nothing can overlap at any screen height. */}
       <div className={`${s.layer} ${s.l23}`} inert={level === 1}>
         <div className={s.col}>
-          <div className={s.head}>
+          <div className={s.head} ref={head}>
             <p className={s.index}>
               {isTech ? `${d.index} · 23.02°N 72.57°E` : d.index}
             </p>
