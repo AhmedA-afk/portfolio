@@ -174,6 +174,15 @@ export function ZenSide() {
       <header className={z.top}>
         <Link href="/" className={z.mark} onClick={leave("/")} aria-label="Zenith, creative side. Back to the two sides">
           Zenith
+          {/* the name is the way home: said so, with the two halves it goes back to */}
+          <span className={z.markHome}>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <rect x="1.5" y="1.5" width="17" height="17" rx="1.5" />
+              <path d="M10 1.5 V18.5" />
+              <path d="M1.5 1.5 H10 V18.5 H1.5 Z" className={z.markHomeHalf} />
+            </svg>
+            <span className={z.markHomeText}>Both sides</span>
+          </span>
         </Link>
         <nav aria-label="Chapters">
           <ol className={z.nav}>

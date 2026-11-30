@@ -213,7 +213,7 @@ export default function About() {
                         <strong>Applied GenAI / AI Systems Engineer</strong> with 1.5+ years of experience building and deploying LLM-powered systems, automation platforms, and internal AI tools in production environments.
                     </p>
                     <p style={{ marginBottom: "1.5rem", color: "var(--text-secondary)" }}>
-                        B.Tech in CSE @ CSPIT - CHARUSAT | Diploma in IT @ Lukhdhirji Engineering College - Morbi | Strong focus on <strong>GenAI, RAG systems, multi-agent architectures, and AI enablement</strong> across business functions.
+                        B.Tech in CSE @ CSPIT - CHARUSAT | Diploma in IT @ Lukhdhirji Engineering College | Strong focus on <strong>GenAI, RAG systems, multi-agent architectures, and AI enablement</strong> across business functions.
                     </p>
                     <p style={{ color: "var(--text-secondary)" }}>
                         I don&apos;t just build cool demos — I translate real organizational pain points into scalable AI solutions. My work spans LLM platforms, automation workflows, and cross-functional AI transformation initiatives.
@@ -311,7 +311,7 @@ export default function About() {
                         type="education"
                         title="Diploma of Engineering"
                         subtitle="Information Technology"
-                        company="Lukhdhirji Engineering College - Morbi"
+                        company="Lukhdhirji Engineering College"
                         date="2019 - 2022"
                         description="Foundation in programming, database systems, and web technologies."
                         isLast={true}

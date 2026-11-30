@@ -64,7 +64,7 @@ isn't answered here, Zenbot says it doesn't know rather than guessing.
 
 ## Education and learning
 - B.Tech, Computer Science, CHARUSAT (CSPIT), Anand, 2022–2025, CGPA 9.15.
-- Diploma, Information Technology, Lukhdhirji Engineering College, Morbi, 2019–2022, CGPA 9.30.
+- Diploma, Information Technology, Lukhdhirji Engineering College, 2019–2022, CGPA 9.30.
 - Machine Learning Specialization (DeepLearning.AI and Stanford), NVIDIA DLI courses, Google Advanced Data Analytics.
 - 395 CodeChef problems, 22 rated contests.
 

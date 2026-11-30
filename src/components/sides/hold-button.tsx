@@ -25,12 +25,17 @@ export function HoldButton({
   onComplete: () => void;
 }) {
   const btn = useRef<HTMLButtonElement>(null);
-  const state = useRef({ p: 0, holding: false, raf: 0, last: 0, done: false });
+  const state = useRef({ p: 0, holding: false, raf: 0, last: 0, done: false, downAt: 0 });
+  const hintT = useRef(0);
   const stopCharge = useRef<() => void>(() => {});
 
   useEffect(() => {
     const st = state.current;
-    return () => cancelAnimationFrame(st.raf);
+    const t = hintT;
+    return () => {
+      cancelAnimationFrame(st.raf);
+      window.clearTimeout(t.current);
+    };
   }, []);
 
   // When the side is released again ("Choose again"), the button starts over.
@@ -80,6 +85,9 @@ export function HoldButton({
     e.currentTarget.setPointerCapture?.(e.pointerId);
     state.current.holding = true;
     state.current.last = 0;
+    state.current.downAt = performance.now();
+    window.clearTimeout(hintT.current);
+    btn.current?.removeAttribute("data-hint");
     unlock();
     stopCharge.current();
     stopCharge.current = charge();
@@ -91,6 +99,12 @@ export function HoldButton({
     // finished: the release that always follows mustn't drain it (it stays full until it's reset)
     if (state.current.done) return;
     if (state.current.holding) stopCharge.current();
+    // a click, not a hold: say so on the button itself, so it doesn't look broken
+    if (state.current.holding && performance.now() - state.current.downAt < 450) {
+      btn.current?.setAttribute("data-hint", "");
+      window.clearTimeout(hintT.current);
+      hintT.current = window.setTimeout(() => btn.current?.removeAttribute("data-hint"), 2200);
+    }
     state.current.holding = false;
     btn.current?.removeAttribute("data-holding");
     if (!state.current.raf && state.current.p > 0)
@@ -125,13 +139,26 @@ export function HoldButton({
       <span className={s.holdFill} aria-hidden="true" />
       <span className={s.holdText}>
         <span className={s.holdMicro}>
-          <i className={s.holdBlink} aria-hidden="true" />
-          {micro}
+          {/* a finger on a button: press, and keep pressing */}
+          <svg className={s.holdHand} viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="8" cy="8" r="6.5" />
+            <circle cx="8" cy="8" r="2.6" className={s.holdHandDot} />
+          </svg>
+          <span className={s.holdMicroText}>{micro}</span>
+          <span className={s.holdMicroHint} aria-hidden="true">
+            Keep holding · about a second
+          </span>
         </span>
         <span className={s.holdLabel}>{label}</span>
       </span>
       <span className={s.holdIcon} aria-hidden="true">
-        <svg viewBox="0 0 40 40">
+        {/* the dial: a ring that fills as you hold (and, at rest, charges a little and drains to show how) */}
+        <svg className={s.holdRing} viewBox="0 0 56 56">
+          <circle cx="28" cy="28" r="24" pathLength={100} className={s.holdRingTrack} />
+          <circle cx="28" cy="28" r="24" pathLength={100} className={s.holdRingIdle} />
+          <circle cx="28" cy="28" r="24" pathLength={100} className={s.holdRingBar} />
+        </svg>
+        <svg viewBox="0 0 40 40" className={s.holdStarSvg}>
           <path
             className={s.holdStar}
             d="M20 2 L22.4 17.6 L38 20 L22.4 22.4 L20 38 L17.6 22.4 L2 20 L17.6 17.6 Z"

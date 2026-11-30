@@ -144,7 +144,7 @@ const RULES: Rule[] = [
   {
     test: /study|college|degree|education|charusat|diploma|cgpa/i,
     say: [
-      "B.Tech in Computer Science at CHARUSAT (CGPA 9.15), after a Diploma in IT from Lukhdhirji Engineering College, Morbi (9.30).",
+      "B.Tech in Computer Science at CHARUSAT (CGPA 9.15), after a Diploma in IT from Lukhdhirji Engineering College (9.30).",
     ],
     g: "nod",
   },

@@ -100,10 +100,59 @@
 
 .mark {
   justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
   color: inherit;
   font: 800 22px/1 var(--font-mincho), serif;
   letter-spacing: -0.01em;
   text-decoration: none;
+}
+
+/* the way home, said plainly next to the name */
+.markHome {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px 5px 8px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font: 500 12px/1 var(--font-kaku), sans-serif;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+  transition: opacity 0.25s;
+}
+
+.markHome svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.markHomeHalf {
+  fill: currentColor;
+  stroke: none;
+}
+
+.mark:hover .markHome,
+.mark:focus-visible .markHome {
+  opacity: 1;
+}
+
+.markHomeText::before {
+  content: "← ";
+}
+
+@media (max-width: 760px) {
+  .markHomeText {
+    display: none;
+  }
+
+  .markHome {
+    padding: 5px;
+  }
 }
 
 .nav {

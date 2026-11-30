@@ -126,7 +126,7 @@ Ahmed has 1.5+ years of experience building LLM-powered systems, automation plat
 - 2022 – 2025
 
 ### Diploma of Engineering - Information Technology
-- Lukhdhirji Engineering College, Morbi
+- Lukhdhirji Engineering College
 - 2019 – 2022
 
 ---

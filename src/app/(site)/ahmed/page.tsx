@@ -4,7 +4,7 @@ import { TechSide } from "@/components/tech/tech-side";
 
 const title = "Ahmed Raza Ansari, AI engineer · Technical side";
 const description =
-  "Ahmed Raza Ansari, AI engineer in Ahmedabad: the journey so far, from a diploma in Morbi to production LLM systems and ReticulOS.";
+  "Ahmed Raza Ansari, AI engineer in Ahmedabad: the journey so far, from a diploma in IT to production LLM systems and ReticulOS.";
 
 const faqLd = {
   "@context": "https://schema.org",

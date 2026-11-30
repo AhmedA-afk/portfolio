@@ -23,7 +23,7 @@ import { enter as enterSound, glitch, tick, unlock } from "@/lib/sound";
 import { useSettledPrefetch } from "@/lib/use-settled-prefetch";
 import { Connect } from "./connect";
 import { Expertise } from "./expertise";
-import { branchAt, journeyIntro, mergeAt, stops } from "./journey-data";
+import { journeyIntro, stops } from "./journey-data";
 import { Writing } from "./writing";
 import { CommandPalette } from "./command-palette";
 import t from "./tech.module.css";
@@ -33,7 +33,6 @@ const ExpertiseM = memo(Expertise);
 const WritingM = memo(Writing);
 const ConnectM = memo(Connect);
 
-const LETTERS = "ABCDEFGH";
 const noop = () => () => {};
 
 const NAV = [
@@ -46,7 +45,6 @@ const NAV = [
 
 const STAR =
   "M20 2 L22.4 17.6 L38 20 L22.4 22.4 L20 38 L17.6 22.4 L2 20 L17.6 17.6 Z";
-const BEND = 96; // px over which a lane change bends
 const TAG_CLASS = {
   Learn: t.tagLearn,
   Build: t.tagBuild,
@@ -77,24 +75,19 @@ function nodePoints(inner: HTMLElement) {
   );
 }
 
-/** The git-graph rail: learn runs from the start, build branches off it in 2024, learn merges back in 2025. */
+/** The rail: one straight line through every stop, so the stops (not the line) carry the story. */
 function drawRail(inner: HTMLElement, band: HTMLElement): Rail | null {
   const pts = nodePoints(inner);
-  if (pts.length < 3) return null;
-  const at = (id: string) => pts.find((p) => p.id === id)!;
-  const learnY = pts[0].y;
-  const buildY = at(branchAt).y;
-  const xb = at(branchAt).x;
-  const xm = at(mergeAt).x;
+  if (pts.length < 2) return null;
+  const y = pts[0].y;
   const last = pts[pts.length - 2].x;
   const w = inner.scrollWidth;
-  const k = BEND;
   return {
     w,
     h: band.offsetHeight,
-    learn: `M0 ${learnY} H${xm - k} C${xm - k / 2} ${learnY} ${xm - k / 2} ${buildY} ${xm} ${buildY}`,
-    build: `M${xb - k} ${learnY} C${xb - k / 2} ${learnY} ${xb - k / 2} ${buildY} ${xb} ${buildY} H${last}`,
-    future: `M${last} ${buildY} H${w}`,
+    learn: `M0 ${y} H${last}`,
+    build: "",
+    future: `M${last} ${y} H${w}`,
   };
 }
 
@@ -454,6 +447,15 @@ export function TechSide() {
             &gt; technical
             <i className={t.caret} aria-hidden="true" />
           </span>
+          {/* the name is the way home: said so, with the two halves it goes back to */}
+          <span className={t.markHome}>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <rect x="1.5" y="1.5" width="17" height="17" rx="1.5" />
+              <path d="M10 1.5 V18.5" />
+              <path d="M1.5 1.5 H10 V18.5 H1.5 Z" className={t.markHomeHalf} />
+            </svg>
+            <span className={t.markHomeText}>Both sides</span>
+          </span>
         </Link>
         <nav className={t.nav} aria-label="Sections">
           <ol>
@@ -602,10 +604,30 @@ export function TechSide() {
           </div>
 
           <div className={t.heroFoot}>
-            <p className={t.about}>{journeyIntro.about}</p>
-            <p className={t.status}>
-              {journeyIntro.status}
-            </p>
+            <div className={t.heroIntro}>
+              <p className={t.about}>{journeyIntro.about}</p>
+              <p className={t.status}>
+                {journeyIntro.status}
+              </p>
+            </div>
+            {/* the flagship, first on screen: the message lands at the start, and it leads into the page */}
+            <a href="#flagship" className={t.flagCard}>
+              <Image src="/logos/reticulos.svg" alt="" width={44} height={44} className={t.flagMark} />
+              <span className={t.flagText}>
+                <span className={t.flagKicker}>Flagship · designed, built and shipped alone</span>
+                <span className={t.flagName}>ReticulOS</span>
+                <span className={t.flagLine}>
+                  Drop it in. Take it further. Your notes, files and an AI that answers with sources and can work
+                  your browser and apps for you.
+                </span>
+              </span>
+              <span className={t.flagGo}>
+                See it work
+                <svg viewBox="0 0 12 16" aria-hidden="true">
+                  <path d="M6 1 V14 M1 9 L6 14 L11 9" />
+                </svg>
+              </span>
+            </a>
           </div>
 
           <p className={t.cue} aria-hidden="true">
@@ -660,8 +682,6 @@ export function TechSide() {
                         viewBox={`0 0 ${rail.w} ${rail.h}`}
                       >
                         <path className={t.railGhost} d={rail.learn} />
-                        <path className={t.railGhost} d={rail.build} />
-                        <path className={t.railGhost} d={rail.future} />
                       </svg>
                       <svg
                         data-drawn=""
@@ -671,7 +691,6 @@ export function TechSide() {
                         viewBox={`0 0 ${rail.w} ${rail.h}`}
                       >
                         <path className={t.learnPath} d={rail.learn} />
-                        <path className={t.buildPath} d={rail.build} />
                         <path className={t.futurePath} d={rail.future} />
                       </svg>
                     </>
@@ -730,10 +749,10 @@ export function TechSide() {
                           onClick={() => setDetail(i)}
                         >
                           <span className={t.detailBubble} aria-hidden="true">
-                            {LETTERS[i]}
+                            +
                           </span>
-                          Detail {LETTERS[i]}
-                          <span className={t.srOnly}>: {st.title}</span>
+                          Read more
+                          <span className={t.srOnly}> about {st.title}</span>
                         </button>
                         {st.tag === "Next" && (
                           <p className={t.nextLinks}>
@@ -763,7 +782,6 @@ export function TechSide() {
         {detail !== null && (
           <DetailSheet
             stop={stops[detail]}
-            letter={LETTERS[detail]}
             onClose={() => setDetail(null)}
           />
         )}

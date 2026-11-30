@@ -6,7 +6,7 @@ export const LOGOS: Record<string, { file: string; mono: boolean }> = {
   trionic: { file: "/logos/trionic.svg", mono: false },
   charusat: { file: "/logos/charusat.png", mono: false },
   cspit: { file: "/logos/cspit.png", mono: false },
-  "lec-morbi": { file: "/logos/lec-morbi.png", mono: false },
+  "lec": { file: "/logos/lec.png", mono: false },
   nvidia: { file: "/logos/nvidia.svg", mono: false },
   "deeplearning-ai": { file: "/logos/deeplearning-ai.png", mono: false },
   stanford: { file: "/logos/stanford.svg", mono: false },

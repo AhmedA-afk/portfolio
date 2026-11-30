@@ -599,6 +599,71 @@
   opacity: 0;
 }
 
+/* at rest: who this side is for, and that it opens */
+.audience {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 22px;
+  font-size: clamp(17px, 1.45vw, 24px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  transition: opacity 0.4s var(--ease-out);
+}
+
+.ahmed .audience {
+  color: var(--tech-ink);
+}
+
+.zenith .audience {
+  justify-content: flex-end;
+  font-family: var(--font-serif), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--art-ink);
+}
+
+.audienceGo {
+  font-family: var(--font-mono), monospace;
+  font-style: normal;
+  font-size: 0.62em;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--violet);
+  border-bottom: 2px solid currentColor;
+  padding-bottom: 2px;
+}
+
+.zenith .audienceGo {
+  color: var(--art-violet);
+}
+
+.audienceArrow {
+  width: 30px;
+  height: 14px;
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 2;
+  animation: audienceNudge 1.8s var(--ease-out) infinite;
+}
+
+.zenith .audienceArrow {
+  stroke: var(--art-violet);
+}
+
+@keyframes audienceNudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(5px); }
+}
+
+.panel[data-level="3"] .audience,
+.panel[data-level="1"] .audience {
+  opacity: 0;
+  visibility: hidden;
+}
+
 /* the slot under the heading: as tall as the block that is showing, animated between the two */
 .slot {
   position: relative;
@@ -905,7 +970,12 @@
   display: grid;
 }
 
+/* each thing inside on one line: its name, then a few words */
 .details li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
   padding: 10px 0 12px;
   border-top: 1px dashed rgba(21, 17, 29, 0.22);
   opacity: 0;
@@ -936,7 +1006,6 @@
 }
 
 .details p {
-  margin-top: 4px;
   max-width: 54ch;
   color: var(--tech-muted);
   font-size: clamp(14px, 0.98vw, 15.5px);
@@ -1142,8 +1211,35 @@
   --btn-micro: rgba(14, 10, 22, 0.6);
 }
 
+/* it reads as a control: an inner edge, a lift on hover, a press when held */
+.hold::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--btn-ink) 22%, transparent);
+  clip-path: inherit;
+}
+
 .hold:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+}
+
+.hold:active,
+.hold[data-holding] {
+  transform: translateY(1px) scale(0.985);
+}
+
+/* a click instead of a hold: a nudge, and the line says to keep holding */
+.hold[data-hint] {
+  animation: holdNudge 0.5s var(--ease-out);
+}
+
+@keyframes holdNudge {
+  20% { transform: translateX(-6px); }
+  45% { transform: translateX(5px); }
+  70% { transform: translateX(-3px); }
 }
 
 /* the cut corner clips anything drawn outside the button, focus rings included, so this one is drawn inside
@@ -1171,27 +1267,56 @@ button.hold:focus-visible {
 }
 
 .holdMicro {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
   font-family: var(--font-mono), monospace;
   font-size: 10.5px;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--btn-micro);
   transition: color 0.3s;
 }
 
 .hold[data-holding] .holdMicro,
-.hold[data-done] .holdMicro {
+.hold[data-done] .holdMicro,
+.hold[data-hint] .holdMicro {
   color: var(--btn-ink);
 }
 
-.holdBlink {
-  width: 6px;
-  height: 6px;
-  background: currentColor;
-  animation: blink 1.05s steps(1) infinite;
+.holdMicroHint {
+  display: none;
+}
+
+.hold[data-hint] .holdMicroText {
+  display: none;
+}
+
+.hold[data-hint] .holdMicroHint {
+  display: inline;
+}
+
+.holdHand {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.holdHandDot {
+  fill: currentColor;
+  stroke: none;
+  transform-origin: 8px 8px;
+  animation: holdPress 2.4s ease-in-out infinite;
+}
+
+@keyframes holdPress {
+  0%, 30% { transform: scale(1); }
+  45%, 85% { transform: scale(1.9); }
+  100% { transform: scale(1); }
 }
 
 .holdLabel {
@@ -1212,19 +1337,65 @@ button.hold:focus-visible {
   border-left: 1px solid color-mix(in srgb, var(--btn-ink) 16%, transparent);
 }
 
-.holdIcon svg {
-  width: 30px;
-  height: 30px;
+.holdIcon > svg {
+  grid-area: 1 / 1;
+}
+
+.holdRing {
+  width: 56px;
+  height: 56px;
+  fill: none;
+  stroke-width: 3;
+  transform: rotate(-90deg);
+}
+
+.holdRingTrack {
+  stroke: color-mix(in srgb, var(--btn-ink) 20%, transparent);
+}
+
+.holdRingBar,
+.holdRingIdle {
+  stroke: currentColor;
+  stroke-dasharray: 100;
+  stroke-linecap: round;
+}
+
+.holdRingBar {
+  stroke-dashoffset: calc(100 - var(--p, 0) * 100);
+}
+
+/* at rest the ring charges a little and drains again: this is something you hold */
+.holdRingIdle {
+  opacity: 0.55;
+  stroke-dashoffset: 100;
+  animation: holdCharge 2.4s ease-in-out infinite;
+}
+
+.hold[data-holding] .holdRingIdle,
+.hold[data-done] .holdRingIdle {
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes holdCharge {
+  0%, 30% { stroke-dashoffset: 100; }
+  80% { stroke-dashoffset: 72; }
+  100% { stroke-dashoffset: 100; }
+}
+
+.holdStarSvg {
+  width: 22px;
+  height: 22px;
   fill: currentColor;
   transform: rotate(calc(var(--p, 0) * 180deg)) scale(calc(1 + var(--p, 0) * 0.35));
   transition: transform 0.5s var(--ease-out);
 }
 
-.hold:hover .holdIcon svg {
+.hold:hover .holdStarSvg {
   transform: rotate(45deg) scale(1.1);
 }
 
-.hold[data-holding] .holdIcon svg {
+.hold[data-holding] .holdStarSvg {
   transition: none;
 }
 
@@ -1897,6 +2068,21 @@ button.hold:focus-visible {
     left: 50%;
   }
 
+  /* the split runs across the middle here, so A sits above the star (Ahmed's half) and Z below it (Zenith's) */
+  .seam {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  /* each letter on its own dark tab, like the star, so it reads over whatever sits behind it */
+  .seamA,
+  .seamZ {
+    padding: 4px 5px 4px 7px;
+    background: #15111d;
+    color: #fff;
+    box-shadow: 0 0 0 1px rgba(169, 140, 255, 0.5);
+  }
+
   .tab,
   .rest,
   .restGlow,
@@ -2083,6 +2269,12 @@ button.hold:focus-visible {
 /* ---------------------------------------------------------------- reduced motion */
 
 @media (prefers-reduced-motion: reduce) {
+  .audienceArrow,
+  .holdHandDot,
+  .holdRingIdle {
+    animation: none;
+  }
+
   .stage {
     --dur: 0.01s;
   }

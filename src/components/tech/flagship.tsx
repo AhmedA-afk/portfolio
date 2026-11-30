@@ -9,37 +9,11 @@ import { tick } from "@/lib/sound";
 import { RxBlueprint } from "./rx-art/blueprint";
 import { RxDetails } from "./rx-art/details";
 import { RxDefs } from "./rx-art/defs";
+import { Pipeline } from "./pipeline";
 import t from "./tech.module.css";
 import f from "./flagship.module.css";
 
 // Every line here is from the ReticulOS code and site (research-reticulos.md): nothing estimated.
-
-const PIPE = [
-  {
-    k: "Drop",
-    d: "Notes, PDFs page by page, pictures, audio and video: video in 2-second windows, sound in 6-second ones.",
-  },
-  {
-    k: "Chunk",
-    d: "About 512 tokens per chunk, never splitting a block, overlapping by one.",
-  },
-  {
-    k: "Embed",
-    d: "On the device: EmbeddingGemma, 768 dimensions, 4-bit, through Transformers.js and ONNX.",
-  },
-  {
-    k: "Store",
-    d: "sqlite-vec and FTS5 inside an encrypted SQLCipher database; the key stays in the OS keyring.",
-  },
-  {
-    k: "Rank",
-    d: "Reciprocal-rank fusion of vectors and BM25, plus a recency boost; cut-offs measured on real notes.",
-  },
-  {
-    k: "Cite",
-    d: "Each claim is tagged with the note it came from, like [#1]; tags that don't exist are dropped.",
-  },
-];
 
 const GATES = [
   "Validate",
@@ -238,8 +212,6 @@ function Harness() {
  * the AI inside it as a working pipeline, the agent's harness as something you can poke, and the road so far.
  */
 export function Flagship() {
-  const [hover, setHover] = useState(-1);
-
   return (
     <section
       id="flagship"
@@ -296,7 +268,7 @@ export function Flagship() {
 
       <div className={f.holds}>
         <h3 className={f.h3} data-reveal>
-          What it keeps
+          What it does
         </h3>
         <RxDetails />
       </div>
@@ -305,28 +277,9 @@ export function Flagship() {
       <div className={f.pipeWrap} data-reveal>
         <h3 className={f.h3}>How the AI lives inside</h3>
         <p className={f.p}>
-          Nothing leaves your machine to find your notes. A question moves
-          through six steps before Ret answers, and the answer shows its work.
+          Nothing leaves your computer to find your notes. Six steps, one at a time.
         </p>
-        <ol className={f.pipe}>
-          {PIPE.map((p, i) => (
-            <li
-              key={p.k}
-              data-on={hover === i ? "" : undefined}
-              style={{ "--i": i } as React.CSSProperties}
-              onPointerEnter={() => setHover(i)}
-              onPointerLeave={() => setHover(-1)}
-              tabIndex={0}
-              onFocus={() => setHover(i)}
-              onBlur={() => setHover(-1)}
-            >
-              <span className={f.step}>{String(i + 1).padStart(2, "0")}</span>
-              <span className={f.stepName}>{p.k}</span>
-              <span className={f.stepText}>{p.d}</span>
-            </li>
-          ))}
-          <span className={f.packet} aria-hidden="true" />
-        </ol>
+        <Pipeline />
       </div>
 
       <Harness />

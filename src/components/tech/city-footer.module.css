@@ -61,41 +61,86 @@
   line-height: 1.5;
 }
 
+/* the way across: a card with the other side's portrait, made to be noticed */
 .other {
   position: absolute;
   z-index: 1;
   right: clamp(20px, 4vw, 64px);
   top: clamp(24px, 6vh, 64px);
   display: grid;
-  justify-items: end;
-  gap: 6px;
-  color: var(--ink);
-  text-align: right;
+  grid-template-columns: 92px minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  width: min(400px, calc(100% - 40px));
+  overflow: hidden;
+  background: #120d22;
+  color: #f2eeff;
   text-decoration: none;
+  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+  box-shadow: inset 0 0 0 1.5px rgba(169, 140, 255, 0.55);
+  transition: transform 0.4s var(--ease-out, ease);
+}
+
+.other:hover {
+  transform: translateY(-4px);
+}
+
+.otherPic {
+  grid-row: 1 / 3;
+  background: url("/media/sides/zenith-fill.webp") 30% 30% / cover;
+}
+
+.otherBody {
+  display: grid;
+  gap: 6px;
+  padding: 18px 20px 14px;
 }
 
 .otherKicker {
-  font: 600 11px/1 var(--font-mono), monospace;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted);
+  font: 500 14px/1.3 var(--font-serif), Georgia, serif;
+  font-style: italic;
+  color: #c4b8e6;
 }
 
 .otherName {
-  font: 800 clamp(30px, 3.2vw, 50px)/1 var(--font-mincho, serif), serif;
+  font: 800 clamp(34px, 3.4vw, 52px)/1 var(--font-mincho, serif), serif;
   letter-spacing: -0.02em;
-  color: var(--violet);
+  color: #fff;
 }
 
 .otherWhat {
   font-size: 14px;
-  color: var(--muted);
+  color: #c4b8e6;
 }
 
-.other:hover .otherName {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
+.otherGo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 20px;
+  background: #a98cff;
+  color: #120d22;
+  font: 600 12px/1 var(--font-mono), monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.otherGo svg {
+  width: 24px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  animation: otherNudge 1.6s ease-in-out infinite;
+}
+
+@keyframes otherNudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(6px); }
+}
+
+.other:hover .otherGo {
+  background: #fff;
 }
 
 .row {
@@ -138,21 +183,31 @@
     height: 600px;
   }
 
-  /* on a phone there's no clear sky beside the name, so the way across becomes the sheet's title block: a ruled box
-     in the bottom corner, the way a drawing is titled */
+  /* on a phone the card sits across the bottom of the drawing */
   .other {
     top: auto;
-    right: 0;
-    bottom: 0;
-    justify-items: start;
-    padding: 14px 18px 16px;
-    background: var(--bg);
-    box-shadow: inset 0 0 0 1.5px var(--ink);
-    text-align: left;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+
+  .otherGo {
+    padding: 11px 16px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
   }
 
   .row {
     flex-direction: column;
     padding-bottom: 84px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otherGo svg {
+    animation: none;
   }
 }

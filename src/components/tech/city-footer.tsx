@@ -134,10 +134,20 @@ export function CityFooter({ onLeave }: { onLeave: (href: string) => (e: React.M
             AI engineer in Ahmedabad. Available now, remote or ready to relocate.
           </p>
         </div>
+        {/* the way across, as a card you can't miss: the other side's portrait, its name, and where it goes */}
         <a href="/zenith" onClick={onLeave("/zenith")} className={f.other}>
-          <span className={f.otherKicker}>The other side</span>
-          <span className={f.otherName}>Zenith</span>
-          <span className={f.otherWhat}>Drawings, poems, books, music, games</span>
+          <span className={f.otherPic} aria-hidden="true" />
+          <span className={f.otherBody}>
+            <span className={f.otherKicker}>There&rsquo;s another side to me</span>
+            <span className={f.otherName}>Zenith</span>
+            <span className={f.otherWhat}>Drawings, poems, books, music, games</span>
+          </span>
+          <span className={f.otherGo}>
+            Visit the creative side
+            <svg viewBox="0 0 24 12" aria-hidden="true">
+              <path d="M0 6 H21 M16 1 L22 6 L16 11" />
+            </svg>
+          </span>
         </a>
         <p className={f.sr}>
           A pen-and-ink drawing of a city of towers across a bay, with a maglev line sweeping through it.

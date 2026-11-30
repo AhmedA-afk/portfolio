@@ -29,7 +29,7 @@ export const FAQ: [string, string][] = [
   ],
   [
     "Where did Ahmed Raza Ansari study?",
-    "I have a B.Tech in Computer Science from CHARUSAT (CSPIT), Anand (2022 to 2025, CGPA 9.15), and a diploma in Information Technology from Lukhdhirji Engineering College, Morbi (2019 to 2022, CGPA 9.30).",
+    "I have a B.Tech in Computer Science from CHARUSAT (CSPIT), Anand (2022 to 2025, CGPA 9.15), and a diploma in Information Technology from Lukhdhirji Engineering College (2019 to 2022, CGPA 9.30).",
   ],
   [
     "What is Zenith?",

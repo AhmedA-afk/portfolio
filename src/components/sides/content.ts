@@ -15,6 +15,8 @@ export type Side = {
   /** Zenith's overview ends on a line of what he is up to */
   notes?: string[];
   /** level 3: why pick this side */
+  /** who this side is for, shown at rest so a visitor knows which way to go */
+  audience: string;
   why: string;
   details: { title: string; body: string; meta?: string }[];
   roles: string;
@@ -57,20 +59,12 @@ export const sides: Record<SideId, Side> = {
         ],
       },
     ],
-    why: "Pick this side if you are hiring, building, or curious how I ship AI.",
+    audience: "Hiring or interviewing?",
+    why: "For recruiters and engineers: the AI I build and ship.",
     details: [
-      {
-        title: "ReticulOS",
-        body: "A desktop knowledge app I design, build and ship alone. On Mac, Windows and Linux; latest release 0.13.7.",
-      },
-      {
-        title: "Production AI",
-        body: "Two years at Motadata: RAG over 41 ITSM modules, red-teaming, Text-to-SQL from 50% to 80%.",
-      },
-      {
-        title: "Projects & open source",
-        body: "Relay, Uniblock, LMVersity, and a fix merged upstream in Agno.",
-      },
+      { title: "ReticulOS", body: "the AI workspace I build alone" },
+      { title: "Production AI", body: "two years of RAG, agents, red-teaming" },
+      { title: "Projects", body: "Relay, Uniblock, LMVersity, open source" },
     ],
     roles: "AI engineer · Ahmedabad, India · Open to roles",
     cta: "Meet Ahmed",
@@ -90,11 +84,12 @@ export const sides: Record<SideId, Side> = {
     tagline: "Read. Write. Sketch. Play.",
     overview: "The other half: pencil drawings, poems, and the books, music and games I keep going back to.",
     notes: ["17 drawings", "a poem a day for a month", "61 books"],
-    why: "Pick this side to meet the person behind the code: what I draw, write, read and play.",
+    audience: "Here for the person behind the code?",
+    why: "What I draw, write, read and play.",
     details: [
-      { title: "Drawings", meta: "Kazuha first", body: "Pencil fan art, ranked by me. Kazuha is drawn again, line by line, as you scroll." },
-      { title: "Poems", meta: "@apoetry_aday", body: "A poem a day for a month. Seven of them, in a notebook you turn the pages of." },
-      { title: "Books, music & games", meta: "zenith1g", body: "61 books, twenty playlists, the games I play, and one real chess game, replayed." },
+      { title: "Drawings", meta: "17 in pencil", body: "" },
+      { title: "Poems", meta: "a month of them", body: "" },
+      { title: "Books, music & games", meta: "what I go back to", body: "" },
     ],
     roles: "Strategist · Dreamer · Problem solver",
     cta: "Meet Zenith",

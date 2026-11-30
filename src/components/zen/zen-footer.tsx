@@ -157,10 +157,20 @@ export function ZenFooter({ onLeave }: { onLeave: (href: string) => (e: React.Mo
             ))}
           </ul>
         </div>
+        {/* the way across, as a card you can't miss: the other side's portrait, its name, and where it goes */}
         <a href="/ahmed" className={f.other} onClick={onLeave("/ahmed")}>
-          <span className={f.otherKicker}>The other side</span>
-          <span className={f.otherName}>Ahmed</span>
-          <span className={f.otherWhat}>The AI engineer</span>
+          <span className={f.otherPic} aria-hidden="true" />
+          <span className={f.otherBody}>
+            <span className={f.otherKicker}>There&rsquo;s another side to me</span>
+            <span className={f.otherName}>Ahmed</span>
+            <span className={f.otherWhat}>The AI engineer: ReticulOS, agents, production AI</span>
+          </span>
+          <span className={f.otherGo}>
+            Visit the technical side
+            <svg viewBox="0 0 24 12" aria-hidden="true">
+              <path d="M0 6 H21 M16 1 L22 6 L16 11" />
+            </svg>
+          </span>
         </a>
         <p className={f.small}>
           <span>© 2026 Ahmed Raza Ansari</span>

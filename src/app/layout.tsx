@@ -125,7 +125,7 @@ const jsonLd = {
         },
         {
           "@type": "CollegeOrUniversity",
-          name: "Lukhdhirji Engineering College, Morbi",
+          name: "Lukhdhirji Engineering College",
         },
       ],
       knowsAbout: [

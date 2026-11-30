@@ -211,6 +211,50 @@
   color: var(--violet);
 }
 
+/* the way home, said plainly next to the name */
+.markHome {
+  display: inline-flex;
+  align-self: center;
+  align-items: center;
+  gap: 7px;
+  margin-left: 6px;
+  padding: 5px 10px 5px 8px;
+  box-shadow: inset 0 0 0 1px rgba(21, 17, 29, 0.22);
+  font-family: var(--font-mono), monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    box-shadow 0.25s;
+}
+
+.markHome svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.markHomeHalf {
+  fill: var(--violet);
+  stroke: none;
+}
+
+.mark:hover .markHome,
+.mark:focus-visible .markHome {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: none;
+}
+
+.markHomeText::before {
+  content: "← ";
+}
+
 .caret {
   display: inline-block;
   width: 0.62em;
@@ -534,21 +578,107 @@
   grid-column: 1;
   grid-row: 3;
   display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 22px 4vw;
+}
+
+.heroIntro {
+  display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 16px;
+  animation: rise 0.9s var(--ease-out) 0.95s both;
 }
 
-.heroFoot > * {
-  animation: rise 0.9s var(--ease-out) both;
+/* the flagship, the first thing to arrive: a dark plate that leads down to it */
+.flagCard {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 16px;
+  row-gap: 12px;
+  width: min(440px, 100%);
+  padding: 18px 20px 16px;
+  background: var(--ink);
+  color: #fff;
+  text-decoration: none;
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+  box-shadow: inset 3px 0 0 var(--violet);
+  animation: flagIn 1s var(--ease-out) 0.3s both;
+  transition: transform 0.4s var(--ease-out);
 }
 
-.heroFoot > :nth-child(1) {
-  animation-delay: 0.95s;
+@keyframes flagIn {
+  from { opacity: 0; transform: translateY(24px); clip-path: polygon(0 0, 0 0, 0 100%, 0 100%, 0 100%, 0 100%); }
 }
 
-.heroFoot > :nth-child(2) {
-  animation-delay: 1.05s;
+.flagCard:hover {
+  transform: translateY(-3px);
+}
+
+.flagMark {
+  grid-row: 1 / 3;
+  width: 44px;
+  height: 44px;
+}
+
+.flagText {
+  display: grid;
+  gap: 4px;
+}
+
+.flagKicker {
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #b6a6ff;
+}
+
+.flagName {
+  color: #fff;
+  font-size: clamp(24px, 2.1vw, 32px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.flagLine {
+  font-size: 14px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.flagGo {
+  grid-column: 2;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  padding: 7px 12px;
+  background: var(--violet);
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.flagGo svg {
+  width: 10px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  animation: flagDown 1.6s var(--ease-out) infinite;
+}
+
+@keyframes flagDown {
+  0%, 100% { transform: translateY(-1px); }
+  50% { transform: translateY(3px); }
 }
 
 .about {
@@ -922,8 +1052,9 @@
   --y: var(--learn-y);
 }
 
+/* every stop on the one line now (the build lane no longer branches off) */
 .onBuild {
-  --y: var(--build-y);
+  --y: var(--learn-y);
 }
 
 /* the commit */
@@ -954,7 +1085,6 @@
 
 .stop[data-tag="Next"] .node {
   border: 2px dashed var(--violet);
-  animation: spin 6s linear infinite;
 }
 
 @keyframes spin {
@@ -1391,6 +1521,16 @@
 
 }
 
+@media (max-width: 760px) {
+  .markHomeText {
+    display: none;
+  }
+
+  .markHome {
+    padding: 5px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .top,
   .lineMask:hover,
@@ -1399,6 +1539,7 @@
   .line,
   .heroChip,
   .heroFoot > *,
+  .flagGo svg,
   .cue,
   .caret,
   .stop[data-tag="Next"] .node,

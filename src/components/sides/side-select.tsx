@@ -212,7 +212,7 @@ export function SideSelect() {
           ? `entering ${sides[chosen].side.toLowerCase()}`
           : focusSide
             ? `› ${sides[focusSide].side.toLowerCase()}`
-            : "two sides · choose one"}
+            : "two sides of me · pick one to enter"}
       </p>
 
       {(["ahmed", "zenith"] as SideId[]).map((id) => (
@@ -315,7 +315,7 @@ function Panel({
   const cta = (
     <HoldButton
       label={d.cta}
-      micro={`Hold to enter · ${d.index.toLowerCase()}`}
+      micro="Press and hold to enter"
       tone={isTech ? "tech" : "art"}
       disabled={chosen}
       onComplete={onChoose}
@@ -414,6 +414,13 @@ function Panel({
               </h2>
             )}
             <p className={s.tagline}>{d.tagline}</p>
+            {/* at rest, who this side is for: so a visitor knows at a glance which way to go */}
+            <p className={s.audience}>
+              {d.audience} <span className={s.audienceGo}>Start here</span>
+              <svg className={s.audienceArrow} viewBox="0 0 24 12" aria-hidden="true">
+                <path d="M0 6 H21 M16 1 L22 6 L16 11" />
+              </svg>
+            </p>
           </div>
 
           <div className={s.spacer} />
@@ -472,7 +479,6 @@ function Panel({
                       </li>
                     ))}
                   </ul>
-                  <p className={s.roles}>{d.roles}</p>
                   {cta}
                 </>
               ) : (
@@ -493,11 +499,10 @@ function Panel({
                             <span className={s.leader} aria-hidden="true" />
                             <span className={s.entryMeta}>{x.meta}</span>
                           </span>{" "}
-                          <span className={s.entryBody}>{x.body}</span>
+                          {x.body && <span className={s.entryBody}>{x.body}</span>}
                         </li>
                       ))}
                     </ol>
-                    <p className={s.roles}>{d.roles}</p>
                   </div>
                   {cta}
                 </>

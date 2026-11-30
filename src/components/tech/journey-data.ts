@@ -28,16 +28,13 @@ export const journeyIntro = {
   status: "Available now · remote or relocation",
 };
 
-/** where the build lane branches off, and where the learn lane merges back into it */
-export const branchAt = "trionic";
-export const mergeAt = "motadata";
 
 export const stops: Stop[] = [
   {
     id: "diploma",
     year: 2019,
     when: "2019 — 2022",
-    where: "Morbi",
+    where: "Gujarat",
     lane: "learn",
     tag: "Learn",
     title: "Diploma in Information Technology",
@@ -47,7 +44,7 @@ export const stops: Stop[] = [
       ["9.30", "CGPA"],
       ["3", "years"],
     ],
-    logos: ["lec-morbi"],
+    logos: ["lec"],
     detail: {
       points: [
         "Diploma in Information Technology, 2019 to 2022, CGPA 9.30.",

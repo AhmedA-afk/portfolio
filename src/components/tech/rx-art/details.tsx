@@ -6,231 +6,320 @@ import { chars, useLoop } from "./use-loop";
 import a from "./rx-art.module.css";
 
 /**
- * What ReticulOS keeps, as detail drawings: each a small, looping engineering drawing of one thing it does, framed and
- * lettered like the detail views on a drawing sheet. Without motion each shows its finished state.
+ * What ReticulOS does, as drawings: each a small, looping engineering drawing of one of its biggest features (checked
+ * against RETICULOS-FEATURES.md). Without motion each shows its finished state.
  */
 
 const type = (tl: gsap.core.Timeline, el: Element, at?: string | number, each = 0.045) =>
   tl.to(el.querySelectorAll("tspan"), { opacity: 1, duration: 0.01, stagger: each, ease: "none" }, at);
 
-// ------------------------------------------------------------------ A. notes that tidy themselves
 
-function NotesArt() {
+// ------------------------------------------------------------------ Ret Agent: it works your browser for you
+
+const STEPS = ["Open the booking page", "Fill in the traveller", "Pick the 9:40 train", "Pay: waits for you"];
+
+function AgentArt() {
   const root = useRef<SVGSVGElement>(null);
   useLoop(root, (tl, q) => {
-    const raw = q("[data-raw]")[0];
-    const done = q("[data-done]")[0];
-    const rows = q("[data-row]");
-    const tick = q("[data-tick]")[0] as SVGPathElement;
-    const strike = q("[data-strike]")[0] as SVGPathElement;
-    const faded = q("[data-faded]")[0] as SVGTextElement;
-    // the strike-through is fitted to the word each time round, once its font has loaded and at whatever size it's set
-    const fit = () => {
-      const w = faded.getBBox();
-      strike.setAttribute("d", `M${w.x - 2} ${w.y + w.height * 0.58} H${w.x + w.width + 2}`);
-    };
-    const tl1 = tick.getTotalLength();
-    tl.call(fit, [], 0)
-      .set(raw, { autoAlpha: 1 }, 0)
-      .set(raw.querySelectorAll("tspan"), { opacity: 0 }, 0)
-      .set(done, { autoAlpha: 0 }, 0)
-      .set(rows, { autoAlpha: 0, x: -8 }, 0)
-      .set(tick, { strokeDasharray: tl1, strokeDashoffset: tl1 }, 0)
-      .set(strike, { strokeDasharray: 1, strokeDashoffset: 1 }, 0)
-      .set(q("[data-faded]"), { opacity: 1 }, 0);
-    type(tl, raw, 0.5, 0.07);
-    tl.to(raw, { autoAlpha: 0, duration: 0.2 }, "+=0.35")
-      .fromTo(done, { autoAlpha: 0, x: 6 }, { autoAlpha: 1, x: 0, duration: 0.35 }, "<")
-      .to(rows, { autoAlpha: 1, x: 0, duration: 0.35, stagger: 0.3 }, "+=0.2")
-      .to(tick, { strokeDashoffset: 0, duration: 0.3, ease: "power2.inOut" }, "+=0.5")
-      .to(strike, { strokeDashoffset: 0, duration: 0.35, ease: "power2.inOut" }, "<0.1")
-      .to(q("[data-faded]"), { opacity: 0.45, duration: 0.3 }, "<")
-      .to({}, { duration: 1.6 });
+    const cur = q("[data-cur]")[0];
+    const checks = q("[data-check]");
+    const rows = q("[data-step]");
+    const fields = q("[data-field] tspan");
+    const pick = q("[data-pick]")[0];
+    const card = q("[data-card]")[0];
+    tl.set(cur, { x: 300, y: 70 }, 0)
+      .set(checks, { autoAlpha: 0 }, 0)
+      .set(rows, { opacity: 0.4 }, 0)
+      .set(fields, { opacity: 0 }, 0)
+      .set(pick, { autoAlpha: 0 }, 0)
+      .set(card, { autoAlpha: 0, y: 10 }, 0)
+      // 1. the page opens
+      .to(rows[0], { opacity: 1, duration: 0.2 }, 0.4)
+      .to(checks[0], { autoAlpha: 1, duration: 0.2 }, 0.9)
+      // 2. its own cursor goes to the name field and types
+      .to(rows[1], { opacity: 1, duration: 0.2 }, 1.0)
+      .to(cur, { x: 230, y: 96, duration: 0.6, ease: "power2.inOut" }, 1.0)
+      .to(fields, { opacity: 1, duration: 0.01, stagger: 0.05, ease: "none" }, 1.7)
+      .to(checks[1], { autoAlpha: 1, duration: 0.2 }, "+=0.15")
+      // 3. it picks the train
+      .to(rows[2], { opacity: 1, duration: 0.2 })
+      .to(cur, { x: 360, y: 156, duration: 0.6, ease: "power2.inOut" }, "<")
+      .to(pick, { autoAlpha: 1, duration: 0.2 }, "+=0.05")
+      .to(checks[2], { autoAlpha: 1, duration: 0.2 }, "+=0.2")
+      // 4. paying can't be undone: it stops and asks
+      .to(rows[3], { opacity: 1, duration: 0.2 })
+      .to(cur, { x: 392, y: 214, duration: 0.5, ease: "power2.inOut" }, "<")
+      .to(card, { autoAlpha: 1, y: 0, duration: 0.4 }, "+=0.15")
+      .to({}, { duration: 2.2 });
   });
   return (
     <svg ref={root} viewBox="0 0 480 300" className={a.detailArt} aria-hidden="true">
-      <rect x="70" y="26" width="340" height="250" rx="6" className={`${a.ln} ${a.card}`} />
-      <path d="M70 92 H410" className={`${a.ln} ${a.thin} ${a.faint}`} />
-      <text x="96" y="70" className={a.noteHead}>
-        Packing list
+      {/* its live checklist */}
+      <text x="14" y="40" className={a.label}>
+        Task
       </text>
-      {/* typed as plain text… */}
-      <text data-raw x="96" y="128" className={a.mono} opacity="0">
-        {chars("[ ] Passport")}
+      {STEPS.map((st, i) => (
+        <g key={st} data-step>
+          <rect x="14" y={54 + i * 34} width="14" height="14" rx="3" className={`${a.ln} ${a.thin}`} />
+          <path data-check d={`M17 ${61 + i * 34} l3.5 3.5 l5.5 -7`} className={a.tick} />
+          <text x="36" y={66 + i * 34} className={a.cardMeta}>
+            {st}
+          </text>
+        </g>
+      ))}
+      {/* the browser it works in */}
+      <rect x="170" y="26" width="296" height="248" rx="6" className={`${a.ln} ${a.card}`} />
+      <path d="M170 48 H466" className={a.ln} />
+      <rect x="206" y="32" width="200" height="10" rx="5" className={`${a.ln} ${a.thin}`} />
+      <text x="186" y="80" className={a.pageHead}>
+        Traveller
       </text>
-      {/* …and tidied into a to-do */}
-      <g data-done>
-        <rect x="96" y="114" width="16" height="16" rx="3" className={a.ln} />
-        <path data-tick d="M99 122 L103.5 126.5 L110 117.5" className={a.tick} />
-        <text data-faded x="124" y="128" className={a.noteText}>
-          Passport
-        </text>
-        <path data-strike pathLength={1} style={{ strokeLinecap: "butt" }} d="M122 123 H192" className={`${a.ln} ${a.thin}`} />
-      </g>
-      {["Rail pass", "Warm jacket"].map((t, i) => (
-        <g key={t} data-row>
-          <rect x="96" y={152 + i * 38} width="16" height="16" rx="3" className={a.ln} />
-          <text x="124" y={166 + i * 38} className={a.noteText}>
+      <rect x="186" y="88" width="190" height="22" rx="3" className={`${a.ln} ${a.thin}`} />
+      <text data-field x="194" y="103" className={a.cardMeta}>
+        {chars("Ahmed Raza Ansari")}
+      </text>
+      <text x="186" y="140" className={a.pageHead}>
+        Train
+      </text>
+      {["7:15", "9:40", "13:05"].map((t, i) => (
+        <g key={t}>
+          <rect x={186 + i * 94} y="148" width="86" height="24" rx="3" className={`${a.ln} ${a.thin}`} />
+          <text x={198 + i * 94} y="164" className={a.cardMeta}>
             {t}
           </text>
         </g>
       ))}
-      <text x="70" y="294" className={a.figure}>
-        [ ] becomes a to-do as you type
+      <rect data-pick x="280" y="148" width="86" height="24" rx="3" className={a.found} />
+      <rect x="350" y="198" width="100" height="30" rx="4" className={a.inkFill} />
+      <text x="400" y="218" textAnchor="middle" className={a.chipText}>
+        Pay
       </text>
+      {/* the approval card: anything it can't undo waits for you */}
+      <g data-card>
+        <rect x="190" y="182" width="150" height="80" rx="6" className={`${a.ln} ${a.card}`} />
+        <text x="202" y="202" className={a.cardTitle}>
+          Pay for the ticket?
+        </text>
+        <text x="202" y="218" className={a.cardMeta}>
+          Can&rsquo;t be undone.
+        </text>
+        <rect x="202" y="228" width="72" height="22" rx="4" className={a.vioFill} />
+        <text x="238" y="243" textAnchor="middle" className={a.chipText}>
+          Approve once
+        </text>
+        <text x="300" y="243" textAnchor="middle" className={a.cardMeta}>
+          Reject
+        </text>
+      </g>
+      {/* its own cursor: it never moves yours */}
+      <g data-cur transform="translate(392 214)">
+        <path d="M0 0 L0 17 L5 12.5 L8.5 20 L11.5 18.5 L8 11.5 L14 11 Z" className={a.vioFill} />
+        <rect x="14" y="16" width="26" height="14" rx="3" className={a.vioFill} />
+        <text x="27" y="26" textAnchor="middle" className={a.chipText}>
+          Ret
+        </text>
+      </g>
     </svg>
   );
 }
 
-// ------------------------------------------------------------------ B. a collection for each part of life
+// ------------------------------------------------------------------ form fill: from what it already knows
 
-const BINS = ["Trip", "Thesis", "Home"];
-const ITEMS: { bin: number; kind: string }[] = [
-  { bin: 0, kind: "ticket" },
-  { bin: 1, kind: "notes" },
-  { bin: 2, kind: "swatch" },
-  { bin: 0, kind: "photo" },
+const FIELDS: [string, string, boolean][] = [
+  ["Full name", "Ahmed Raza Ansari", true],
+  ["City", "Ahmedabad", true],
+  ["Job title", "AI engineer", true],
+  ["Password", "never touched", false],
 ];
 
-function ItemGlyph({ kind }: { kind: string }) {
-  if (kind === "ticket")
-    return <path d="M-20 -8 H20 V-3 a4 4 0 0 0 0 8 V8 H-20 V3 a4 4 0 0 0 0 -8 Z M-8 -8 V8" className={`${a.ln} ${a.thin}`} />;
-  if (kind === "notes") return <path d="M-14 -7 H14 M-14 -1 H14 M-14 5 H6" className={`${a.ln} ${a.thin}`} />;
-  if (kind === "swatch")
-    return (
-      <g>
-        <rect x="-18" y="-8" width="10" height="16" className={a.inkFill} />
-        <rect x="-5" y="-8" width="10" height="16" className={`${a.ln} ${a.thin} ${a.hatch}`} />
-        <rect x="8" y="-8" width="10" height="16" className={a.vioFill} />
-      </g>
-    );
-  return <path d="M-16 8 L-6 -4 L2 4 L7 -1 L16 8 M10 -6 a2.5 2.5 0 1 0 0.1 0" className={`${a.ln} ${a.thin}`} />;
-}
-
-function SortArt() {
+function FormArt() {
   const root = useRef<SVGSVGElement>(null);
-  const binX = (b: number) => 96 + b * 144;
-  const dest = (i: number) => {
-    const b = ITEMS[i].bin;
-    const k = ITEMS.slice(0, i).filter((x) => x.bin === b).length;
-    return { x: binX(b), y: 214 - k * 22 };
-  };
   useLoop(root, (tl, q) => {
-    const items = q("[data-item]");
-    const bins = q("[data-bin]");
-    const names = q("[data-name]");
-    const open = (b: number) => () => bins.forEach((el, k) => (k === b ? el.setAttribute("data-on", "") : el.removeAttribute("data-on")));
-    tl.set(items, { autoAlpha: 0, x: 240, y: 104 }, 0).set(names, { autoAlpha: 0 }, 0).call(open(-1), [], 0);
-    items.forEach((it, i) => {
-      const b = ITEMS[i].bin;
-      const d = dest(i);
-      // switch to the collection it belongs in, then save: it goes into the one that's open
-      if (i === 0 || ITEMS[i - 1].bin !== b) {
-        tl.to(names, { autoAlpha: 0, duration: 0.15 }, i === 0 ? 0.4 : "+=0.4")
-          .to(names[b], { autoAlpha: 1, duration: 0.2 })
-          .call(open(b));
-      } else tl.to({}, { duration: 0.4 });
-      tl.to(it, { autoAlpha: 1, duration: 0.25 }, "+=0.35")
-        .to(it, { x: d.x, duration: 0.7, ease: "power2.inOut" }, "+=0.2")
-        .to(it, { y: d.y, duration: 0.7, ease: "back.in(1.1)" }, "<");
+    const lines = q("[data-flow]") as SVGPathElement[];
+    const vals = q("[data-val]");
+    const tags = q("[data-src]");
+    const skip = q("[data-skip]")[0];
+    tl.set(lines, { strokeDasharray: 1, strokeDashoffset: 1 }, 0)
+      .set(vals, { autoAlpha: 0 }, 0)
+      .set(tags, { autoAlpha: 0, scale: 0.6, transformOrigin: "50% 50%" }, 0)
+      .set(skip, { autoAlpha: 0 }, 0);
+    vals.forEach((v, i) => {
+      tl.to(lines[i], { strokeDashoffset: 0, duration: 0.5, ease: "power2.inOut" }, 0.5 + i * 0.5)
+        .to(v, { autoAlpha: 1, duration: 0.3 }, ">-0.1")
+        .to(tags[i], { autoAlpha: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, "<");
     });
-    tl.to({}, { duration: 1.4 });
+    tl.to(skip, { autoAlpha: 1, duration: 0.3 }, "+=0.2").to({}, { duration: 2.4 });
   });
   return (
     <svg ref={root} viewBox="0 0 480 300" className={a.detailArt} aria-hidden="true">
-      {/* the collection picker */}
-      <rect x="170" y="26" width="140" height="34" rx="6" className={`${a.ln} ${a.card}`} />
-      {BINS.map((name, b) => (
-        <text key={name} data-name={b} x="186" y="48" className={a.cardTitle} opacity={b === 0 ? 1 : 0}>
-          {name}
+      {/* what it knows: a note you saved */}
+      <rect x="14" y="40" width="140" height="150" rx="6" className={`${a.ln} ${a.card}`} />
+      <text x="26" y="62" className={a.pageHead}>
+        About me
+      </text>
+      {["Ahmed Raza Ansari", "Ahmedabad", "AI engineer"].map((t, i) => (
+        <text key={t} x="26" y={92 + i * 30} className={a.cardMeta}>
+          {t}
         </text>
       ))}
-      <path d="M288 40 L293 45 L298 40" className={`${a.ln} ${a.thin}`} />
-      <text x="240" y="16" textAnchor="middle" className={a.figure}>
-        Open collection
-      </text>
-      {BINS.map((name, b) => (
-        <g key={name} data-bin={b} className={a.bin} data-on={b === 0 ? "" : undefined}>
-          <path d={`M${binX(b) - 56} 160 V236 H${binX(b) + 56} V160`} className={a.ln} />
-          <path d={`M${binX(b) - 56} 236 l10 10 H${binX(b) + 66} l-10 -10 M${binX(b) + 56} 160 l10 10 V246`} className={`${a.ln} ${a.thin}`} />
-          <text x={binX(b)} y="270" textAnchor="middle" className={a.label}>
-            {name}
+      {/* the form on a web page */}
+      <rect x="220" y="24" width="246" height="236" rx="6" className={`${a.ln} ${a.card}`} />
+      {FIELDS.map(([label, value, ok], i) => (
+        <g key={label}>
+          <text x="236" y={52 + i * 50} className={a.figure}>
+            {label}
           </text>
+          <rect x="236" y={58 + i * 50} width="214" height="24" rx="3" className={`${a.ln} ${a.thin}`} />
+          {ok ? (
+            <>
+              <path data-flow d={`M154 ${88 + i * 30} C 190 ${88 + i * 30}, 200 ${70 + i * 50}, 236 ${70 + i * 50}`} className={a.cite} pathLength={1} />
+              <text data-val x="246" y={74 + i * 50} className={a.cardTitle}>
+                {value}
+              </text>
+              <g data-src>
+                <rect x="414" y={63 + i * 50} width="28" height="14" rx="3" className={a.vioFill} />
+                <text x="428" y={73.5 + i * 50} textAnchor="middle" className={a.chipText}>
+                  #1
+                </text>
+              </g>
+            </>
+          ) : (
+            <text data-skip x="246" y={74 + i * 50} className={a.figure}>
+              {value}
+            </text>
+          )}
         </g>
       ))}
-      {ITEMS.map((it, i) => {
-        const d = dest(i);
-        return (
-          <g key={i} data-item transform={`translate(${d.x} ${d.y})`}>
-            <rect x="-28" y="-14" width="56" height="28" rx="4" className={`${a.ln} ${a.card}`} />
-            <ItemGlyph kind={it.kind} />
-          </g>
-        );
-      })}
-      <text x="240" y="294" textAnchor="middle" className={a.figure}>
-        Saved into the collection that&rsquo;s open
+      <text x="14" y="214" className={a.figure}>
+        Only what&rsquo;s word for word
+      </text>
+      <text x="14" y="230" className={a.figure}>
+        in your notes, with its source.
+      </text>
+      <text x="14" y="252" className={a.figure}>
+        Never guessed.
       </text>
     </svg>
   );
 }
 
-// ------------------------------------------------------------------ C. PDFs, page by page
+// ------------------------------------------------------------------ search by meaning: a photo, a page, a moment
 
-function PdfArt() {
+function SearchArt() {
   const root = useRef<SVGSVGElement>(null);
   useLoop(root, (tl, q) => {
     const qt = q("[data-q]")[0];
-    const page = q("[data-page]")[0];
-    const mark = q("[data-mark]")[0];
-    const tag = q("[data-tag]")[0];
-    tl.set(qt.querySelectorAll("tspan"), { opacity: 0 }, 0)
-      .set(page, { x: 0, y: 0, scale: 1, transformOrigin: "50% 50%" }, 0)
-      .set(mark, { scaleX: 0, transformOrigin: "0% 50%" }, 0)
-      .set(tag, { autoAlpha: 0 }, 0);
-    type(tl, qt, 0.4, 0.06);
-    tl.to(page, { x: 168, y: -6, scale: 1.08, duration: 0.8, ease: "power3.inOut" }, "+=0.3")
-      .to(mark, { scaleX: 1, duration: 0.45, ease: "power2.out" }, "-=0.1")
-      .to(tag, { autoAlpha: 1, duration: 0.3 }, "<")
-      .to({}, { duration: 1.8 });
+    const res = q("[data-res]");
+    tl.set(qt.querySelectorAll("tspan"), { opacity: 0 }, 0).set(res, { autoAlpha: 0, x: -8 }, 0);
+    tl.to(qt.querySelectorAll("tspan"), { opacity: 1, duration: 0.01, stagger: 0.045, ease: "none" }, 0.4)
+      .to(res, { autoAlpha: 1, x: 0, duration: 0.35, stagger: 0.2 }, "+=0.25")
+      .to({}, { duration: 2.2 });
   });
-  const lines = (x: number, y: number) => (
-    <path d={`M${x + 14} ${y + 30} H${x + 116} M${x + 14} ${y + 44} H${x + 120} M${x + 14} ${y + 58} H${x + 100}`} className={`${a.ln} ${a.thin} ${a.faint}`} />
-  );
+  const RES: [string, string, string][] = [
+    ["photo", "IMG_2041", "Picture · matched by what’s in it"],
+    ["pdf", "Hotel bill.pdf", "Page 3 · the line about the deposit"],
+    ["sound", "Call with the hotel", "Matched at 4:12–4:18"],
+  ];
   return (
     <svg ref={root} viewBox="0 0 480 300" className={a.detailArt} aria-hidden="true">
-      <rect x="60" y="20" width="360" height="36" rx="6" className={`${a.ln} ${a.card}`} />
-      <circle cx="80" cy="38" r="6" className={`${a.ln} ${a.thin}`} />
-      <path d="M84.5 42.5 L89 47" className={`${a.ln} ${a.thin}`} />
-      <text data-q x="98" y="43" className={a.question}>
-        {chars("When is rent due?")}
+      <rect x="40" y="22" width="400" height="38" rx="6" className={`${a.ln} ${a.card}`} />
+      <circle cx="60" cy="41" r="6" className={`${a.ln} ${a.thin}`} />
+      <path d="M64.5 45.5 L69 50" className={`${a.ln} ${a.thin}`} />
+      <text data-q x="78" y="46" className={a.question}>
+        {chars("the deposit from the Kyoto hotel")}
       </text>
-      {[3, 2, 1].map((k) => (
-        <g key={k} transform={`translate(${70 + k * 12} ${78 + k * 10})`}>
-          <rect x="0" y="0" width="136" height="176" className={`${a.ln} ${a.card}`} />
-          {lines(0, 0)}
-          <text x="10" y="166" className={a.figure}>
-            Page {k}
+      <text x="40" y="86" className={a.label}>
+        By meaning
+      </text>
+      {RES.map(([kind, title, meta], i) => (
+        <g key={title} data-res>
+          <rect x="40" y={98 + i * 62} width="400" height="52" rx="6" className={`${a.ln} ${a.card}`} />
+          <rect x="52" y={108 + i * 62} width="40" height="32" rx="3" className={`${a.ln} ${a.thin}`} />
+          {kind === "photo" && (
+            <path d={`M55 ${136 + i * 62} L67 ${122 + i * 62} L75 ${130 + i * 62} L80 ${125 + i * 62} L89 ${136 + i * 62}`} className={`${a.ln} ${a.thin}`} />
+          )}
+          {kind === "pdf" && <path d={`M58 ${117 + i * 62} H86 M58 ${123 + i * 62} H86 M58 ${129 + i * 62} H78`} className={`${a.ln} ${a.thin}`} />}
+          {kind === "sound" && (
+            <path d={`M58 ${124 + i * 62} V${124 + i * 62} M63 ${118 + i * 62} V${130 + i * 62} M68 ${114 + i * 62} V${134 + i * 62} M73 ${119 + i * 62} V${129 + i * 62} M78 ${116 + i * 62} V${132 + i * 62} M83 ${121 + i * 62} V${127 + i * 62}`} className={`${a.ln} ${a.thin}`} />
+          )}
+          <text x="106" y={121 + i * 62} className={a.cardTitle}>
+            {title}
+          </text>
+          <text x="106" y={139 + i * 62} className={kind === "sound" ? a.labelVio : a.cardMeta}>
+            {meta}
           </text>
         </g>
       ))}
-      <g data-page transform="translate(168 -6) scale(1.08)">
-        <g transform="translate(70 78)">
-          <rect x="0" y="0" width="136" height="176" className={`${a.ln} ${a.card}`} />
-          <text x="12" y="22" className={a.pageHead}>
-            Rent and deposit
+      <text x="440" y="292" textAnchor="end" className={a.figure}>
+        On your computer, offline
+      </text>
+    </svg>
+  );
+}
+
+// ------------------------------------------------------------------ plugs into your other AI tools (MCP)
+
+const APPS = ["Claude Code", "Cursor", "Claude Desktop"];
+
+function McpArt() {
+  const root = useRef<SVGSVGElement>(null);
+  useLoop(root, (tl, q) => {
+    const links = q("[data-link]") as SVGPathElement[];
+    const pulses = q("[data-pulse]");
+    const ask = q("[data-ask]")[0];
+    tl.set(links, { strokeDasharray: 1, strokeDashoffset: 1 }, 0)
+      .set(pulses, { autoAlpha: 0 }, 0)
+      .set(ask, { autoAlpha: 0, y: 8 }, 0)
+      .to(links, { strokeDashoffset: 0, duration: 0.6, stagger: 0.15, ease: "power2.inOut" }, 0.3);
+    pulses.forEach((pl, i) => {
+      tl.fromTo(
+        pl,
+        { autoAlpha: 1, attr: { cx: 150, cy: 70 + i * 70 } },
+        { attr: { cx: 300, cy: 150 }, duration: 0.7, ease: "power1.in" },
+        1.1 + i * 0.35,
+      ).to(pl, { autoAlpha: 0, duration: 0.15 });
+    });
+    tl.to(ask, { autoAlpha: 1, y: 0, duration: 0.4 }, "+=0.2").to({}, { duration: 2.2 });
+  });
+  return (
+    <svg ref={root} viewBox="0 0 480 300" className={a.detailArt} aria-hidden="true">
+      {APPS.map((app, i) => (
+        <g key={app}>
+          <rect x="14" y={50 + i * 70} width="136" height="40" rx="6" className={`${a.ln} ${a.card}`} />
+          <path d={`M26 ${64 + i * 70} l6 6 l-6 6 M36 ${78 + i * 70} H44`} className={`${a.ln} ${a.thin}`} />
+          <text x="54" y={75 + i * 70} className={a.cardTitle}>
+            {app}
           </text>
-          <rect data-mark x="11" y="66" width="114" height="12" className={a.mark} />
-          <path d="M14 40 H118 M14 54 H120 M14 72 H116 M14 86 H104 M14 100 H118 M14 114 H90" className={`${a.ln} ${a.thin} ${a.faint}`} />
-          <text data-tag x="12" y="166" className={a.label}>
-            Page 4
-          </text>
+          <path data-link d={`M150 ${70 + i * 70} C 220 ${70 + i * 70}, 240 150, 300 150`} className={a.cite} pathLength={1} />
+          <circle data-pulse cx="150" cy={70 + i * 70} r="4" className={a.vioFill} />
         </g>
+      ))}
+      {/* your notes, in ReticulOS */}
+      <rect x="300" y="104" width="160" height="92" rx="6" className={`${a.ln} ${a.windowFill}`} />
+      <image href="/logos/reticulos.svg" x="312" y="114" width="20" height="20" />
+      <text x="338" y="129" className={a.cardTitle}>
+        Your notes
+      </text>
+      <path d="M312 146 H446 M312 158 H432 M312 170 H440 M312 182 H420" className={`${a.ln} ${a.thin} ${a.faint}`} />
+      {/* a change asks you first */}
+      <g data-ask>
+        <rect x="244" y="210" width="222" height="70" rx="6" className={`${a.ln} ${a.card}`} />
+        <text x="256" y="232" className={a.cardTitle}>
+          Cursor wants to edit a note
+        </text>
+        <rect x="256" y="244" width="58" height="22" rx="4" className={a.vioFill} />
+        <text x="285" y="259" textAnchor="middle" className={a.chipText}>
+          Allow
+        </text>
+        <text x="342" y="259" textAnchor="middle" className={a.cardMeta}>
+          Deny
+        </text>
       </g>
     </svg>
   );
 }
 
-// ------------------------------------------------------------------ D. recordings you can search
+// ------------------------------------------------------------------ recordings you can search
 
 const BARS = Array.from({ length: 46 }, (_, k) => 6 + Math.round(Math.abs(Math.sin(k * 0.9) * 26) + ((k * 7) % 9)));
 
@@ -351,84 +440,56 @@ function VaultArt() {
   );
 }
 
-// ------------------------------------------------------------------ F. search that works offline
-
-function OfflineArt() {
-  const root = useRef<SVGSVGElement>(null);
-  useLoop(root, (tl, q) => {
-    const slash = q("[data-slash]")[0] as SVGPathElement;
-    const len = slash.getTotalLength();
-    const qt = q("[data-q]")[0];
-    const res = q("[data-res]");
-    tl.set(slash, { strokeDasharray: len, strokeDashoffset: len }, 0)
-      .set(q("[data-arc]"), { opacity: 1 }, 0)
-      .set(qt.querySelectorAll("tspan"), { opacity: 0 }, 0)
-      .set(res, { autoAlpha: 0, y: 6 }, 0)
-      .to(q("[data-arc]"), { opacity: 0.25, duration: 0.3, stagger: 0.1 }, 0.4)
-      .to(slash, { strokeDashoffset: 0, duration: 0.35, ease: "power2.inOut" }, "-=0.1");
-    type(tl, qt, "+=0.3", 0.06);
-    tl.to(res, { autoAlpha: 1, y: 0, duration: 0.35, stagger: 0.15 }, "+=0.2").to({}, { duration: 1.8 });
-  });
-  return (
-    <svg ref={root} viewBox="0 0 480 300" className={a.detailArt} aria-hidden="true">
-      {/* the network, switched off */}
-      <g transform="translate(70 58)">
-        <path data-arc d="M-26 -6 a37 37 0 0 1 52 0" className={a.ln} />
-        <path data-arc d="M-17 3 a24 24 0 0 1 34 0" className={a.ln} />
-        <path data-arc d="M-8 12 a11 11 0 0 1 16 0" className={a.ln} />
-        <circle cx="0" cy="20" r="3" className={a.inkFill} />
-        <path data-slash d="M-24 28 L24 -20" className={a.cite} />
-      </g>
-      {/* the computer, with a dashed line around what never leaves it */}
-      <rect x="128" y="22" width="320" height="256" rx="10" className={a.boundary} />
-      <text x="436" y="44" textAnchor="end" className={a.label}>
-        On this computer
-      </text>
-      <rect x="150" y="62" width="276" height="156" rx="6" className={`${a.ln} ${a.card}`} />
-      <path d="M134 232 H442 L428 252 H148 Z" className={`${a.ln} ${a.hatch}`} />
-      <rect x="164" y="76" width="248" height="30" rx="5" className={`${a.ln} ${a.thin}`} />
-      <text data-q x="178" y="96" className={a.question}>
-        {chars("the maple photo")}
-      </text>
-      {[
-        ["Tōfuku-ji, November", "Photo"],
-        ["Kyoto in autumn", "Text, from a web page"],
-      ].map(([t, m], i) => (
-        <g key={t} data-res>
-          <rect x="164" y={116 + i * 50} width="248" height="44" rx="5" className={`${a.ln} ${a.thin}`} />
-          <text x="176" y={134 + i * 50} className={a.cardTitle}>
-            {t}
-          </text>
-          <text x="176" y={151 + i * 50} className={a.cardMeta}>
-            {m}
-          </text>
-        </g>
-      ))}
-    </svg>
-  );
-}
-
 const DETAILS = [
-  { letter: "A", title: "Notes that tidy themselves", line: "Write the way you think; lists, to-dos and headings take shape as you type.", Art: NotesArt },
-  { letter: "B", title: "A collection for each part of life", line: "A trip, a thesis, the house: what you save goes into the collection that’s open.", Art: SortArt },
-  { letter: "C", title: "PDFs, page by page", line: "Ask a question and get the page that answers it.", Art: PdfArt },
-  { letter: "D", title: "Recordings you can search", line: "Describe a moment and it jumps there.", Art: AudioArt },
-  { letter: "E", title: "A vault for passwords", line: "A second lock with its own password. Nothing in it is searched or shown to any AI.", Art: VaultArt },
-  { letter: "F", title: "Search that works offline", line: "Finding things runs on your computer, Wi-Fi or not.", Art: OfflineArt },
-];
+  {
+    kicker: "Ret Agent",
+    title: "Does your work in your browser and apps",
+    line: "Ask, and it opens the site, fills it in and clicks through, with its own cursor. Anything that can’t be undone waits for you.",
+    Art: AgentArt,
+  },
+  {
+    kicker: "Form fill",
+    title: "Fills forms from what it knows about you",
+    line: "Each value comes word for word from your notes, with its source. It never guesses, and never touches passwords or cards.",
+    Art: FormArt,
+  },
+  {
+    kicker: "Search",
+    title: "Finds anything by describing it",
+    line: "A photo by what’s in it, the page of a PDF, the moment in a recording.",
+    Art: SearchArt,
+  },
+  {
+    kicker: "Recordings",
+    title: "Recordings you can search",
+    line: "Describe a moment and it plays from there. Transcripts tell the speakers apart.",
+    Art: AudioArt,
+  },
+  {
+    kicker: "Your AI apps",
+    title: "Plugs into the AI tools you already use",
+    line: "Claude Code, Cursor and others can search your notes. Any change they want asks you first.",
+    Art: McpArt,
+  },
+  {
+    kicker: "Privacy",
+    title: "Private by design",
+    line: "Encrypted on your computer, a vault with its own password, and with a local model it all runs offline.",
+    Art: VaultArt,
+  },
+]
 
-/** The six detail drawings, lettered like the detail views on a sheet. */
+/** The six things ReticulOS does best, each as a small looping drawing, the agent first. */
 export function RxDetails() {
   return (
     <ul className={a.details}>
-      {DETAILS.map(({ letter, title, line, Art }) => (
-        <li key={letter} className={a.detail} data-reveal>
+      {DETAILS.map(({ kicker, title, line, Art }, i) => (
+        <li key={kicker} className={a.detail} data-reveal>
           <div className={a.detailHead}>
             <span className={a.bubble} aria-hidden="true">
-              {letter}
+              {i + 1}
             </span>
-            <span className={a.detailNo}>Detail {letter}</span>
-            <span className={a.detailScale}>Scale 2:1</span>
+            <span className={a.detailNo}>{kicker}</span>
           </div>
           <Art />
           <h4 className={a.detailTitle}>{title}</h4>

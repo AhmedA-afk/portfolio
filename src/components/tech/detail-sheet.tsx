@@ -8,7 +8,7 @@ import type { Stop } from "./journey-data";
 import d from "./detail-sheet.module.css";
 
 const NAMES: Record<string, string> = {
-  "lec-morbi": "Lukhdhirji Engineering College",
+  lec: "Lukhdhirji Engineering College",
   charusat: "CHARUSAT",
   codechef: "CodeChef",
   "deeplearning-ai": "DeepLearning.AI",
@@ -22,16 +22,14 @@ const NAMES: Record<string, string> = {
 };
 
 /**
- * A journey stop, enlarged: the detail view of a drawing, lettered like one ("DETAIL C, SCALE 2:1"), with numbered
+ * A journey stop, enlarged: the detail view of a drawing, with numbered
  * callouts for each point. Slides in from the right; Escape or the close button puts it away.
  */
 export function DetailSheet({
   stop,
-  letter,
   onClose,
 }: {
   stop: Stop;
-  letter: string;
   onClose: () => void;
 }) {
   const close = useRef<HTMLButtonElement>(null);
@@ -67,8 +65,7 @@ export function DetailSheet({
       >
         <header className={d.head}>
           <p className={d.callout}>
-            <span className={d.bubble}>{letter}</span> Detail {letter} · scale
-            2:1
+            <span className={d.bubble}>+</span> In detail
           </p>
           <button
             ref={close}
