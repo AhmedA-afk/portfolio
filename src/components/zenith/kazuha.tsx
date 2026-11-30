@@ -401,7 +401,7 @@ export function Kazuha() {
             <span>21:00</span> Sketches
           </p>
           <h2 id="kazuha-title" className={z.chapterTitle}>
-            The pencil
+            The pencil{" "}
             <br />
             comes out
           </h2>

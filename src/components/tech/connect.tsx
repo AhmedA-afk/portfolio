@@ -156,7 +156,7 @@ export function Connect({
         <h2 id="connect-title" className={c.title}>
           <span className={c.mask} data-reveal="line">
             <span>Hiring, building,</span>
-          </span>
+          </span>{" "}
           <span className={c.mask} data-reveal="line">
             <span>or just curious?</span>
           </span>

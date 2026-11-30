@@ -13,7 +13,13 @@ export function Words({ text }: { text: string }) {
         const words = line.trim().split(" ");
         return (
           <Fragment key={li}>
-            {li > 0 && <br />}
+            {/* the space collapses at the line end; it's there so text read without CSS keeps the words apart */}
+            {li > 0 && (
+              <>
+                {" "}
+                <br />
+              </>
+            )}
             {words.map((w, i) => (
               <Fragment key={i}>
                 <span

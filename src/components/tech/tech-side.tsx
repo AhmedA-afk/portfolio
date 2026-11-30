@@ -516,6 +516,8 @@ export function TechSide() {
                   e.pointerType === "mouse" && glitch(0.12)
                 }
               >
+                {/* collapses at the line start; keeps the words apart for anything reading the HTML without CSS */}
+                {i > 0 ? " " : null}
                 <span
                   className={t.line}
                   style={{ "--i": i } as React.CSSProperties}
