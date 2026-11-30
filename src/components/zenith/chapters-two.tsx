@@ -266,9 +266,10 @@ export function Frames() {
                     {f.jp ?? f.title}
                   </span>
                 )}
+                {/* the spaces don't render (grid items, block boundaries); they keep words apart for crawlers */}{" "}
                 <span className={z.frameKind}>{f.kind}</span>
-              </div>
-              <p className={z.frameTitle}>{f.title}</p>
+              </div>{" "}
+              <p className={z.frameTitle}>{f.title}</p>{" "}
               <p className={z.frameTrace}>{f.trace}</p>
             </li>
           ))}
