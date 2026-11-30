@@ -464,14 +464,37 @@ export function Zenbot() {
         window.setTimeout(() => setFace("idle"), 900);
       }
     };
+    // between being pointed at and napping, it fidgets now and then: a look around, a curious tilt, a nod, a wink
+    let nextFidget = performance.now() + 14000 + Math.random() * 10000;
+    const fidget = () => {
+      const el = wrap.current;
+      const pick = Math.floor(Math.random() * 4);
+      if (pick === 0 && el) {
+        el.style.setProperty("--gx", (Math.random() * 1.6 - 0.8).toFixed(3));
+        el.style.setProperty("--gy", (Math.random() * 1.2 - 0.6).toFixed(3));
+        window.setTimeout(() => {
+          el.style.setProperty("--gx", "0");
+          el.style.setProperty("--gy", "0");
+        }, 1100);
+      } else if (pick === 1) mood("curious", 1300);
+      else if (pick === 2) act("nod");
+      else mood("wink", 900);
+    };
     const nap = window.setInterval(() => {
-      if (
-        !sleeping &&
-        !reduce &&
-        performance.now() - lastMove.current > 45000
-      ) {
+      const now = performance.now();
+      const still = now - lastMove.current;
+      if (!sleeping && !reduce && still > 45000) {
         sleeping = true;
         setFace("sleep");
+      } else if (
+        !sleeping &&
+        !reduce &&
+        !openNow.current &&
+        still > 6000 &&
+        now > nextFidget
+      ) {
+        fidget();
+        nextFidget = now + 15000 + Math.random() * 12000;
       }
     }, 3000);
     window.addEventListener("pointermove", onMove, { passive: true });
@@ -479,7 +502,7 @@ export function Zenbot() {
       window.clearInterval(nap);
       window.removeEventListener("pointermove", onMove);
     };
-  }, [shown, act]);
+  }, [shown, act, mood]);
 
   const summon = useCallback(
     (on: boolean) => {
