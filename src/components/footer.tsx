@@ -41,7 +41,7 @@ export function Footer() {
                     <Linkedin size={22} />
                 </a>
                 <a
-                    href="mailto:ahmedraza1ansari@gmail.com"
+                    href="mailto:ahmedansari.connect@gmail.com"
                     aria-label="Email"
                     style={{ color: "var(--text-secondary)", transition: "all 0.2s", display: "flex", alignItems: "center", justifyContent: "center" }}
                     onMouseOver={(e) => e.currentTarget.style.color = "#ea4335"}

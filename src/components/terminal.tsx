@@ -222,7 +222,7 @@ export function Terminal({ isOpen, onClose }: { isOpen: boolean; onClose: () => 
                     <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
                         <span style={{ color: ZORIN.textMuted }}>• GitHub: <a href="https://github.com/AhmedA-afk" target="_blank" style={{ color: ZORIN.cyan, textDecoration: "underline" }}>@AhmedA-afk</a></span>
                         <span style={{ color: ZORIN.textMuted }}>• LinkedIn: <a href="https://linkedin.com/in/ahmed-1-ansari" target="_blank" style={{ color: ZORIN.cyan, textDecoration: "underline" }}>Ahmed Raza Ansari</a></span>
-                        <span style={{ color: ZORIN.textMuted }}>• Email: ahmedraza1ansari@gmail.com</span>
+                        <span style={{ color: ZORIN.textMuted }}>• Email: ahmedansari.connect@gmail.com</span>
                     </div>
                 );
                 break;

@@ -2,7 +2,7 @@
 
 **Applied GenAI / AI Systems Engineer**  
 📍 Ahmedabad, India  
-📧 ahmedraza1ansari@gmail.com  
+📧 ahmedansari.connect@gmail.com  
 🔗 [GitHub](https://github.com/AhmedA-afk) | [LinkedIn](https://www.linkedin.com/in/ahmed-1-ansari/)
 
 ---

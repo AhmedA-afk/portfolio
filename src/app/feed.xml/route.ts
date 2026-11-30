@@ -13,7 +13,7 @@ export async function GET() {
         copyright: "All rights reserved 2026, Ahmed Ansari",
         author: {
             name: "Ahmed Ansari",
-            email: "ahmedraza1ansari@gmail.com",
+            email: "ahmedansari.connect@gmail.com",
             link: "https://www.ahmedansari.me"
         }
     });

@@ -8,7 +8,7 @@ This file contains all the information that the portfolio AI assistant uses to a
 - **Name**: Ahmed Raza Ansari
 - **Title**: AI-ML Engineer
 - **Location**: Ahmedabad, India
-- **Email**: ahmedraza1ansari@gmail.com
+- **Email**: ahmedansari.connect@gmail.com
 - **GitHub**: AhmedA-afk
 - **LinkedIn**: ahmed-1-ansari
 
