@@ -1,5 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { archivo, deva, guja, inter, jp, mono, serif } from "./fonts";
+// Next serializes the 404 boundary into every page, so every page already fetches its 3 KB stylesheet as a preload,
+// which Chrome then reports as unused. Loading it as a stylesheet costs nothing more and keeps the console clean.
+// Its classes are hashed and its one global rule needs the 404's own root, so it can't touch other pages.
+import "./not-found.module.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.ahmedansari.me"),

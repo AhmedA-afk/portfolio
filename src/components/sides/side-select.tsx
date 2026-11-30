@@ -16,6 +16,7 @@ import { RetrievalHud } from "./retrieval-hud";
 import { Glitch } from "@/components/glitch";
 import { SoundToggle } from "@/components/sound-toggle";
 import { enter as enterSound, tick, unlock } from "@/lib/sound";
+import { useSettledPrefetch } from "@/lib/use-settled-prefetch";
 import s from "./side-select.module.css";
 
 type Level = 1 | 2 | 3;
@@ -49,9 +50,15 @@ export function SideSelect() {
 
   useEffect(() => {
     booted = true;
-    router.prefetch("/ahmed");
-    router.prefetch("/zenith");
-  }, [router]);
+  }, []);
+
+  // A side is fetched the moment the visitor leans toward it (hover, tap, focus, an arrow key), at least a second
+  // before a hold can complete, and both are fetched once this page has settled rather than on arrival.
+  useEffect(() => {
+    const id = chosen ?? active;
+    if (id) router.prefetch(sides[id].href);
+  }, [chosen, active, router]);
+  useSettledPrefetch("/ahmed", "/zenith");
 
   // Sound can only start after a gesture; the first click or key anywhere unlocks it.
   useEffect(() => {

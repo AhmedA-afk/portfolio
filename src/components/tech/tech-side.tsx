@@ -18,6 +18,7 @@ import { Flagship } from "./flagship";
 import { Logo } from "@/components/logo";
 import { SoundToggle } from "@/components/sound-toggle";
 import { enter as enterSound, glitch, tick, unlock } from "@/lib/sound";
+import { useSettledPrefetch } from "@/lib/use-settled-prefetch";
 import { Connect } from "./connect";
 import { Expertise } from "./expertise";
 import { branchAt, journeyIntro, mergeAt, stops } from "./journey-data";
@@ -116,6 +117,9 @@ export function TechSide() {
       document.body.style.backgroundColor = "";
     };
   }, [router]);
+
+  // Zenith is fetched once this page has settled, or as soon as its switch is hovered or focused
+  useSettledPrefetch("/zenith");
 
   // sound unlocks on the first gesture; the header gets a solid edge once the page moves
   useEffect(() => {
@@ -434,8 +438,13 @@ export function TechSide() {
           <Link
             href="/zenith"
             className={t.switch}
+            prefetch={false}
             onClick={leave("/zenith")}
-            onPointerEnter={() => tick(0.8)}
+            onPointerEnter={() => {
+              tick(0.8);
+              router.prefetch("/zenith");
+            }}
+            onFocus={() => router.prefetch("/zenith")}
           >
             <svg viewBox="0 0 40 40" aria-hidden="true">
               <path d={STAR} />

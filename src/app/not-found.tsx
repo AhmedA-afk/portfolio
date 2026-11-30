@@ -33,9 +33,9 @@ export default function NotFound() {
         here:
       </p>
       <nav className={n.links} aria-label="Ways back">
-        <Link href="/">The two sides</Link>
-        <Link href="/ahmed">Ahmed, technical →</Link>
-        <Link href="/zenith">Zenith, creative →</Link>
+        <Link href="/" prefetch={false}>The two sides</Link>
+        <Link href="/ahmed" prefetch={false}>Ahmed, technical →</Link>
+        <Link href="/zenith" prefetch={false}>Zenith, creative →</Link>
       </nav>
       <LostFound />
       <dl className={n.block} aria-hidden="true">
