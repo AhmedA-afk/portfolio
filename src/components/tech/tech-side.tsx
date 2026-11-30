@@ -312,9 +312,31 @@ export function TechSide() {
     // the sections below set up their own triggers first; put everything back in page order
     ScrollTrigger.sort();
     ScrollTrigger.refresh();
+
+    // a shared link to a sheet (/ahmed#flagship): the browser jumped before the pinned journey made room for its
+    // scroll, which pushed everything below it down, so jump again now (and once more when the fonts settle, but
+    // only in the first moments, never under someone who has started scrolling)
+    const t0 = performance.now();
+    const jump = () => {
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      const target = id ? document.getElementById(id) : null;
+      if (!target) return;
+      if (lenis) {
+        // Lenis caches the page's scroll limit; the pin has made the page longer since
+        lenis.resize();
+        lenis.scrollTo(target, { immediate: true, force: true });
+      } else target.scrollIntoView();
+    };
+    // every time the layout settles in those first moments (fonts, images, the pin measuring itself), jump again
+    const onRefresh = () => {
+      if (window.location.hash && performance.now() - t0 < 3000) jump();
+    };
+    ScrollTrigger.addEventListener("refresh", onRefresh);
+    if (window.location.hash) requestAnimationFrame(jump);
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
 
     return () => {
+      ScrollTrigger.removeEventListener("refresh", onRefresh);
       mm.revert();
       gsap.ticker.remove(raf);
       lenis?.destroy();
