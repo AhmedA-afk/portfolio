@@ -640,15 +640,16 @@ export function TechSide() {
                         aria-hidden="true"
                       />
                       <article className={t.card}>
+                        {/* the spaces don't render (flex items, block boundaries); they keep fields apart for crawlers */}
                         <header className={t.cardHead}>
                           <span className={`${t.tag} ${TAG_CLASS[st.tag]}`}>
                             {st.tag}
-                          </span>
-                          <span>{st.when}</span>
+                          </span>{" "}
+                          <span>{st.when}</span>{" "}
                           <span className={t.where}>{st.where}</span>
-                        </header>
-                        <h3 className={t.cardTitle}>{st.title}</h3>
-                        <p className={t.org}>{st.org}</p>
+                        </header>{" "}
+                        <h3 className={t.cardTitle}>{st.title}</h3>{" "}
+                        <p className={t.org}>{st.org}</p>{" "}
                         {st.logos.length > 0 && (
                           <span className={t.cardLogos}>
                             {st.logos.map((slug) => (
