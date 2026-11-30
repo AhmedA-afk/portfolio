@@ -416,10 +416,13 @@ function Panel({
             <p className={s.tagline}>{d.tagline}</p>
             {/* at rest, who this side is for: so a visitor knows at a glance which way to go */}
             <p className={s.audience}>
-              {d.audience} <span className={s.audienceGo}>Start here</span>
-              <svg className={s.audienceArrow} viewBox="0 0 24 12" aria-hidden="true">
-                <path d="M0 6 H21 M16 1 L22 6 L16 11" />
-              </svg>
+              {d.audience}{" "}
+              <span className={s.audienceCta}>
+                <span className={s.audienceGo}>Start here</span>
+                <svg className={s.audienceArrow} viewBox="0 0 24 12" aria-hidden="true">
+                  <path d="M0 6 H21 M16 1 L22 6 L16 11" />
+                </svg>
+              </span>
             </p>
           </div>
 

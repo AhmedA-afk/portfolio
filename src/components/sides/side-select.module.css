@@ -624,6 +624,14 @@
   color: var(--art-ink);
 }
 
+/* "Start here" and its arrow always travel together */
+.audienceCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
 .audienceGo {
   font-family: var(--font-mono), monospace;
   font-style: normal;
@@ -2068,19 +2076,55 @@ button.hold:focus-visible {
     left: 50%;
   }
 
-  /* the split runs across the middle here, so A sits above the star (Ahmed's half) and Z below it (Zenith's) */
+  /* the split runs across the middle here: the star stays centred on the line, and A and Z mark the halves at
+     the left edge, A sitting on the line in Ahmed's half above, Z hanging from it in Zenith's below, like the zone
+     letters on the edge of a drawing sheet. Nothing else lives in that corner. */
   .seam {
-    flex-direction: column;
-    gap: 5px;
+    left: 0;
+    right: 0;
+    justify-content: center;
+    transform: translateY(-50%);
   }
 
-  /* each letter on its own dark tab, like the star, so it reads over whatever sits behind it */
   .seamA,
   .seamZ {
-    padding: 4px 5px 4px 7px;
+    position: absolute;
+    left: var(--pad);
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0 0 0 2px;
     background: #15111d;
     color: #fff;
-    box-shadow: 0 0 0 1px rgba(169, 140, 255, 0.5);
+    font-size: 11px;
+    transition: opacity 0.3s;
+  }
+
+  .seamA {
+    bottom: 50%;
+  }
+
+  .seamZ {
+    top: 50%;
+  }
+
+  /* once a side is open, the open half needs the room */
+  .stage:not([data-focus="none"]) .seamA,
+  .stage:not([data-focus="none"]) .seamZ {
+    opacity: 0;
+  }
+
+  /* at rest each half keeps only what helps you pick: its label, name, line and "start here", and one picture.
+     The query card, the description box and the coordinates wait for the open view or a wider screen. */
+  .index,
+  .panel[data-level="2"] .overview {
+    display: none;
+  }
+
+  .audience {
+    margin-top: 16px;
+    font-size: 17px;
   }
 
   .tab,
