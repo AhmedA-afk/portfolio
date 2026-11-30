@@ -142,7 +142,6 @@ export function Writing() {
                 </span>
               </span>
               <span role="cell" className={w.status}>
-                <i aria-hidden="true" />
                 {p.status}
                 {p.href && (
                   <span className={w.arrow} aria-hidden="true">

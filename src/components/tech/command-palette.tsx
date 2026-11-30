@@ -124,7 +124,7 @@ export function CommandPalette({
         id: "copy",
         group: "Do",
         mark: "@",
-        label: "Copy his email",
+        label: "Copy my email",
         hint: EMAIL,
         words: "mail contact address",
         run: () => {
@@ -171,7 +171,7 @@ export function CommandPalette({
         group: "Do",
         mark: "◉",
         label: "Ask Zenbot",
-        hint: "His small robot",
+        hint: "My small robot",
         words: "bot chat ai assistant help",
         run: () => {
           window.dispatchEvent(
@@ -276,7 +276,7 @@ export function CommandPalette({
         label: "coffee",
         hint: "Brew",
         secret: "coffee",
-        run: () => "418 I'm a teapot. He drinks chai anyway.",
+        run: () => "418 I'm a teapot. I drink chai anyway.",
       },
       {
         id: "hello",

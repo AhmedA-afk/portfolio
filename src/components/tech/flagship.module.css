@@ -78,111 +78,19 @@
 
 /* ---------------------------------------------------------------- the product stage */
 
-.stageWrap {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 260px;
-  gap: 34px;
-  align-items: end;
+/* ---------------------------------------------------------------- the product, drawn on the sheet */
+
+.how {
+  margin-top: 4vh;
 }
 
-.stage {
-  --rx: 0deg;
-  --ry: 0deg;
-  perspective: 1600px;
+.blueprintWrap {
+  margin-top: 26px;
 }
 
-.screen {
-  position: relative;
-  aspect-ratio: 1120 / 900;
-  max-height: 78vh;
-  border: 14px solid #15111d;
-  border-bottom-width: 22px;
-  background: #0f1115;
-  box-shadow:
-    0 50px 120px rgba(21, 17, 29, 0.35),
-    0 0 0 1px rgba(21, 17, 29, 0.2);
-  transform: rotateX(var(--rx)) rotateY(var(--ry));
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-  overflow: hidden;
+.holds {
+  margin-top: 11vh;
 }
-
-.shot {
-  object-fit: cover;
-  object-position: top left;
-  opacity: 0;
-  transform: scale(1.02);
-  transition:
-    opacity 0.9s ease,
-    transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.shot[data-on] {
-  opacity: 1;
-  transform: none;
-}
-
-.glare {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(115deg, rgba(255, 255, 255, 0.08), transparent 35%);
-  pointer-events: none;
-}
-
-.thumbs {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.thumbs button {
-  display: grid;
-  gap: 10px;
-  width: 100%;
-  padding: 14px 0;
-  border: 0;
-  border-top: 1px solid var(--line);
-  background: none;
-  color: var(--muted);
-  text-align: left;
-  cursor: pointer;
-  font: 500 14px/1.35 var(--font-archivo), sans-serif;
-  transition: color 0.3s;
-}
-
-.thumbs button[aria-pressed="true"],
-.thumbs button:hover {
-  color: var(--ink);
-}
-
-.thumbBar {
-  position: relative;
-  height: 2px;
-  background: var(--line);
-  overflow: hidden;
-}
-
-.thumbBar::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--violet);
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
-.thumbBar[data-on]::after {
-  animation: thumbFill 4.2s linear both;
-}
-
-@keyframes thumbFill {
-  to {
-    transform: scaleX(1);
-  }
-}
-
-/* ---------------------------------------------------------------- pipeline */
 
 .h3 {
   margin: 0;
@@ -202,7 +110,7 @@
 }
 
 .pipeWrap {
-  margin-top: 14vh;
+  margin-top: 11vh;
 }
 
 .pipe {
@@ -308,7 +216,7 @@
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: 30px 5vw;
-  margin-top: 14vh;
+  margin-top: 11vh;
 }
 
 .harnessHead {
@@ -541,7 +449,7 @@
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
   gap: 40px 4vw;
   align-items: start;
-  margin-top: 14vh;
+  margin-top: 10vh;
 }
 
 .numbers {
@@ -670,8 +578,7 @@
   }
 
   .harness,
-  .bottom,
-  .stageWrap {
+  .bottom {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -694,22 +601,12 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .screen {
-    border-width: 8px;
-    border-bottom-width: 14px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .packet,
-  .thumbBar[data-on]::after,
   .gates li .gateDot {
     animation: none !important;
-  }
-
-  .screen,
-  .shot {
-    transition: none;
   }
 }
 

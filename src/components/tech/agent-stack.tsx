@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { tick } from "@/lib/sound";
 import a from "./agent-stack.module.css";
 
-// How he builds agents, layer by layer, top (where a request comes in) to bottom (how it's judged).
-// Each "where" is real work, from his repositories and résumé.
+// How I build agents, layer by layer, top (where a request comes in) to bottom (how it's judged).
+// Each "where" is real work, from my repositories and résumé.
 const LAYERS = [
   {
     k: "Interfaces",
@@ -36,7 +36,7 @@ const LAYERS = [
     k: "Tools",
     sum: "What the agent can touch, and how.",
     bits: [
-      "MCP servers he wrote",
+      "MCP servers I wrote",
       "12 audited note tools",
       "Skills (SKILL.md packs)",
       "A sandboxed code mode",
@@ -72,7 +72,7 @@ const LAYERS = [
   },
   {
     k: "Evals",
-    sum: "How he knows it works, before anyone else has to find out.",
+    sum: "How I know it works, before anyone else has to find out.",
     bits: [
       "Retrieval: hit@k and MRR",
       "Agent benchmarks, cost per task",
@@ -81,7 +81,7 @@ const LAYERS = [
       "Brier-score backtests",
     ],
     where:
-      "Text-to-SQL from ~50% to 80% on his own eval set; failures found in ~25 of 40 use cases as the sole red-teamer.",
+      "Text-to-SQL from ~50% to 80% on my own eval set; failures found in ~25 of 40 use cases as the sole red-teamer.",
   },
 ];
 
@@ -119,20 +119,28 @@ export function AgentStack() {
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
       return;
     let raf = 0;
+    let shown = "";
+    let near = false;
     const update = () => {
       raf = 0;
       const r = el.getBoundingClientRect();
       const vh = window.innerHeight;
       const p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.75)));
-      const eased = 1 - Math.pow(1 - p, 3);
-      el.style.setProperty("--explode", eased.toFixed(3));
+      const v = (1 - Math.pow(1 - p, 3)).toFixed(3);
+      if (v !== shown) el.style.setProperty("--explode", (shown = v));
     };
     const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
+      if (near && !raf) raf = requestAnimationFrame(update);
     };
+    const io = new IntersectionObserver(([e]) => {
+      near = e.isIntersecting;
+      update();
+    });
+    io.observe(el);
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
+      io.disconnect();
       window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(raf);
     };
@@ -155,13 +163,23 @@ export function AgentStack() {
               className={a.plate}
               data-on={i === on ? "" : undefined}
               style={{ "--i": LAYERS.length - 1 - i } as React.CSSProperties}
-              onPointerEnter={() => pick(i)}
             >
               <span className={a.plateNum}>
                 {String(i + 1).padStart(2, "0")}
               </span>
               <span className={a.plateName}>{l.k}</span>
             </div>
+          ))}
+          {/* Pointer targets: invisible copies of the plates at their resting height. The picked plate lifts, and a
+              lifting plate slides out from under the pointer onto its neighbour, so hit-testing the visible plates
+              made two overlapping ones trade places every frame. These never move when one is picked. */}
+          {LAYERS.map((l, i) => (
+            <div
+              key={`${l.k}-hit`}
+              className={a.hit}
+              style={{ "--i": LAYERS.length - 1 - i } as React.CSSProperties}
+              onPointerEnter={() => pick(i)}
+            />
           ))}
           <span className={a.signal} />
         </div>
@@ -191,7 +209,7 @@ export function AgentStack() {
             ))}
           </ul>
           <p className={a.where}>
-            <span>In his work</span>
+            <span>In my work</span>
             {L.where}
           </p>
         </div>

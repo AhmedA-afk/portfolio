@@ -73,17 +73,14 @@ function Linked({ text }: { text: string }) {
 const QUIPS: Record<string, [string, Gesture]> = {
   journey: ["Scroll and the years go by sideways. Don't ask me how.", "wave"],
   flagship: ["That's the flagship! My cousin Retty lives in there.", "dance"],
-  expertise: ["Point at a layer. They come apart. On purpose.", "think"],
+  expertise: ["Pick a layer. They come apart. On purpose.", "think"],
   writing: ["He writes too. I mostly beep.", "nod"],
   connect: ["Hold to send. I won't read it. Much.", "wink"],
-  sketches: ["He drew that. I can't even hold a pencil.", "love"],
-  sketchbook: ["Point at one to see the real paper.", "nod"],
-  poems: ["Click a lantern. Maybe keep tissues near.", "love"],
+  drawings: ["He drew all of these. I can't even hold a pencil.", "love"],
+  poems: ["Turn the pages slowly. Maybe keep tissues near.", "love"],
   books: ["Kafka on the Shore. Heavy reading for a light robot.", "think"],
-  music: ["Tune in. I'll dance, I promise.", "dance"],
-  frames: ["Anime night! Okay, morning.", "spin"],
-  chess: ["Chess! I'm calm. I'm perfectly calm.", "shock"],
-  letters: ["Write something nice. He reads these.", "wave"],
+  music: ["Flip through the crate. I'll dance, I promise.", "dance"],
+  games: ["There's a chess game at the bottom. I'm calm. Perfectly calm.", "shock"],
 };
 const KEY_CHAT = "zenbot-chat";
 
@@ -470,15 +467,31 @@ export function Zenbot() {
     ).matches;
     lastMove.current = performance.now();
     let sleeping = false;
-    const onMove = (e: PointerEvent) => {
-      lastMove.current = performance.now();
+    // the eyes follow the pointer once a frame; where Zenbot sits is measured only every half second, not per event
+    let gaze = 0;
+    let px = 0;
+    let py = 0;
+    let box: DOMRect | null = null;
+    let boxAt = 0;
+    const look = () => {
+      gaze = 0;
       const el = wrap.current;
       if (!el) return;
-      const r = el.getBoundingClientRect();
-      const dx = (e.clientX - (r.left + r.width / 2)) / 320;
-      const dy = (e.clientY - (r.top + r.height / 2)) / 320;
-      el.style.setProperty("--gx", Math.max(-1, Math.min(1, dx)).toFixed(3));
-      el.style.setProperty("--gy", Math.max(-1, Math.min(1, dy)).toFixed(3));
+      const now = performance.now();
+      if (!box || now - boxAt > 500) {
+        box = el.getBoundingClientRect();
+        boxAt = now;
+      }
+      const dx = (px - (box.left + box.width / 2)) / 320;
+      const dy = (py - (box.top + box.height / 2)) / 320;
+      el.style.setProperty("--gx", Math.max(-1, Math.min(1, dx)).toFixed(2));
+      el.style.setProperty("--gy", Math.max(-1, Math.min(1, dy)).toFixed(2));
+    };
+    const onMove = (e: PointerEvent) => {
+      lastMove.current = performance.now();
+      px = e.clientX;
+      py = e.clientY;
+      if (!gaze) gaze = requestAnimationFrame(look);
       if (sleeping) {
         sleeping = false;
         setFace("shock");
@@ -522,6 +535,7 @@ export function Zenbot() {
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => {
       window.clearInterval(nap);
+      cancelAnimationFrame(gaze);
       window.removeEventListener("pointermove", onMove);
     };
   }, [shown, act, mood]);

@@ -1,0 +1,238 @@
+/* The footer: the night valley, drawn and painted when you reach it, with where to find me written in the sky. */
+
+.foot {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 620px;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+.plate {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  color: #2b2830;
+  clip-path: polygon(0 0, 58% 0, calc(58% + 20px) 20px, 100% 20px, 100% calc(100% - 30px), calc(100% - 30px) 100%, 30px 100%, 0 calc(100% - 30px));
+}
+
+.gl,
+.img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.plate {
+  background: var(--paper);
+}
+
+.gl:not([data-ready]) {
+  visibility: hidden;
+}
+
+/* night gathering over the sky, where the words are */
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    linear-gradient(180deg, rgba(14, 8, 34, 0.45), rgba(14, 8, 34, 0) 55%),
+    radial-gradient(70% 70% at 0% 10%, rgba(14, 8, 34, 0.5), rgba(14, 8, 34, 0) 70%);
+  transition: opacity 1.8s var(--ease);
+}
+
+.foot[data-phase="painted"] .scrim,
+.foot[data-phase="fallback"] .scrim {
+  opacity: 1;
+}
+
+.content,
+.other,
+.small {
+  position: absolute;
+  z-index: 2;
+  transition: color 1.4s var(--ease);
+}
+
+.foot[data-phase="painted"] .plate,
+.foot[data-phase="fallback"] .plate {
+  color: #f5f0fb;
+}
+
+.content {
+  left: clamp(22px, 5vw, 96px);
+  top: clamp(56px, 11vh, 120px);
+  max-width: min(44rem, 60vw);
+}
+
+.title {
+  margin: 0;
+  font: 800 clamp(48px, 7vw, 116px)/0.9 var(--font-mincho), serif;
+  letter-spacing: -0.025em;
+}
+
+.mail {
+  display: inline-block;
+  margin-top: 18px;
+  color: inherit;
+  font-size: clamp(20px, 2vw, 32px);
+  font-style: italic;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+.mail:hover {
+  text-decoration-thickness: 2px;
+}
+
+.where {
+  margin: clamp(26px, 4vh, 44px) 0 14px;
+  font-size: 16px;
+  font-style: italic;
+  opacity: 0.8;
+}
+
+.links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, auto));
+  gap: 10px clamp(22px, 3vw, 44px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.links a {
+  display: grid;
+  grid-template-columns: 26px auto;
+  column-gap: 10px;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+.logo {
+  --size: 22px;
+  grid-row: span 2;
+}
+
+/* the darkest marks turn light on the night sky, as brand marks do on a dark ground */
+.foot[data-phase="painted"] .links a[href*="goodreads"] img,
+.foot[data-phase="fallback"] .links a[href*="goodreads"] img {
+  filter: brightness(0) invert(1);
+}
+
+.what {
+  font: 700 16px/1.1 var(--font-mincho), serif;
+}
+
+.handle {
+  font: 500 12.5px/1.2 var(--font-kaku), sans-serif;
+  opacity: 0.72;
+}
+
+.links a:hover .what {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* the way back across: to the technical side */
+.other {
+  right: clamp(22px, 4vw, 70px);
+  top: clamp(56px, 10vh, 110px);
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  color: inherit;
+  text-align: right;
+  text-decoration: none;
+}
+
+.otherKicker {
+  font: 500 13px/1 var(--font-kaku), sans-serif;
+  opacity: 0.75;
+}
+
+.otherName {
+  font: 800 clamp(34px, 3.6vw, 56px)/1 var(--font-archivo), sans-serif;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.otherWhat {
+  font-size: 15px;
+  font-style: italic;
+  opacity: 0.8;
+}
+
+.other:hover .otherName {
+  color: #b9a6ff;
+}
+
+.small {
+  left: clamp(22px, 5vw, 96px);
+  right: clamp(22px, 5vw, 96px);
+  bottom: 22px;
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font: 500 12.5px/1 var(--font-kaku), sans-serif;
+  opacity: 0.8;
+}
+
+.small a {
+  color: inherit;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .foot {
+    padding: 8px;
+  }
+
+  .content {
+    right: 22px;
+    top: 48px;
+    max-width: none;
+  }
+
+  .links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* the way across and the small print stack at the bottom left, over a band of night, clear of Zenbot's corner */
+  .scrim {
+    background:
+      linear-gradient(180deg, rgba(14, 8, 34, 0.45), rgba(14, 8, 34, 0) 55%),
+      linear-gradient(0deg, rgba(14, 8, 34, 0.72), rgba(14, 8, 34, 0) 32%);
+  }
+
+  .other {
+    top: auto;
+    right: auto;
+    left: 22px;
+    bottom: 96px;
+    justify-items: start;
+    text-align: left;
+  }
+
+  .small {
+    right: auto;
+    flex-direction: column;
+    gap: 9px;
+  }
+}

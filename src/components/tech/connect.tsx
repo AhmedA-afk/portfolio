@@ -4,13 +4,13 @@ import { useCycle } from "@/components/use-cycle";
 import { LocalTime } from "@/components/local-time";
 import { TitleBlock } from "./title-block";
 import { OutlineWord } from "./outline-word";
-import { NameSlice } from "./name-slice";
-import { SignalField } from "./signal-field";
+import { CityFooter } from "./city-footer";
 import { Decode } from "@/components/decode";
 import { useState, useEffect } from "react";
 import { HoldButton } from "@/components/sides/hold-button";
 import { tick } from "@/lib/sound";
 import { FAQ } from "./faq";
+import { Logo } from "@/components/logo";
 import c from "./connect.module.css";
 import t from "./tech.module.css";
 
@@ -26,28 +26,34 @@ const ENDPOINTS: {
   path: string;
   label: string;
   href: string;
+  /** the service's own mark, by slug in /public/logos; none for the résumé, which gets a sheet of paper */
+  logo?: string;
   external?: boolean;
 }[] = [
   {
     path: "/linkedin",
+    logo: "linkedin",
     label: "in/ahmed-1-ansari",
     href: "https://www.linkedin.com/in/ahmed-1-ansari/",
     external: true,
   },
   {
     path: "/github",
+    logo: "github",
     label: "AhmedA-afk",
     href: "https://github.com/AhmedA-afk",
     external: true,
   },
   {
     path: "/medium",
+    logo: "medium",
     label: "@ahmedraza1ansari",
     href: "https://medium.com/@ahmedraza1ansari",
     external: true,
   },
   {
     path: "/x",
+    logo: "x",
     label: "@Ahmed1Ansari",
     href: "https://twitter.com/Ahmed1Ansari",
     external: true,
@@ -63,6 +69,14 @@ const ENDPOINTS: {
 type State = { code: number; text: string } | null;
 
 /** Connect, as a request composer: fill the body, hold to send, and your mail app opens with it written. */
+/** The message box, whose example prompt changes every few seconds: on its own, so only it re-renders when it does. */
+function HintedTextarea({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const hint = useCycle(HINTS);
+  return (
+    <textarea data-lenis-prevent value={value} onChange={(e) => onChange(e.target.value)} placeholder={hint} rows={4} />
+  );
+}
+
 export function Connect({
   onLeave,
 }: {
@@ -94,7 +108,6 @@ export function Connect({
   const [copied, setCopied] = useState(false);
   // what was handed to the mail app, kept in case there isn't one
   const [draft, setDraft] = useState<string | null>(null);
-  const hint = useCycle(HINTS);
 
   const send = () => {
     if (!message.trim()) {
@@ -178,7 +191,6 @@ export function Connect({
             <span className={c.method}>POST</span>
             <Decode className={c.url} text="ahmedansari.me/hello" ms={700} />
             <span className={c.ready} data-code={res?.code ?? "none"}>
-              <i aria-hidden="true" />{" "}
               {res?.code === 202
                 ? "sent"
                 : res?.code === 400
@@ -251,13 +263,7 @@ export function Connect({
             </span>
             <label className={`${c.field} ${c.fieldMsg}`}>
               <span className={c.key}>&quot;message&quot;:</span>
-              <textarea
-                data-lenis-prevent
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder={hint}
-                rows={4}
-              />
+              <HintedTextarea value={message} onChange={setMessage} />
             </label>
 
             <span className={c.ln} aria-hidden="true">
@@ -309,6 +315,7 @@ export function Connect({
           <ul className={c.endpoints}>
             <li>
               <button type="button" className={c.ep} onClick={copy}>
+                <Logo slug="gmail" className={c.mark} />
                 <span className={c.get}>GET</span>
                 <span className={c.path}>/email</span>
                 <span className={c.val}>{TO}</span>
@@ -324,6 +331,18 @@ export function Connect({
                     ? { target: "_blank", rel: "noreferrer" }
                     : {})}
                 >
+                  {e.logo ? (
+                    <Logo slug={e.logo} className={c.mark} />
+                  ) : (
+                    <svg
+                      className={c.markDoc}
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path d="M6 2.75h8.5L19 7.25V21.25H6Z" />
+                      <path d="M14.5 2.75v4.5H19M9 11.5h7M9 14.5h7M9 17.5h4.5" />
+                    </svg>
+                  )}
                   <span className={c.get}>GET</span>
                   <span className={c.path}>{e.path}</span>
                   <span className={c.val}>{e.label}</span>
@@ -359,21 +378,8 @@ export function Connect({
         </ol>
       </div>
 
-      {/* ------------------------------------------------ the end */}
-      <footer className={c.footer}>
-        <SignalField />
-        <NameSlice />
-        <div className={c.footRow}>
-          <span>© 2026 Ahmed Raza Ansari</span>
-          <span className={c.live}>
-            <i aria-hidden="true" /> Available now · Ahmedabad <LocalTime />
-          </span>
-          <a href="#journey">Back to top ↑</a>
-          <a href="/zenith" onClick={onLeave("/zenith")} className={c.toZenith}>
-            The other side: Zenith ✦
-          </a>
-        </div>
-      </footer>
+      {/* ------------------------------------------------ the end: the city, drawn up close */}
+      <CityFooter onLeave={onLeave} />
     </section>
   );
 }

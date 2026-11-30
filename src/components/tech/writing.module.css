@@ -213,16 +213,9 @@
   justify-content: flex-end;
 }
 
-.status i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--online);
-}
-
-.row[data-draft="true"] .status i {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px currentColor;
+.row[data-draft="true"] .status {
+  color: var(--muted);
+  font-style: italic;
 }
 
 .arrow {

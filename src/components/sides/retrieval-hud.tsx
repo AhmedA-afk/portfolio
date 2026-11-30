@@ -111,9 +111,7 @@ export function RetrievalHud({
             ? "searching…"
             : `${cur.hits.length} results · cited`}
         </span>
-        <span className={s.rxLive}>
-          <i className={s.dot} aria-hidden="true" /> live
-        </span>
+        <span className={s.rxLive}>live</span>
       </div>
     </div>
   );

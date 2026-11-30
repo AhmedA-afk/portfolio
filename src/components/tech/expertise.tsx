@@ -64,8 +64,8 @@ export function Expertise() {
           </span>
         </h2>
         <p className={x.sub} data-reveal>
-          How he builds agents, drawn as an exploded view. Point at a layer to
-          lift it out and see where it shows up in his work.
+          How I build agents, drawn as an exploded view. Pick a layer to lift
+          it out and see where it shows up in my work.
         </p>
       </div>
 
@@ -100,7 +100,6 @@ export function Expertise() {
                 <Decode className={x.part} text={s.part} />
                 <Decode className={x.kind} text={s.kind} ms={800} />
                 <span className={x.status}>
-                  {s.live && <i className={t.dot} aria-hidden="true" />}
                   {s.status}
                 </span>
               </header>

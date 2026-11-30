@@ -49,6 +49,9 @@ export function HoldButton({
     btn.current?.style.setProperty("--p", p.toFixed(4));
     const stage = btn.current?.closest<HTMLElement>("[data-focus]");
     stage?.style.setProperty("--hold", p.toFixed(4));
+    // the painting's hold filter only exists while there is a hold: a filter left on at rest is still paid every frame
+    if (p > 0) stage?.setAttribute("data-holding", "");
+    else stage?.removeAttribute("data-holding");
   };
 
   const loop = (t: number) => {

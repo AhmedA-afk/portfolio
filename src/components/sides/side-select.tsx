@@ -17,6 +17,7 @@ import { Glitch } from "@/components/glitch";
 import { SoundToggle } from "@/components/sound-toggle";
 import { enter as enterSound, tick, unlock } from "@/lib/sound";
 import { useSettledPrefetch } from "@/lib/use-settled-prefetch";
+import { warm } from "@/lib/warm";
 import s from "./side-select.module.css";
 
 type Level = 1 | 2 | 3;
@@ -56,7 +57,10 @@ export function SideSelect() {
   // before a hold can complete, and both are fetched once this page has settled rather than on arrival.
   useEffect(() => {
     const id = chosen ?? active;
-    if (id) router.prefetch(sides[id].href);
+    if (!id) return;
+    router.prefetch(sides[id].href);
+    // and what it shows first, so the side opens on art already in the cache
+    warm(sides[id].href);
   }, [chosen, active, router]);
   useSettledPrefetch("/ahmed", "/zenith");
 
@@ -131,11 +135,19 @@ export function SideSelect() {
     const target = { x: 0, y: 0 };
     const now = { x: 0, y: 0 };
     let raf = 0;
+    // written to the few elements that lean with the pointer (marked data-px), not the stage: a variable set on the
+    // stage restyles everything under it, every frame
+    let leaners: HTMLElement[] = [];
     const tick = () => {
       now.x += (target.x - now.x) * 0.08;
       now.y += (target.y - now.y) * 0.08;
-      el.style.setProperty("--px", now.x.toFixed(4));
-      el.style.setProperty("--py", now.y.toFixed(4));
+      if (!leaners.length) leaners = Array.from(el.querySelectorAll<HTMLElement>("[data-px]"));
+      const x = now.x.toFixed(3);
+      const y = now.y.toFixed(3);
+      for (const n of leaners) {
+        n.style.setProperty("--px", x);
+        n.style.setProperty("--py", y);
+      }
       raf =
         Math.abs(target.x - now.x) + Math.abs(target.y - now.y) > 0.0005
           ? requestAnimationFrame(tick)
@@ -340,7 +352,7 @@ function Panel({
       {isTech ? (
         // Technical: the portrait in a notched chip cut-out, pinned to the seam so it rides the divider.
         <div className={s.art}>
-          <div className={s.chip}>
+          <div className={s.chip} data-px="">
             <Image
               src={d.image.src}
               alt={d.image.alt}
@@ -349,19 +361,12 @@ function Panel({
               sizes="(max-width: 760px) 40vw, 32vw"
               priority
             />
-            <div className={s.hud} aria-hidden="true">
-              <span className={s.hudTop}>
-                <i className={s.dot} /> ahmed.sys · online
-              </span>
-              <span className={s.hudBottom}>AI engineer · Ahmedabad</span>
-              <span className={s.scan} />
-            </div>
           </div>
         </div>
       ) : (
         // Creative: the illustration full-bleed; the camera pans across it as the half opens.
         <div className={s.art}>
-          <div className={s.artInner}>
+          <div className={s.artInner} data-px="">
             <Image
               src={d.image.src}
               alt={d.image.alt}
@@ -381,7 +386,7 @@ function Panel({
 
       {/* Level 1: the folded strip */}
       <div className={`${s.layer} ${s.l1}`} inert={level !== 1}>
-        <span className={s.vName} data-name={d.name} aria-hidden="true">
+        <span className={s.vName} data-name={d.name} data-px="" aria-hidden="true">
           {d.name}
         </span>
         <span className={s.vSide}>{isTech ? `> ${d.side}_` : d.side}</span>

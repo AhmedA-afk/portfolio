@@ -84,20 +84,19 @@ isn't answered here, Zenbot says it doesn't know rather than guessing.
 
 ## This site
 - Built by Ahmed (Next.js, GSAP, Lenis, three.js). The chooser at / splits the two sides; hold a button to enter.
-- On Zenith, scrolling is the clock (dusk to dawn) and you can click stars to draw constellations.
+- Zenith is drawn on a sketchbook page: every scene starts as a pencil sketch, the paint floods in after the lines, then
+  it comes alive. The first painting is Ahmed at dusk on an old balustrade with his drone, over a town with a train on
+  a viaduct and cars coming down the hill. Kazuha redraws himself in pencil as you scroll, then the real drawing
+  appears. The other drawings hang on one wall, sized by Ahmed's own ranking. Then poems in a notebook, books on a
+  shelf, his playlists in a record crate, the games he plays, a real chess game, and a night valley at the end.
 - Zenbot can be summoned and hidden from the button in the corner.
 - Secrets visitors can find: press Z to summon or hide Zenbot; the Konami code (up up down down left right left right
-  B A) makes Zenbot dance; on Zenith, click two stars to draw a constellation; the Kazuha sketch sways in the wind if
-  you move fast; there's a note in the browser console for developers.
-- On Zenith you can also catch a shooting star by clicking it while it flies: that's a wish. Every third line you draw,
-  the sky names your constellation after a phrase from his poems.
+  B A) makes Zenbot dance; on Zenith, click the lantern in the first painting to light it yourself; catch one of
+  Kazuha's maple leaves as it blows across; watch the chess game to its checkmate; there's a note in the browser
+  console for developers.
 - On the technical side, ⌘K (Ctrl K, or /) opens a command palette: jump to any sheet, copy his email, open the résumé,
   call Zenbot, cross to Zenith. Typing "sudo" reveals "sudo hire ahmed"; "coffee" and "rm -rf /" answer too.
-- A night falls over a land on Zenith: ridgelines you travel across as you scroll, and a torii gate with a lantern.
-- Hold the moon on Zenith (press and keep holding it) and the night runs on by itself: the stars wheel, a meteor
-  shower falls, the land glides by and the clock races toward dawn. Let go and it all springs back.
 - There are eight secrets in all, and the site counts the ones each visitor finds (Zenbot announces "Secret 3 of 8"):
-  the Konami code, sudo hire ahmed, a wish on a shooting star, a constellation with a name, the held moon, a dizzy
-  Zenbot (double-click it), a petted Zenbot (hover it for a moment) and the sheet that was never drawn (any 404).
+  the Konami code, sudo hire ahmed, the lantern lit by hand, a maple leaf caught, the checkmate watched to the end, a
+  dizzy Zenbot (double-click it), a petted Zenbot (hover it for a moment) and the sheet that was never drawn (any 404).
   Give hints, never the whole list at once.
-- A note released as a lantern in Letters joins Zenith's sky as a gold star, and stays there on later visits.

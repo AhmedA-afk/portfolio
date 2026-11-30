@@ -1,0 +1,296 @@
+/* Zenith, on a sketchbook page. Toned paper (a cool lilac grey with real tooth), graphite for words, colour only
+   where paint arrives. Its sibling is the technical side's drafting sheet: same family, a different material. */
+
+.root {
+  --paper: #e7e3e9;
+  --graphite: #2b2830;
+  --graphite-soft: rgba(43, 40, 48, 0.64);
+  --line: rgba(43, 40, 48, 0.15);
+  --violet: #6a4cff;
+  --seal: #b3372b;
+  --light: #f6f1fb;
+  --gutter: clamp(18px, 5vw, 88px);
+  --ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  min-height: 100vh;
+  color: var(--graphite);
+  background-color: var(--paper);
+  /* the paper's tooth (fine) and its unevenness (broad), both drawn by the browser: no image to load */
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='280' height='280'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.16  0 0 0 0 0.15  0 0 0 0 0.19  0 0 0 0.11 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='900'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='0.006' numOctaves='3' seed='9' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.2  0 0 0 0 0.18  0 0 0 0 0.26  0 0 0 0.07 0'/></filter><rect width='100%25' height='100%25' filter='url(%23m)'/></svg>");
+  font-family: var(--font-serif), Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.root ::selection {
+  background: rgba(106, 76, 255, 0.22);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 60;
+  padding: 10px 14px;
+  background: var(--graphite);
+  color: var(--light);
+  font: 500 14px var(--font-kaku), sans-serif;
+  text-decoration: none;
+}
+
+.skip:focus {
+  top: 12px;
+}
+
+.root :focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------- the header */
+
+.top {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 20px calc(var(--gutter) * 0.6);
+  color: var(--graphite);
+  transition: color 0.8s var(--ease);
+  pointer-events: none;
+}
+
+.top > * {
+  pointer-events: auto;
+}
+
+/* over the paper the header gets a little paper behind it, fading out, so drawings don't run under the words */
+.top::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -26px;
+  z-index: -1;
+  background: linear-gradient(var(--paper) 52%, rgba(231, 227, 233, 0));
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.root[data-over="false"] .top::before {
+  opacity: 1;
+}
+
+/* over the finished painting the header reads light; over the paper (and the sketch) it's graphite */
+.root[data-over="true"]:has([data-phase="painted"]) .top,
+.root[data-over="true"]:has([data-phase="fallback"]) .top {
+  color: var(--light);
+}
+
+.mark {
+  justify-self: start;
+  color: inherit;
+  font: 800 22px/1 var(--font-mincho), serif;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.nav {
+  display: flex;
+  gap: clamp(14px, 2.2vw, 34px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav a {
+  position: relative;
+  color: inherit;
+  font: 500 15px/1 var(--font-kaku), sans-serif;
+  text-decoration: none;
+  opacity: 0.78;
+  transition: opacity 0.3s;
+}
+
+.nav a:hover,
+.nav a[aria-current="true"] {
+  opacity: 1;
+}
+
+/* the chapter you're in is underlined the way you'd underline a word in pencil */
+.nav a::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -3px;
+  bottom: -7px;
+  height: 6px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'><path d='M1 4.2 C 22 2.6, 48 2.2, 99 3.1' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'/></svg>")
+    no-repeat center / 100% 100%;
+  filter: var(--underline-filter, none);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.5s var(--ease-out);
+  opacity: 0.8;
+}
+
+.root[data-over="true"]:has([data-phase="painted"]) .nav a::after {
+  --underline-filter: invert(1);
+}
+
+.nav a[aria-current="true"]::after {
+  clip-path: inset(0 0 0 0);
+}
+
+.topRight {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.switch {
+  color: inherit;
+  font: 700 15px/1 var(--font-mincho), serif;
+  text-decoration: none;
+  padding: 9px 2px;
+  border-bottom: 1px solid currentColor;
+}
+
+/* ---------------------------------------------------------------- the opening */
+
+.opening {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+.plate {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  clip-path: polygon(0 30px, 30px 0, 42% 0, calc(42% + 20px) 20px, 100% 20px, 100% calc(100% - 30px), calc(100% - 30px) 100%, 0 100%);
+}
+
+.plateGl,
+.plateImg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.plate {
+  background: var(--paper);
+}
+
+canvas.plateGl:not([data-ready]) {
+  visibility: hidden;
+}
+
+/* evening gathering at the top and the left, where the words sit: arrives with the paint */
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    linear-gradient(180deg, rgba(28, 14, 56, 0.55), rgba(28, 14, 56, 0) 20%),
+    radial-gradient(62% 78% at 0% 22%, rgba(28, 14, 56, 0.62), rgba(28, 14, 56, 0) 72%);
+  transition: opacity 1.8s var(--ease);
+}
+
+.opening[data-phase="painted"] .scrim,
+.opening[data-phase="fallback"] .scrim {
+  opacity: 1;
+}
+
+.openText {
+  position: absolute;
+  z-index: 2;
+  opacity: calc(1 - var(--fall, 0) * 1.6);
+  translate: 0 calc(var(--fall, 0) * -48px);
+  left: clamp(22px, 5vw, 96px);
+  top: clamp(96px, 15vh, 170px);
+  max-width: min(36rem, 44vw);
+  color: var(--graphite);
+  transition:
+    color 1.4s var(--ease),
+    text-shadow 1.4s var(--ease);
+}
+
+.opening[data-phase="painted"] .openText,
+.opening[data-phase="fallback"] .openText {
+  color: var(--light);
+  text-shadow: 0 1px 22px rgba(30, 16, 54, 0.55);
+}
+
+.title {
+  margin: 0;
+  font: 800 clamp(64px, 11.5vw, 196px)/0.86 var(--font-mincho), serif;
+  letter-spacing: -0.025em;
+}
+
+.lede {
+  max-width: 31ch;
+  margin: clamp(14px, 2.2vh, 26px) 0 0;
+  font-size: clamp(17px, 1.35vw, 22px);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* ---------------------------------------------------------------- phones */
+
+@media (max-width: 760px) {
+  .top {
+    grid-template-columns: 1fr auto;
+    padding: 14px 16px;
+  }
+
+  .top nav {
+    display: none;
+  }
+
+  .opening {
+    padding: 8px;
+  }
+
+  /* the painting is cropped to me under the lantern (FRAME in opening.tsx), so the words go to the foot of it,
+     over the stone wall, and the evening gathers there instead */
+  .plateImg {
+    object-position: 70% 50%;
+  }
+
+  .scrim {
+    background:
+      linear-gradient(180deg, rgba(28, 14, 56, 0.5), rgba(28, 14, 56, 0) 14%),
+      linear-gradient(0deg, rgba(28, 14, 56, 0.84), rgba(28, 14, 56, 0.52) 26%, rgba(28, 14, 56, 0) 50%);
+  }
+
+  .openText {
+    left: 22px;
+    right: 22px;
+    top: auto;
+    bottom: 44px;
+    max-width: none;
+  }
+
+  .lede {
+    max-width: 30ch;
+  }
+}

@@ -8,7 +8,7 @@ Contact: ahmedansari.connect@gmail.com · Résumé: https://www.ahmedansari.me/r
 
 - [Choose a side](https://www.ahmedansari.me/): the entry; hold a button to enter either side
 - [Ahmed, the technical side](https://www.ahmedansari.me/ahmed): journey (2019 to now), ReticulOS (flagship), the agent stack and project datasheets, essays, contact
-- [Zenith, the creative side](https://www.ahmedansari.me/zenith): one night, dusk to dawn: sketches (Kazuha first), a month of poems, books, playlists, anime and games, a chess game
+- [Zenith, the creative side](https://www.ahmedansari.me/zenith): a sketchbook that draws itself: pencil drawings (Kazuha first), poems, books, playlists, the games I play, a chess game
 - [Full facts for language models](https://www.ahmedansari.me/llms-full.txt)
 
 ## Work

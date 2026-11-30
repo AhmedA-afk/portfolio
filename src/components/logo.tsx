@@ -2,8 +2,8 @@ import { LOGOS } from "./logos";
 import l from "./logo.module.css";
 
 /**
- * An organisation's mark at one size, on a small white chip so every logo sits the same way. Single-colour marks
- * are drawn through a mask in the current text colour; full-colour ones are shown as they are.
+ * An organisation's mark at one size, in its own colours on a transparent ground. The two marks with no colour of
+ * their own are drawn through a mask in the current text colour.
  */
 export function Logo({
   slug,

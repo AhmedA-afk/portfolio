@@ -1,0 +1,432 @@
+/* Games: strips of key art that open when you point at one, and the room takes its colour. Then chess, in pencil. */
+
+.chapter {
+  --tint: #2d2140;
+  --tint-ink: #f4ead7;
+  position: relative;
+  padding: 18vh 0 10vh;
+}
+
+.head,
+.chess {
+  box-sizing: border-box;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.head {
+  margin-bottom: 6vh;
+}
+
+.h2 {
+  margin: 0;
+  font: 800 clamp(58px, 9vw, 156px)/0.88 var(--font-mincho), serif;
+  letter-spacing: -0.025em;
+}
+
+.lede {
+  margin: 18px 0 0;
+  font-size: clamp(18px, 1.5vw, 24px);
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--graphite-soft);
+}
+
+/* the band takes the colour of whichever game is open */
+.band {
+  margin: 0 12px;
+  padding: 18px;
+  background: var(--tint);
+  transition: background-color 0.9s var(--ease);
+  clip-path: polygon(0 26px, 26px 0, 40% 0, calc(40% + 18px) 18px, 100% 18px, 100% calc(100% - 26px), calc(100% - 26px) 100%, 0 100%);
+}
+
+.strips {
+  display: flex;
+  gap: 10px;
+  height: clamp(420px, 66vh, 640px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.strip {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  transition: flex-grow 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.strip[data-on] {
+  flex-grow: 6;
+}
+
+.stripBtn {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: #120f1c;
+  color: var(--tint-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.artWrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.artWrap img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.06);
+  filter: saturate(0.5) brightness(0.55);
+  transition:
+    transform 1.2s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.8s;
+}
+
+.strip[data-on] .artWrap img {
+  transform: scale(1);
+  filter: none;
+}
+
+/* Kazuha comes cut out of his own art, so his strip gets an Inazuma dusk behind him */
+.artWrap[data-cutout] {
+  background:
+    radial-gradient(60% 70% at 70% 40%, rgba(214, 87, 74, 0.55), transparent 70%),
+    linear-gradient(160deg, #3a2a5c, #6b3a5a 55%, #c2654a);
+}
+
+.artWrap[data-cutout] img {
+  object-fit: contain;
+  object-position: 85% 100%;
+}
+
+.strip:not([data-on]) .artWrap[data-cutout] img {
+  object-fit: cover;
+}
+
+/* the name, running up the narrow strips */
+.vert {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 22px;
+  translate: -50% 0;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  font: 700 18px/1 var(--font-mincho), serif;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: #f4f0fa;
+  transition: opacity 0.4s;
+}
+
+.strip[data-on] .vert {
+  opacity: 0;
+}
+
+.info {
+  position: absolute;
+  z-index: 2;
+  left: clamp(20px, 2.6vw, 40px);
+  bottom: clamp(20px, 3vh, 36px);
+  right: 30%;
+  display: grid;
+  gap: 8px;
+  opacity: 0;
+  translate: 0 12px;
+  transition:
+    opacity 0.4s,
+    translate 0.6s var(--ease-out);
+}
+
+.strip[data-on] .info {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 0.35s;
+}
+
+/* a shade under the words so they read on any art */
+.strip[data-on] .stripBtn::after {
+  content: "";
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(transparent, rgba(8, 6, 14, 0.75));
+  pointer-events: none;
+}
+
+.info > * {
+  position: relative;
+  z-index: 1;
+}
+
+.title {
+  font: 800 clamp(30px, 3.4vw, 58px)/0.95 var(--font-mincho), serif;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.line {
+  max-width: 36ch;
+  font-size: clamp(16px, 1.25vw, 20px);
+  font-style: italic;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.credit {
+  font: 500 11.5px/1 var(--font-kaku), sans-serif;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.stripBtn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -6px;
+}
+
+/* ---------------------------------------------------------------- chess, as a chess book prints it */
+
+.chess {
+  margin-top: 16vh;
+}
+
+.chessHead {
+  margin-bottom: 5vh;
+}
+
+.h3 {
+  margin: 0;
+  font: 700 clamp(30px, 3.4vw, 54px)/1 var(--font-mincho), serif;
+  letter-spacing: -0.015em;
+}
+
+.sub {
+  margin: 12px 0 0;
+  max-width: 52ch;
+  font-size: clamp(16px, 1.25vw, 20px);
+  font-style: italic;
+  color: var(--graphite-soft);
+}
+
+.sub a {
+  color: var(--graphite);
+}
+
+.chessRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 5vw;
+}
+
+.board {
+  --cell: clamp(38px, 5.6vh, 60px);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, var(--cell));
+  grid-template-rows: repeat(8, var(--cell));
+  border: 2px solid var(--graphite);
+  box-shadow: 0 0 0 5px var(--paper), 0 0 0 6.2px var(--graphite);
+}
+
+/* dark squares hatched in pencil, the way a book draws them */
+.sq[data-dark] {
+  background: repeating-linear-gradient(135deg, rgba(43, 40, 48, 0.42) 0 1px, transparent 1px 4px);
+}
+
+.sq[data-hi] {
+  background-color: rgba(201, 165, 92, 0.32);
+}
+
+.sq[data-mate] {
+  background-color: rgba(179, 55, 43, 0.4);
+}
+
+.piece {
+  position: absolute;
+  left: calc(var(--x) * var(--cell));
+  top: calc(var(--y) * var(--cell));
+  display: grid;
+  place-items: center;
+  width: var(--cell);
+  height: var(--cell);
+  font-size: calc(var(--cell) * 0.78);
+  line-height: 1;
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", serif;
+  transition:
+    left 0.5s cubic-bezier(0.65, 0, 0.35, 1),
+    top 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.piece[data-c="b"] {
+  color: var(--graphite);
+}
+
+/* white pieces: the outline of a figurine, drawn rather than filled */
+.piece[data-c="w"] {
+  color: #fbfafc;
+  -webkit-text-stroke: 1.2px var(--graphite);
+}
+
+.score {
+  display: grid;
+  gap: 18px;
+  max-width: 30rem;
+}
+
+.meta {
+  margin: 0;
+  font-size: 17px;
+  font-style: italic;
+}
+
+.moves {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 20px;
+  max-height: calc(var(--cell, 50px) * 5);
+  max-height: 290px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  font: 500 15px/1.6 var(--font-mincho), serif;
+}
+
+.moves li {
+  display: grid;
+  grid-template-columns: 30px 1fr 1fr;
+  align-items: baseline;
+}
+
+.moveNo {
+  color: var(--graphite-soft);
+}
+
+.moves button {
+  justify-self: start;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.moves button[data-on] {
+  background: linear-gradient(transparent 55%, rgba(201, 165, 92, 0.45) 55%, rgba(201, 165, 92, 0.45) 92%, transparent 92%);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.controls button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: var(--graphite);
+  cursor: pointer;
+}
+
+.controls button:hover {
+  background: rgba(43, 40, 48, 0.07);
+}
+
+.controls svg {
+  width: 26px;
+  height: 26px;
+}
+
+.controls path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.playBtn {
+  padding: 0 18px !important;
+  font: 500 15px/1 var(--font-kaku), sans-serif;
+  box-shadow: inset 0 0 0 1.3px var(--graphite);
+}
+
+.result {
+  margin: 0;
+  font: 700 18px/1.2 var(--font-mincho), serif;
+  color: var(--seal);
+}
+
+@media (max-width: 900px) {
+  .strips {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .strip {
+    flex: none;
+    height: 70px;
+    transition: height 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .strip[data-on] {
+    height: 380px;
+  }
+
+  .vert {
+    left: 20px;
+    bottom: 50%;
+    translate: 0 50%;
+    writing-mode: horizontal-tb;
+    rotate: none;
+  }
+
+  .info {
+    right: 20px;
+  }
+
+  .chessRow {
+    grid-template-columns: 1fr;
+  }
+
+  .board {
+    --cell: calc((100vw - 60px) / 8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strip,
+  .artWrap img,
+  .piece {
+    transition: none;
+  }
+}
+
+/* the board's place, held until the replay loads (as it comes near) */
+.chessSlot {
+  min-height: 569px;
+}
+
+@media (max-width: 760px) {
+  .chessSlot {
+    min-height: 913px;
+  }
+}

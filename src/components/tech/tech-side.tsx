@@ -10,12 +10,14 @@ import Lenis from "lenis";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Glitch } from "@/components/glitch";
 import { SheetFrame } from "./sheet-frame";
 import { DetailSheet } from "./detail-sheet";
 import { Flagship } from "./flagship";
 import { Logo } from "@/components/logo";
+import { NameSlice } from "./name-slice";
+import { isLite } from "@/components/perf-tier";
 import { SoundToggle } from "@/components/sound-toggle";
 import { enter as enterSound, glitch, tick, unlock } from "@/lib/sound";
 import { useSettledPrefetch } from "@/lib/use-settled-prefetch";
@@ -25,6 +27,11 @@ import { branchAt, journeyIntro, mergeAt, stops } from "./journey-data";
 import { Writing } from "./writing";
 import { CommandPalette } from "./command-palette";
 import t from "./tech.module.css";
+
+const FlagshipM = memo(Flagship);
+const ExpertiseM = memo(Expertise);
+const WritingM = memo(Writing);
+const ConnectM = memo(Connect);
 
 const LETTERS = "ABCDEFGH";
 const noop = () => () => {};
@@ -94,6 +101,9 @@ function drawRail(inner: HTMLElement, band: HTMLElement): Rail | null {
 /** The technical side: one long scroll, section by section. Lenis smooths it; GSAP pins the journey. */
 export function TechSide() {
   const root = useRef<HTMLDivElement>(null);
+  const topRef = useRef<HTMLElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const lampRef = useRef<HTMLDivElement>(null);
   const pin = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const band = useRef<HTMLDivElement>(null);
@@ -124,32 +134,51 @@ export function TechSide() {
   // sound unlocks on the first gesture; the header gets a solid edge once the page moves
   useEffect(() => {
     const go = () => unlock();
-    // the header gets a solid edge once the page moves, and a hairline that fills with the scroll
-    const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      root.current?.setAttribute("data-scrolled", String(window.scrollY > 8));
-      root.current?.style.setProperty(
-        "--progress",
-        (max > 0 ? window.scrollY / max : 0).toFixed(4),
-      );
+    // the header gets a solid edge once the page moves, and a hairline that fills with the scroll.
+    // Written to the header alone, once a frame, and only when they change: a custom property set on the page's root
+    // restyles every element under it, and reading the page height on each scroll event forces a layout.
+    const top = topRef.current;
+    let max = 1;
+    const measure = () => {
+      max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     };
+    const ro = new ResizeObserver(measure);
+    ro.observe(document.body);
+    measure();
+    let scrolled = "";
+    let progress = "";
+    let sraf = 0;
+    const paint = () => {
+      sraf = 0;
+      const y = window.scrollY;
+      const s = String(y > 8);
+      if (s !== scrolled) top?.setAttribute("data-scrolled", (scrolled = s));
+      const p = Math.min(1, y / max).toFixed(3);
+      if (p !== progress) top?.style.setProperty("--progress", (progress = p));
+    };
+    const onScroll = () => {
+      if (!sraf) sraf = requestAnimationFrame(paint);
+    };
+    // the hero leans with the pointer (only while it's on screen), and the lamp over the drafting table follows it:
+    // both by transform alone, so neither restyles nor repaints the page
+    const hero = heroRef.current;
+    const lamp = lampRef.current;
+    let heroIn = true;
+    const hio = new IntersectionObserver(([e]) => (heroIn = e.isIntersecting));
+    if (hero) hio.observe(hero);
     let raf = 0;
     const onMove = (e: PointerEvent) => {
       if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
-        root.current?.style.setProperty(
-          "--px",
-          ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3),
-        );
-        root.current?.style.setProperty(
-          "--py",
-          ((e.clientY / window.innerHeight) * 2 - 1).toFixed(3),
-        );
-        // the lamp over the drafting table
-        if (e.pointerType === "mouse") {
-          root.current?.style.setProperty("--mx", `${e.clientX}px`);
-          root.current?.style.setProperty("--my", `${e.clientY}px`);
+        if (heroIn && hero) {
+          hero.style.setProperty("--px", ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3));
+          hero.style.setProperty("--py", ((e.clientY / window.innerHeight) * 2 - 1).toFixed(3));
+        }
+        if (lamp && e.pointerType === "mouse") {
+          lamp.style.setProperty("--mx", `${e.clientX}px`);
+          lamp.style.setProperty("--my", `${e.clientY}px`);
+          lamp.setAttribute("data-on", "");
         }
       });
     };
@@ -168,6 +197,9 @@ export function TechSide() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onMove);
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(sraf);
+      ro.disconnect();
+      hio.disconnect();
     };
   }, []);
 
@@ -241,12 +273,19 @@ export function TechSide() {
 
     let lenis: Lenis | null = null;
     const raf = (time: number) => lenis?.raf(time * 1000);
-    if (!reduce) {
+    // smooth scrolling, except on the lighter version, which scrolls natively (off the main thread)
+    if (!reduce && !isLite()) {
       lenis = new Lenis({ lerp: 0.1, anchors: true, autoRaf: false });
       lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add(raf);
       gsap.ticker.lagSmoothing(0);
     }
+    const goNative = () => {
+      gsap.ticker.remove(raf);
+      lenis?.destroy();
+      lenis = null;
+    };
+    window.addEventListener("perf:lite", goNative);
 
     const mm = gsap.matchMedia();
     mm.add(
@@ -255,6 +294,7 @@ export function TechSide() {
         const el = inner.current!;
         let xs: number[] = [];
         let last = -1;
+        let liveRail: SVGElement | null = null;
         // how far the track travels: from the first stop to the last, each passing the playhead
         const distance = () => {
           xs = nodePoints(el).map((p) => p.x);
@@ -276,7 +316,9 @@ export function TechSide() {
           onUpdate: () => {
             if (!xs.length) return;
             const head = xs[0] - (gsap.getProperty(el, "x") as number);
-            el.style.setProperty("--drawn", `${head.toFixed(1)}px`);
+            // on the drawn rail itself, not the whole track, so only it restyles
+            if (!liveRail?.isConnected) liveRail = el.querySelector<SVGElement>("[data-drawn]");
+            liveRail?.style.setProperty("--drawn", `${head.toFixed(1)}px`);
             let i = 0;
             for (let k = 0; k < xs.length; k++) if (xs[k] <= head + 2) i = k;
             if (i !== last) {
@@ -341,6 +383,7 @@ export function TechSide() {
 
     return () => {
       ScrollTrigger.removeEventListener("refresh", onRefresh);
+      window.removeEventListener("perf:lite", goNative);
       mm.revert();
       gsap.ticker.remove(raf);
       lenis?.destroy();
@@ -361,6 +404,17 @@ export function TechSide() {
     e.preventDefault();
     go(href);
   };
+  // the sections below the journey don't depend on its state: memoised, with a callback that never changes, they
+  // aren't re-rendered each time the journey's playhead or the nav moves on
+  const goRef = useRef(go);
+  useEffect(() => {
+    goRef.current = go;
+  });
+  const [leaveStable] = useState(() => (href: string) => (e: React.MouseEvent) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    goRef.current(href);
+  });
   const [palette, setPalette] = useState(false);
   const mac = useSyncExternalStore(
     noop,
@@ -383,14 +437,19 @@ export function TechSide() {
       <a className={t.skip} href="#journey">
         Skip to content
       </a>
-      <header className={t.top}>
+      {/* the violet grid under the pointer, like a lamp moving over the drafting table */}
+      <div ref={lampRef} className={t.lamp} aria-hidden="true" />
+      <header ref={topRef} className={t.top}>
         <Link
           href="/"
           className={t.mark}
           onClick={leave("/")}
           aria-label="Ahmed, technical side. Back to the two sides"
         >
-          <span className={t.markName}>Ahmed</span>
+          <span className={t.markName}>
+            <span className={t.srOnly}>Ahmed</span>
+            <NameSlice className={t.markSlice} mode="hover" />
+          </span>
           <span className={t.markSide}>
             &gt; technical
             <i className={t.caret} aria-hidden="true" />
@@ -485,6 +544,7 @@ export function TechSide() {
       <main>
         {/* ------------------------------------------------ Journey: who */}
         <section
+          ref={heroRef}
           id="journey"
           className={t.hero}
           aria-labelledby="journey-title"
@@ -538,20 +598,13 @@ export function TechSide() {
                 sizes="(max-width: 900px) 70vw, 30vw"
                 priority
               />
-              <span className={t.hudTop} aria-hidden="true">
-                <i className={t.dot} /> ahmed.sys · online
-              </span>
-              <span className={t.hudBottom} aria-hidden="true">
-                AI engineer · Ahmedabad
-              </span>
-              <span className={t.scan} aria-hidden="true" />
             </div>
           </div>
 
           <div className={t.heroFoot}>
             <p className={t.about}>{journeyIntro.about}</p>
             <p className={t.status}>
-              <i className={t.dot} aria-hidden="true" /> {journeyIntro.status}
+              {journeyIntro.status}
             </p>
           </div>
 
@@ -611,6 +664,7 @@ export function TechSide() {
                         <path className={t.railGhost} d={rail.future} />
                       </svg>
                       <svg
+                        data-drawn=""
                         className={`${t.rail} ${t.live}`}
                         width={rail.w}
                         height={rail.h}
@@ -714,10 +768,10 @@ export function TechSide() {
           />
         )}
 
-        <Flagship />
-        <Expertise />
-        <Writing />
-        <Connect onLeave={leave} />
+        <FlagshipM />
+        <ExpertiseM />
+        <WritingM />
+        <ConnectM onLeave={leaveStable} />
       </main>
     </div>
   );

@@ -1,4 +1,4 @@
-// Zenith, the creative side: one night, dusk to dawn. Every fact here traces to Ahmed's own accounts
+// Zenith, the creative side. Every fact here traces to Ahmed's own accounts
 // (Pinterest boards, @apoetry_aday, Goodreads, Spotify "Zenith", chess.com zenith1g, X @Ahmed1Ansari), gathered
 // 30 Nov 2026 and noted in Portfolio/research-content.md.
 

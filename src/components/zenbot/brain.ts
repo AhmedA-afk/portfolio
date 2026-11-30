@@ -18,8 +18,8 @@ const RULES: Rule[] = [
   {
     test: /tour|show me around|where (do|should) i (start|begin)|what can i do|what('s| is) (here|on this site)|guide me/i,
     say: [
-      "Two sides! /ahmed is the engineer: his journey, ReticulOS, the agent stack, essays. /zenith is the night: Kazuha drawing herself, poems under lanterns, books, a radio, a real chess game. Start with whichever you're curious about. I'll tag along.",
-      "Quick tour: /ahmed for the AI engineer (try ⌘K there), /zenith for the person (scroll, and the night passes). Or just ask me things. I know a lot. For a robot.",
+      "Two sides! /ahmed is the engineer: his journey, ReticulOS, the agent stack, essays. /zenith is his sketchbook: a painting that draws itself, Kazuha in pencil, the drawings, poems, books, playlists, games and a real chess game. Start with whichever you're curious about. I'll tag along.",
+      "Quick tour: /ahmed for the AI engineer (try ⌘K there), /zenith for the person (scroll slowly: things draw themselves). Or just ask me things. I know a lot. For a robot.",
     ],
     g: "wave",
   },
@@ -40,10 +40,10 @@ const RULES: Rule[] = [
   {
     test: /secret|easter egg|hidden/i,
     say: [
-      "Psst: press Z to hide me (rude), try the Konami code (fun), and on Zenith, click two stars to draw your own constellation.",
-      "On the technical side, press ⌘K (or /) and type sudo. On Zenith, catch a shooting star mid-flight for a wish. I didn't tell you.",
-      "Draw three lines on Zenith and the sky names your constellation after one of his poems. Also: ⌘K. Try coffee.",
-      "Press and hold the moon on Zenith. Keep holding. Meteor shower. You're welcome.",
+      "Psst: press Z to hide me (rude), try the Konami code (fun), and on Zenith, light the lantern in the first painting yourself.",
+      "On the technical side, press ⌘K (or /) and type sudo. On Zenith, catch one of Kazuha's maple leaves on the wind. I didn't tell you.",
+      "Watch the chess game on Zenith all the way to the end. Checkmate counts. Also: ⌘K. Try coffee.",
+      "The lantern on Zenith's first painting. Click it. That's all I'm saying.",
     ],
     g: "wink",
   },
@@ -124,7 +124,7 @@ const RULES: Rule[] = [
   {
     test: /music|song|spotify|playlist/i,
     say: [
-      "Twenty playlists on Spotify, in Japanese, Korean, Malaysian, Filipino and Indian, plus one just for Death Stranding. The Zenith side has a radio for them.",
+      "Twenty playlists on Spotify: songs from Japan, Korea, Malaysia, the Philippines and India, moods, a few years, and one just for Death Stranding. The Zenith side keeps them in a crate.",
     ],
     g: "dance",
   },
@@ -138,7 +138,7 @@ const RULES: Rule[] = [
   {
     test: /anime|manga|game|movie|film/i,
     say: [
-      "Tokyo Ghoul, Chainsaw Man, Violet Evergarden, Naruto, Demon Slayer, Edgerunners, Genshin, Death Stranding... the Zenith side has a whole film strip of them.",
+      "Tokyo Ghoul, Chainsaw Man, Violet Evergarden, Naruto, Demon Slayer, Edgerunners, Genshin, Death Stranding... the Zenith side has his games, with their art.",
     ],
   },
   {

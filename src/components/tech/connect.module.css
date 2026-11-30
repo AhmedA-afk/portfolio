@@ -97,13 +97,6 @@
   color: #ff6b8a;
 }
 
-.ready i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
 .code {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
@@ -283,7 +276,7 @@
 .ep {
   position: relative;
   display: grid;
-  grid-template-columns: 38px 86px minmax(0, 1fr) auto;
+  grid-template-columns: 24px 34px 82px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   width: 100%;
@@ -323,6 +316,29 @@
   outline: none;
 }
 
+/* each service in its own colours; on the violet hover they all turn white, as brand marks do on a colour */
+.mark {
+  --size: 22px;
+}
+
+.mark img {
+  transition: filter 0.3s;
+}
+
+.ep:hover .mark img,
+.ep:focus-visible .mark img {
+  filter: brightness(0) invert(1);
+}
+
+.markDoc {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
 .get {
   font-size: 10px;
   letter-spacing: 0.12em;
@@ -359,6 +375,18 @@
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+/* phones: the verb goes, the mark and the handle stay */
+@media (max-width: 480px) {
+  .ep {
+    grid-template-columns: 24px 70px minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+
+  .get {
+    display: none;
+  }
 }
 
 .note {
@@ -544,27 +572,6 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-}
-
-.live i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--online, #13a85a);
-  box-shadow: 0 0 0 3px rgba(19, 168, 90, 0.18);
-  animation: livePulse 2s ease-in-out infinite;
-}
-
-@keyframes livePulse {
-  50% {
-    box-shadow: 0 0 0 6px rgba(19, 168, 90, 0.05);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .live i {
-    animation: none;
-  }
 }
 
 /* keep the corner clear for Zenbot and its dock */

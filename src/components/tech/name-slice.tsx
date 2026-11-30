@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import c from "./connect.module.css";
 
 /** His name in the scripts of the languages he speaks (English, Hindi, Gujarati), and in Japanese. */
@@ -20,16 +20,48 @@ const JUMP = [-34, 22, -12, 40, -24, 16];
  * name in another script, after the title card of "RENEGADE", which cycles through languages the same way.
  * Still for anyone who asks for less motion.
  */
-export function NameSlice() {
-  const id = useId().replace(/:/g, "");
+export function NameSlice({ className, mode = "auto" }: { className?: string; mode?: "auto" | "hover" } = {}) {
+  // one on the page (the header's), so a fixed id: useId's differ between the server and the browser here
+  const id = "name-slice-";
   const svg = useRef<SVGSVGElement>(null);
   const [i, setI] = useState(0);
   const [cutting, setCutting] = useState(false);
   const shown = useRef(0);
 
+  // small, in the header: it runs through every script once when you point at it (and once after the page loads)
   useEffect(() => {
     const el = svg.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    if (mode !== "hover" || !el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timers: number[] = [];
+    let running = false;
+    const run = () => {
+      if (running) return;
+      running = true;
+      NAMES.forEach((_, k) => {
+        const at = k * 760;
+        timers.push(window.setTimeout(() => setCutting(true), at));
+        timers.push(
+          window.setTimeout(() => {
+            shown.current = (k + 1) % NAMES.length;
+            setI(shown.current);
+          }, at + 150),
+        );
+        timers.push(window.setTimeout(() => setCutting(false), at + 380));
+      });
+      timers.push(window.setTimeout(() => (running = false), NAMES.length * 760 + 400));
+    };
+    const host = el.closest("a") ?? el;
+    host.addEventListener("pointerenter", run);
+    timers.push(window.setTimeout(run, 2600));
+    return () => {
+      host.removeEventListener("pointerenter", run);
+      timers.forEach((t) => window.clearTimeout(t));
+    };
+  }, [mode]);
+
+  useEffect(() => {
+    const el = svg.current;
+    if (mode !== "auto" || !el || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
       return;
     let next = 0;
     let swap = 0;
@@ -57,7 +89,7 @@ export function NameSlice() {
       window.clearTimeout(swap);
       window.clearTimeout(settle);
     };
-  }, []);
+  }, [mode]);
 
   const name = NAMES[i];
   const text = (extra = "") => (
@@ -76,7 +108,7 @@ export function NameSlice() {
   return (
     <svg
       ref={svg}
-      className={c.word}
+      className={className ? `${c.word} ${className}` : c.word}
       viewBox="0 0 1000 176"
       aria-hidden="true"
       data-cut={cutting ? "" : undefined}

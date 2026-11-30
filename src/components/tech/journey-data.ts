@@ -51,7 +51,7 @@ export const stops: Stop[] = [
     detail: {
       points: [
         "Diploma in Information Technology, 2019 to 2022, CGPA 9.30.",
-        "Programming fundamentals, web development and Android apps: the first things he built.",
+        "Programming fundamentals, web development and Android apps: the first things I built.",
       ],
     },
   },
@@ -205,7 +205,7 @@ export const stops: Stop[] = [
       ],
       links: [
         { href: "https://www.reticulos.com", label: "reticulos.com" },
-        { href: "#flagship", label: "How the AI works ↓" },
+        { href: "#flagship", label: "How the AI works" },
       ],
     },
   },
@@ -227,7 +227,7 @@ export const stops: Stop[] = [
         "Remote, or ready to relocate.",
       ],
       links: [
-        { href: "#connect", label: "Write to me ↓" },
+        { href: "#connect", label: "Write to me" },
         { href: "/resume.pdf", label: "Résumé (PDF)" },
       ],
     },

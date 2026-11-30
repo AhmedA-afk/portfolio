@@ -76,7 +76,7 @@ and public profiles (November 2026). Site: https://www.ahmedansari.me · Contact
   poem?").
 - Books: 61 on his Goodreads shelf; reading Kafka on the Shore and Beyond Good and Evil. Likes philosophy, classics,
   poetry, psychology.
-- Music: 20 public Spotify playlists ("Zenith"), in Japanese, Korean, Malaysian, Filipino and Indian, plus anime and a
+- Music: 20 public Spotify playlists ("Zenith"), from Japan, Korea, Malaysia, the Philippines and India, plus anime and a
   Death Stranding playlist.
 - Anime, games, film: Tokyo Ghoul, Chainsaw Man, Violet Evergarden, Naruto, Demon Slayer, Cyberpunk: Edgerunners,
   5 Centimeters per Second, Genshin Impact, Death Stranding, Peak.
@@ -87,5 +87,5 @@ and public profiles (November 2026). Site: https://www.ahmedansari.me · Contact
 
 ## This site
 - Built by Ahmed (Next.js, GSAP, Lenis, three.js). The chooser at / splits the two sides; hold a button to enter.
-- On Zenith, scrolling is the clock (dusk to dawn) and you can click stars to draw constellations.
+- Zenith is drawn on a sketchbook page: each scene starts as a pencil sketch, the paint floods in, then it comes alive.
 - Zenbot, a small robot in the corner of both sides, answers questions about him.

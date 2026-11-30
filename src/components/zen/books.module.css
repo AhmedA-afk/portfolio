@@ -1,0 +1,297 @@
+/* Books: a shelf drawn in pencil, the spines the only colour on it; the one you pick comes off and turns. */
+
+.chapter {
+  box-sizing: border-box;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 18vh var(--gutter) 8vh;
+}
+
+.head {
+  margin-bottom: 8vh;
+}
+
+.h2 {
+  margin: 0;
+  font: 800 clamp(58px, 9vw, 156px)/0.88 var(--font-mincho), serif;
+  letter-spacing: -0.025em;
+}
+
+.lede {
+  margin: 18px 0 0;
+  max-width: 46ch;
+  font-size: clamp(18px, 1.5vw, 24px);
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--graphite-soft);
+}
+
+.lede a {
+  color: var(--graphite);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.room {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 5vw;
+}
+
+.shelfWrap {
+  --H: clamp(320px, 48vh, 470px);
+  position: relative;
+  padding-bottom: 26px;
+}
+
+.shelf {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  height: var(--H);
+  margin: 0;
+  padding: 0 0 2px;
+  list-style: none;
+}
+
+.slot {
+  --bh: calc(var(--H) * var(--hn));
+  --w: calc(var(--bh) * 0.66);
+  position: relative;
+  width: var(--t);
+  height: var(--bh);
+  perspective: 1400px;
+}
+
+.slot[data-open] {
+  z-index: 5;
+}
+
+.book {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.box {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: var(--w);
+  height: 100%;
+  margin-left: calc(var(--w) / -2);
+  transform-style: preserve-3d;
+  transform: rotateY(90deg);
+  transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* pulled a little toward you when you point at it */
+.book:hover .box,
+.book:focus-visible .box {
+  transform: translate3d(0, -10px, 18px) rotateY(90deg);
+}
+
+/* the one you picked: off the shelf, turned to its cover */
+.slot[data-open] .box {
+  transform: translate3d(0, -22px, 96px) rotateY(-24deg);
+}
+
+.spine,
+.front,
+.edge,
+.top {
+  position: absolute;
+  backface-visibility: hidden;
+}
+
+.spine {
+  top: 0;
+  left: calc(50% - var(--t) / 2);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: var(--t);
+  height: 100%;
+  padding: 14px 0 12px;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.28), rgba(255, 255, 255, 0.12) 30%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.3)),
+    var(--bg);
+  color: var(--ink);
+  writing-mode: vertical-rl;
+  transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
+  overflow: hidden;
+}
+
+.spineTitle {
+  font-size: calc(var(--t) * 0.38);
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.spineAuthor {
+  font: 500 calc(var(--t) * 0.27) / 1 var(--font-kaku), sans-serif;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+
+.serif .spineTitle {
+  font-family: var(--font-mincho), serif;
+  font-weight: 700;
+}
+
+.sans .spineTitle {
+  font-family: var(--font-archivo), sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.slab .spineTitle {
+  font-family: var(--font-archivo), sans-serif;
+  font-weight: 700;
+  font-variation-settings: "wdth" 112;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.mono .spineTitle {
+  font-family: var(--font-mono), monospace;
+  font-weight: 600;
+  font-size: calc(var(--t) * 0.3);
+  text-transform: uppercase;
+}
+
+.front {
+  inset: 0;
+  background: var(--bg) center / cover no-repeat;
+  transform: translateZ(calc(var(--t) / 2));
+  box-shadow: inset 4px 0 6px -4px rgba(0, 0, 0, 0.5);
+}
+
+/* the one cover without a photo, set in type */
+.typeCover {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: 18px 16px;
+  color: var(--ink);
+  font-family: var(--font-mincho), serif;
+  font-size: 15px;
+}
+
+.typeCover b {
+  font-size: 30px;
+  font-weight: 800;
+}
+
+/* the pages, seen at the open edge and the top */
+.edge {
+  top: 2px;
+  bottom: 2px;
+  left: calc(50% - var(--t) / 2);
+  width: calc(var(--t) - 4px);
+  background: repeating-linear-gradient(90deg, #f3efe6 0 1px, #e3ddd0 1px 2px);
+  transform: rotateY(90deg) translateZ(calc(var(--w) / 2 - 2px));
+}
+
+.top {
+  top: calc(var(--t) / -2);
+  left: 2px;
+  width: calc(var(--w) - 4px);
+  height: calc(var(--t) - 2px);
+  background: repeating-linear-gradient(0deg, #f3efe6 0 1px, #e3ddd0 1px 2px);
+  transform: rotateX(90deg);
+}
+
+/* the shelf, in pencil */
+.plank {
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  bottom: 0;
+  width: 104%;
+  height: 30px;
+  overflow: visible;
+}
+
+.plank path {
+  fill: none;
+  stroke: var(--graphite);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.6;
+}
+
+.plank .shade {
+  stroke-width: 7;
+  opacity: 0.08;
+}
+
+/* what you picked */
+.card {
+  align-self: center;
+  padding-bottom: 4vh;
+}
+
+.status {
+  margin: 0 0 14px;
+  font: 500 14px/1 var(--font-kaku), sans-serif;
+  color: var(--graphite-soft);
+}
+
+.status[data-reading] {
+  color: var(--seal);
+}
+
+.bookTitle {
+  margin: 0;
+  font: 800 clamp(32px, 3.4vw, 56px)/1 var(--font-mincho), serif;
+  letter-spacing: -0.02em;
+  animation: rise 0.7s var(--ease-out);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+.author {
+  margin: 12px 0 0;
+  font-size: clamp(18px, 1.4vw, 22px);
+  font-style: italic;
+}
+
+@media (max-width: 900px) {
+  .room {
+    grid-template-columns: 1fr;
+  }
+
+  .shelfWrap {
+    --H: 300px;
+    overflow-x: auto;
+    overflow-y: visible;
+    padding-top: 80px;
+  }
+
+  .shelf {
+    justify-content: flex-start;
+    width: max-content;
+    padding: 0 40px 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .box {
+    transition: none;
+  }
+}

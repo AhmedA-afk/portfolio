@@ -1,12 +1,5 @@
-import {
-  Anek_Devanagari,
-  Anek_Gujarati,
-  Archivo,
-  Dela_Gothic_One,
-  Inter,
-  JetBrains_Mono,
-  Newsreader,
-} from "next/font/google";
+import localFont from "next/font/local";
+import { Archivo, Inter, JetBrains_Mono, Newsreader } from "next/font/google";
 
 /** The classic site's face (kept for the legacy pages). */
 export const inter = Inter({
@@ -44,30 +37,59 @@ export const serif = Newsreader({
 });
 
 /**
- * His name in the scripts of the other languages he speaks (Hindi, Gujarati), for the footer wordmark.
- * Anek has the same wide, heavy build as Archivo. Not preloaded: the files only load where the names show.
+ * His name in the scripts of the other languages he speaks (Hindi, Gujarati) and in Japanese katakana, for the name
+ * mark. Each file holds only the four letters of the name (fetched once from Google Fonts with text=, at weight 800 and
+ * width 125 for Anek, which shares Archivo's wide, heavy build): about 1 KB each, where the whole fonts were 1.2 MB.
  */
-export const deva = Anek_Devanagari({
-  subsets: ["devanagari"],
-  axes: ["wdth"],
+export const deva = localFont({
+  src: "./fonts/name/deva.woff2",
+  weight: "800",
   variable: "--font-deva",
-  display: "swap",
+  display: "block",
   preload: false,
 });
 
-export const guja = Anek_Gujarati({
-  subsets: ["gujarati"],
-  axes: ["wdth"],
+export const guja = localFont({
+  src: "./fonts/name/guja.woff2",
+  weight: "800",
   variable: "--font-guja",
+  display: "block",
+  preload: false,
+});
+
+export const jp = localFont({
+  src: "./fonts/name/jp.woff2",
+  weight: "400",
+  variable: "--font-jp",
+  display: "block",
+  preload: false,
+});
+
+/**
+ * Zenith's headings: a Japanese mincho with a literary Latin, the type of the printed books and film titles his side
+ * comes from (Shinkai, Ghibli, the scrolls). Self-hosted cuts holding Latin and the few kana and kanji the side uses
+ * (fetched once from Google Fonts with text=): from Google directly, each family declared 700+ Japanese slices, and
+ * that CSS (90 KB compressed per family) blocked the first paint of every page.
+ */
+export const mincho = localFont({
+  src: [
+    { path: "./fonts/zen/mincho-500.woff2", weight: "500" },
+    { path: "./fonts/zen/mincho-700.woff2", weight: "700" },
+    { path: "./fonts/zen/mincho-800.woff2", weight: "800" },
+  ],
+  variable: "--font-mincho",
   display: "swap",
   preload: false,
 });
 
-/** and in Japanese katakana: a heavy, wide gothic to stand beside Archivo and Anek */
-export const jp = Dela_Gothic_One({
-  weight: "400",
-  subsets: ["latin"],
-  variable: "--font-jp",
+/** Zenith's small labels: the gothic that sits beside a mincho in Japanese print. Cut the same way. */
+export const kaku = localFont({
+  src: [
+    { path: "./fonts/zen/kaku-400.woff2", weight: "400" },
+    { path: "./fonts/zen/kaku-500.woff2", weight: "500" },
+    { path: "./fonts/zen/kaku-700.woff2", weight: "700" },
+  ],
+  variable: "--font-kaku",
   display: "swap",
   preload: false,
 });

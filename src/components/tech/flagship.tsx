@@ -6,29 +6,13 @@ import { TitleBlock } from "./title-block";
 import { OutlineWord } from "./outline-word";
 import { Decode } from "@/components/decode";
 import { tick } from "@/lib/sound";
+import { RxBlueprint } from "./rx-art/blueprint";
+import { RxDetails } from "./rx-art/details";
+import { RxDefs } from "./rx-art/defs";
 import t from "./tech.module.css";
 import f from "./flagship.module.css";
 
 // Every line here is from the ReticulOS code and site (research-reticulos.md): nothing estimated.
-
-const SHOTS = [
-  {
-    src: "/reticulos/ai-mode-dark.webp",
-    cap: "Ask your notes: answers that cite them",
-  },
-  {
-    src: "/reticulos/workspace-collections-dark.webp",
-    cap: "Collections: everything in one workspace",
-  },
-  {
-    src: "/reticulos/retmd-editor-dark.webp",
-    cap: "RetMD: notes written in cells",
-  },
-  {
-    src: "/reticulos/vault-dark.webp",
-    cap: "The vault: AES-256-GCM, on the device",
-  },
-];
 
 const PIPE = [
   {
@@ -167,7 +151,7 @@ function Harness() {
       <div className={f.harnessHead}>
         <h3 className={f.h3}>Ret Agent&apos;s harness</h3>
         <p className={f.p}>
-          His own agent loop. Every tool call goes through the same pipeline,
+          My own agent loop. Every tool call goes through the same pipeline,
           and anything that can&apos;t be undone stops and asks. Pick a call and
           watch it go through.
         </p>
@@ -254,43 +238,7 @@ function Harness() {
  * the AI inside it as a working pipeline, the agent's harness as something you can poke, and the road so far.
  */
 export function Flagship() {
-  const [shot, setShot] = useState(0);
-  const stage = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState(-1);
-
-  // 4.2s on each screen, counted afresh whenever it changes (a click on a thumbnail included), in step with its bar
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setTimeout(
-      () => setShot((n) => (n + 1) % SHOTS.length),
-      4200,
-    );
-    return () => window.clearTimeout(id);
-  }, [shot]);
-
-  // the screen leans toward the pointer
-  useEffect(() => {
-    const el = stage.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-      return;
-    const move = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect();
-      const x = (e.clientX - (r.left + r.width / 2)) / r.width;
-      const y = (e.clientY - (r.top + r.height / 2)) / r.height;
-      el.style.setProperty("--rx", `${(-y * 5).toFixed(2)}deg`);
-      el.style.setProperty("--ry", `${(x * 7).toFixed(2)}deg`);
-    };
-    const leave = () => {
-      el.style.setProperty("--rx", "0deg");
-      el.style.setProperty("--ry", "0deg");
-    };
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerleave", leave);
-    return () => {
-      el.removeEventListener("pointermove", move);
-      el.removeEventListener("pointerleave", leave);
-    };
-  }, []);
 
   return (
     <section
@@ -322,8 +270,8 @@ export function Flagship() {
         <p className={f.sub} data-reveal>
           A private desktop workspace where your notes, files and AI live
           together. Save from any app, find things by describing them, and ask
-          for an answer with sources or a task done in your browser and apps. He
-          designed it, built it and ships it alone.
+          for an answer with sources or a task done in your browser and apps. I
+          designed it, built it and ship it alone.
         </p>
         <p className={f.meta} data-reveal>
           <span>Founder · sole engineer</span>
@@ -334,42 +282,23 @@ export function Flagship() {
         </p>
       </div>
 
-      {/* the product, on a screen */}
-      <div className={f.stageWrap} data-reveal>
-        <div ref={stage} className={f.stage}>
-          <div className={f.screen}>
-            {SHOTS.map((s, i) => (
-              <Image
-                key={s.src}
-                src={s.src}
-                alt={i === shot ? `ReticulOS screenshot. ${s.cap}` : ""}
-                fill
-                sizes="(max-width: 900px) 92vw, 62vw"
-                className={f.shot}
-                data-on={i === shot ? "" : undefined}
-                priority={i === 0}
-              />
-            ))}
-            <span className={f.glare} aria-hidden="true" />
-          </div>
+      {/* the product, drawn on the sheet: how it works, then what it keeps */}
+      <RxDefs />
+      <div className={f.how} data-reveal>
+        <h3 className={f.h3}>How it works</h3>
+        <p className={f.p}>
+          Save from any app, ask in your own words, and the answer comes back with the note it came from.
+        </p>
+        <div className={f.blueprintWrap}>
+          <RxBlueprint />
         </div>
-        <ol className={f.thumbs}>
-          {SHOTS.map((s, i) => (
-            <li key={s.src}>
-              <button
-                type="button"
-                onClick={() => setShot(i)}
-                aria-pressed={i === shot}
-              >
-                <span
-                  className={f.thumbBar}
-                  data-on={i === shot ? "" : undefined}
-                />
-                {s.cap}
-              </button>
-            </li>
-          ))}
-        </ol>
+      </div>
+
+      <div className={f.holds}>
+        <h3 className={f.h3} data-reveal>
+          What it keeps
+        </h3>
+        <RxDetails />
       </div>
 
       {/* the AI inside, as a pipeline with a query moving through it */}

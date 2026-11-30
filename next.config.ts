@@ -39,6 +39,13 @@ const nextConfig: NextConfig = {
   // allow-lists) and no frame blocking (award showcases sometimes frame a site); the site uses none of these devices.
   async headers() {
     return [
+      // the art (drawings, paintings, maps, logos, sounds) isn't renamed when it changes, so not immutable: a day
+      // fresh (a changed painting reaches returning visitors within a day), then a month served from cache while it's
+      // checked in the background. Vercel's default is max-age=0, which revalidated every image on every visit.
+      {
+        source: "/:dir(zenith|media|reticulos|logos|sounds|audio|fonts)/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=2592000" }],
+      },
       {
         source: "/:path*",
         headers: [

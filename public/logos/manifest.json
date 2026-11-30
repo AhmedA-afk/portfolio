@@ -238,5 +238,13 @@
     "colour": "mono",
     "source_url": "https://cdn.jsdelivr.net/npm/simple-icons@16.39.0/icons/chessdotcom.svg",
     "notes": "Simple Icons 16.39.0 (CC0), unchanged apart from cleaning. Brand colour #81B64C. Pawn symbol."
+  },
+  {
+    "slug": "gmail",
+    "file": "gmail.svg",
+    "kind": "mark",
+    "colour": "colour",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Gmail_icon_(2020).svg",
+    "notes": "Google's 2020 Gmail icon, five official colours. Used for the public contact address, which is a Gmail address."
   }
 ]

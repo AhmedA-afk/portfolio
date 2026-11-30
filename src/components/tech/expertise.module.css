@@ -502,10 +502,6 @@
   gap: 8px;
 }
 
-.status i {
-  background: #6dffad;
-}
-
 .body {
   display: grid;
   grid-template-columns: minmax(0, 1.65fr) minmax(250px, 1fr);
@@ -589,7 +585,19 @@
   flex: 0 0 24px;
   align-self: center;
   height: 2px;
-  background: repeating-linear-gradient(90deg, var(--violet) 0 5px, transparent 5px 9px) 0 0 / 9px 2px;
+  overflow: visible;
+  clip-path: inset(-6px -4px -6px 0);
+}
+
+/* the dashes slide along by transform (on the GPU), inside a wire that clips them */
+.wire::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -9px;
+  right: 0;
+  background: repeating-linear-gradient(90deg, var(--violet) 0 5px, transparent 5px 9px);
   animation: flow 0.55s linear infinite;
 }
 
@@ -604,7 +612,7 @@
 }
 
 @keyframes flow {
-  to { background-position: 9px 0; }
+  to { transform: translateX(9px); }
 }
 
 .specs {
@@ -817,7 +825,15 @@
     width: 2px;
     height: auto;
     margin-left: 18px;
-    background: repeating-linear-gradient(var(--violet) 0 5px, transparent 5px 9px) 0 0 / 2px 9px;
+    clip-path: inset(0 -6px -4px -6px);
+  }
+
+  .wire::before {
+    left: 0;
+    right: 0;
+    top: -9px;
+    bottom: 0;
+    background: repeating-linear-gradient(var(--violet) 0 5px, transparent 5px 9px);
     animation-name: flowDown;
   }
 
@@ -842,12 +858,12 @@
 }
 
 @keyframes flowDown {
-  to { background-position: 0 9px; }
+  to { transform: translateY(9px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .trace path,
-  .wire,
+  .wire::before,
   .scopeLive i,
   .scopeNote,
   .pin[data-on="true"] .trail::after {

@@ -1,13 +1,13 @@
 /**
- * The site's secrets, counted. Finding one makes Zenbot announce it ("Secret 3 of 8: the held moon"); the tally
+ * The site's secrets, counted. Finding one makes Zenbot announce it ("Secret 3 of 8: a maple leaf caught"); the tally
  * lives in this browser only.
  */
 export const SECRETS = [
   { id: "konami", name: "the Konami code" },
   { id: "sudo", name: "sudo hire ahmed" },
-  { id: "wish", name: "a wish on a shooting star" },
-  { id: "constellation", name: "a constellation with a name" },
-  { id: "moon", name: "the held moon" },
+  { id: "lantern", name: "the lantern lit by hand" },
+  { id: "maple", name: "a maple leaf caught" },
+  { id: "checkmate", name: "the checkmate, watched to the end" },
   { id: "dizzy", name: "a dizzy Zenbot" },
   { id: "pet", name: "a petted Zenbot" },
   { id: "lost", name: "the sheet that was never drawn" },

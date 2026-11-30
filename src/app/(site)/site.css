@@ -16,3 +16,18 @@ body {
   white-space: nowrap;
   border: 0;
 }
+
+/* sections well off screen hold their CSS animations (see components/offscreen-pause.tsx) */
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
+}
+
+/* the lighter version, for devices that can't keep up (see components/perf-tier.tsx): decorative loops play once and
+   stop, Zenbot's chat indicators excepted */
+html[data-lite] :not([class*="zenbot-module"]),
+html[data-lite] :not([class*="zenbot-module"])::before,
+html[data-lite] :not([class*="zenbot-module"])::after {
+  animation-iteration-count: 1 !important;
+}

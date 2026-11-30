@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { ZenithSide } from "@/components/zenith/zenith-side";
+import { ZenSide } from "@/components/zen/zen-side";
 
-export const viewport: Viewport = { themeColor: "#0e0a16" };
+export const viewport: Viewport = { themeColor: "#e7e3e9" };
 
 const title = "Zenith · Ahmed Raza Ansari's creative side";
 const description =
-  "Zenith, the creative side of Ahmed Raza Ansari: one night, dusk to dawn, with his sketches (Kazuha first), a month of poems, books, playlists and chess.";
+  "Zenith, the creative side of Ahmed Raza Ansari, drawn on a sketchbook page: pencil drawings (Kazuha first), poems, books, playlists, the games he plays and a chess game.";
 
 export const metadata: Metadata = {
   title,
@@ -24,5 +24,5 @@ export const metadata: Metadata = {
 };
 
 export default function ZenithPage() {
-  return <ZenithSide />;
+  return <ZenSide />;
 }

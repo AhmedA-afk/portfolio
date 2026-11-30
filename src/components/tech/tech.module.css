@@ -55,13 +55,19 @@
   background-position: -1px -1px;
 }
 
-/* the same grid in violet, lit only under the pointer, like a lamp moving over the table */
-.root::after {
-  content: "";
+/* the same grid in violet, lit only under the pointer, like a lamp moving over the table. A small window moved by
+   transform, its grid shifted the other way so the lines stay on the page's grid: following the pointer repaints this
+   520px square, never the whole screen (a mask redrawn at the pointer on a full-screen layer did). */
+.lamp {
   position: fixed;
-  inset: 0;
+  left: 0;
+  top: 0;
   z-index: 0;
+  width: 520px;
+  height: 520px;
   pointer-events: none;
+  opacity: 0;
+  transform: translate3d(calc(var(--mx, 0px) - 260px), calc(var(--my, 0px) - 260px), 0);
   background-image:
     linear-gradient(rgba(106, 76, 255, 0.4) 1px, transparent 1px),
     linear-gradient(90deg, rgba(106, 76, 255, 0.4) 1px, transparent 1px),
@@ -72,9 +78,21 @@
     120px 120px,
     24px 24px,
     24px 24px;
-  background-position: -1px -1px;
-  -webkit-mask-image: radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), #000, transparent 72%);
-  mask-image: radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), #000, transparent 72%);
+  background-position: calc(259px - var(--mx, 0px)) calc(259px - var(--my, 0px));
+  -webkit-mask-image: radial-gradient(closest-side, #000, transparent 72%);
+  mask-image: radial-gradient(closest-side, #000, transparent 72%);
+  will-change: transform;
+  transition: opacity 0.4s;
+}
+
+.lamp[data-on] {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .lamp {
+    display: none;
+  }
 }
 
 .root main {
@@ -143,7 +161,7 @@
   animation: fade 0.7s var(--ease-out) 0.45s both;
 }
 
-.root[data-scrolled="true"] .top {
+.top[data-scrolled="true"] {
   background-color: var(--bg);
   box-shadow: 0 1px 0 var(--line);
 }
@@ -175,6 +193,16 @@
   font-weight: 800;
   letter-spacing: -0.02em;
   font-variation-settings: "wdth" 118;
+}
+
+/* the name in the header, cutting through the scripts I write it in when you point at it */
+.mark .markSlice {
+  display: block;
+  width: 86px;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  translate: 0 2px;
 }
 
 .markSide {
@@ -307,22 +335,6 @@
   background: var(--ink);
   color: #fff;
   clip-path: var(--chamfer);
-}
-
-.dot {
-  display: inline-block;
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--online);
-  animation: pulse 2.2s ease-out infinite;
-}
-
-@keyframes pulse {
-  0% { box-shadow: 0 0 0 0 rgba(19, 168, 90, 0.5); }
-  70% { box-shadow: 0 0 0 8px rgba(19, 168, 90, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(19, 168, 90, 0); }
 }
 
 @keyframes blink {
@@ -488,7 +500,14 @@
   position: relative;
   height: min(66vh, 640px);
   aspect-ratio: 660 / 950;
-  animation: rise 1.3s var(--ease-out) 0.7s both;
+  /* it rises without fading: it's the page's largest picture, and the browser doesn't count a picture fading up from
+     nothing as shown until the fade is over (3.6 s instead of 0.6 s). The arrival cut covers its first moments anyway. */
+  animation: riseSolid 1.3s var(--ease-out) 0.7s both;
+}
+
+@keyframes riseSolid {
+  from { transform: translateY(28px); }
+  to { transform: none; }
 }
 
 /* the chip cut-out from the chooser, unchanged so the two sides read as one */
@@ -509,50 +528,6 @@
   object-position: 50% 20%;
   transform: scale(1.06) translate(calc(var(--px) * -8px), calc(var(--py) * -6px));
   transition: transform 0.9s var(--ease-out);
-}
-
-.hudTop,
-.hudBottom {
-  position: absolute;
-  z-index: 1;
-  left: 22px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 9px;
-  background: rgba(14, 10, 22, 0.82);
-  color: #efe9ff;
-  font-family: var(--font-mono), monospace;
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  clip-path: var(--chamfer);
-}
-
-.hudTop {
-  top: 34px;
-}
-
-.hudBottom {
-  bottom: 18px;
-}
-
-.hudTop .dot {
-  background: #6dffad;
-}
-
-.scan {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 24%;
-  background: linear-gradient(to bottom, transparent, rgba(169, 140, 255, 0.16), transparent);
-  animation: scan 5.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-  pointer-events: none;
-}
-
-@keyframes scan {
-  from { transform: translateY(-110%); }
-  to { transform: translateY(440%); }
 }
 
 .heroFoot {
@@ -1425,9 +1400,7 @@
   .heroChip,
   .heroFoot > *,
   .cue,
-  .dot,
   .caret,
-  .scan,
   .stop[data-tag="Next"] .node,
   .ghost,
   .outlineWord > span {
