@@ -8,7 +8,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  useSyncExternalStore,
 } from "react";
 import { roman, sides, type SideId } from "./content";
 import { HoldButton } from "./hold-button";
@@ -37,14 +36,6 @@ const STAR =
  * The glowing half-disc at the bottom is the place to rest the pointer: resting there evens the halves out.
  * One animated value (--seam) drives the split, the divider and its handle, so they never drift apart.
  */
-const PHONE = "(max-width: 760px)";
-const isPhone = () => window.matchMedia(PHONE).matches;
-const subscribePhone = (cb: () => void) => {
-  const mq = window.matchMedia(PHONE);
-  mq.addEventListener("change", cb);
-  return () => mq.removeEventListener("change", cb);
-};
-
 export function SideSelect() {
   const [active, setActive] = useState<SideId | null>(null);
   const [chosen, setChosen] = useState<SideId | null>(null);
@@ -107,11 +98,8 @@ export function SideSelect() {
   }, [chosen, router]);
 
   const focusSide = chosen ?? active;
-  // On a phone the halves sit side by side too, but half a phone is too narrow for a side's overview, so at rest both
-  // show as their strips (the name running up the half); a tap opens one and folds the other.
-  const phone = useSyncExternalStore(subscribePhone, isPhone, () => false);
   const level = (id: SideId): Level =>
-    !focusSide ? (phone ? 1 : 2) : focusSide === id ? 3 : 1;
+    !focusSide ? 2 : focusSide === id ? 3 : 1;
 
   const open = useCallback(
     (id: SideId | null, delay = 0) => {

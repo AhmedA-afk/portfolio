@@ -1842,33 +1842,35 @@ button.hold:focus-visible {
 /* ---------------------------------------------------------------- phones */
 
 @media (max-width: 760px) {
-  /* side by side, as on a wide screen: at rest both halves are strips with their names running up them (a phone's
-     half is too narrow for an overview); a tap opens one to 80% and folds the other */
   .stage {
-    --pad: 16px;
+    --pad: 20px;
     --col-top: 64px;
     --col-bottom: 20px;
+    flex-direction: column;
+  }
+
+  .layer,
+  .l1 {
+    width: 100%;
+    height: 100%;
+    top: 0;
+    bottom: 0;
   }
 
   .l1 {
-    gap: 10px;
+    gap: 12px;
   }
 
-  /* at rest each strip fills its half, so the names stand large in the middle of it */
-  .stage[data-focus="none"] .l1 {
-    width: 50vw;
-  }
-
-  .stage[data-focus="none"] .vName {
-    font-size: min(40svh, 30vw);
-  }
-
+  .vName,
+  .vSide,
+  .ahmed .vName,
   .ahmed .vSide {
-    font-size: 15px;
+    writing-mode: horizontal-tb;
+    transform: none;
   }
 
-  .zenith .vSide {
-    font-size: 24px;
+  .vName {
+    font-size: clamp(36px, 8svh, 64px);
   }
 
   .col,
@@ -1877,6 +1879,22 @@ button.hold:focus-visible {
     left: var(--pad);
     right: var(--pad);
     width: auto;
+  }
+
+  .seamLine {
+    top: var(--seam);
+    bottom: auto;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: 1px;
+    transform: translateY(-0.5px);
+    background: linear-gradient(to right, transparent, rgba(169, 140, 255, 0.85) 18%, rgba(169, 140, 255, 0.85) 82%, transparent);
+  }
+
+  .seam {
+    top: var(--seam);
+    left: 50%;
   }
 
   .tab,
@@ -1985,24 +2003,80 @@ button.hold:focus-visible {
     font-size: 22px;
   }
 
-  /* the small line over it stays on one line in a phone's 80% panel */
-  .holdMicro {
-    font-size: 9px;
-    letter-spacing: 0.12em;
-    white-space: nowrap;
+  /* The loader parts across the middle, like the stacked halves under it: Ahmed's half above the line goes up,
+     Zenith's below it goes down. The names decode either side of the line, one above it and one below. */
+  .loaderHalfL,
+  .loaderHalfR {
+    left: 0;
+    right: 0;
+    width: auto;
+    height: 50%;
+  }
+
+  .loaderHalfL {
+    top: 0;
+    bottom: auto;
+  }
+
+  .loaderHalfR {
+    top: auto;
+    bottom: 0;
+  }
+
+  .loader[data-phase="split"] .loaderHalfL {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  .loader[data-phase="split"] .loaderHalfR {
+    clip-path: inset(100% 0 0 0);
+  }
+
+  .loaderLine {
+    width: 64vw;
+  }
+
+  .loader[data-phase="split"] .loaderLine {
+    width: 100vw;
+    transform: translate(-50%, -50%);
   }
 
   .loaderNameL,
   .loaderNameR {
-    font-size: 11vw;
+    left: 0;
+    right: 0;
+    font-size: 15vw;
+    text-align: center;
   }
 
+  .loaderNameL {
+    bottom: calc(50% + 18px);
+    transform: none;
+  }
+
+  .loaderNameR {
+    top: calc(50% + 18px);
+    bottom: auto;
+  }
+
+  .loader[data-phase="split"] .loaderNameL {
+    transform: translateY(-30svh);
+  }
+
+  .loader[data-phase="split"] .loaderNameR {
+    transform: translateY(30svh);
+  }
+
+  /* the progress reads under Zenith's name; the address line waits for a wider screen */
   .loaderLabelL {
-    left: 20px;
+    top: auto;
+    bottom: calc(7vh + 40px);
+    left: 0;
+    right: 0;
+    text-align: center;
   }
 
   .loaderLabelR {
-    right: 20px;
+    display: none;
   }
 }
 
