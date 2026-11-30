@@ -462,7 +462,7 @@ function Panel({
                             #{" "}
                           </span>
                           {x.title}
-                        </h3>
+                        </h3>{" "}
                         <p>{x.body}</p>
                       </li>
                     ))}
@@ -481,12 +481,13 @@ function Panel({
                           key={x.title}
                           style={{ "--i": i } as React.CSSProperties}
                         >
-                          <span className={s.num}>{roman[i]}.</span>
+                          {/* the spaces don't render (grid and flex items); they keep the words apart for crawlers */}
+                          <span className={s.num}>{roman[i]}.</span>{" "}
                           <span className={s.entry}>
-                            <span className={s.entryTitle}>{x.title}</span>
+                            <span className={s.entryTitle}>{x.title}</span>{" "}
                             <span className={s.leader} aria-hidden="true" />
                             <span className={s.entryMeta}>{x.meta}</span>
-                          </span>
+                          </span>{" "}
                           <span className={s.entryBody}>{x.body}</span>
                         </li>
                       ))}
