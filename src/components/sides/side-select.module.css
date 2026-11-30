@@ -2062,3 +2062,22 @@
     animation: none;
   }
 }
+
+/* without JavaScript the intro never plays, so the "hold" state mustn't hide anything (this matches only then) */
+@media (scripting: none) {
+  .stage[data-intro="hold"] .l23,
+  .stage[data-intro="hold"] .seam,
+  .stage[data-intro="hold"] .restGlow,
+  .stage[data-intro="hold"] .restEdge,
+  .stage[data-intro="hold"] .tab,
+  .stage[data-intro="hold"] .top,
+  .stage[data-intro="hold"] .edgeStar,
+  .stage[data-intro="hold"] .ahmed .art {
+    opacity: 1;
+    transform: none;
+  }
+
+  .stage[data-intro="hold"] .zenith .artInner {
+    transform: none;
+  }
+}
