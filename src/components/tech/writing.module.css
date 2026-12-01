@@ -1,7 +1,7 @@
 /* Writing: a document register. Rows open on hover to show the abstract; the open row inverts to ink. */
 
 .section {
-  padding: 18vh var(--pad) 14vh;
+  padding: var(--gap-section) var(--pad) calc(var(--gap-section) * 0.5);
 }
 
 .head {
@@ -9,7 +9,7 @@
   isolation: isolate;
   display: grid;
   gap: 18px;
-  margin-bottom: 8vh;
+  margin-bottom: var(--gap-head);
 }
 
 .title {

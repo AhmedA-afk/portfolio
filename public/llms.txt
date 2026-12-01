@@ -14,7 +14,7 @@ Contact: ahmedansari.connect@gmail.com · Résumé: https://www.ahmedansari.me/r
 ## Work
 
 - [ReticulOS](https://www.reticulos.com): desktop knowledge workspace (Mac 0.13.7; Windows and Linux 0.13.2). On-device embeddings, hybrid retrieval with citations, encryption at rest, and Ret Agent on his own agent harness (policy, hard rules, a guardian, approvals, audit)
-- Motadata, 2024 to 2026: a multi-user AI assistant over 41 ITSM modules with a four-server MCP layer; red teaming a shipping LLM feature; Text-to-SQL from ~50% to 80% on a 100-prompt eval set
+- Motadata, 2024 to 2026: KBCC (Knowledge Base Command Center), an AI assistant built on source code, docs and a Functional Knowledge Map of the ITSM product, with a four-server MCP layer; red teaming a shipping LLM feature; Text-to-SQL from ~50% to 80% on a 100-prompt eval set
 - [Relay](https://relay-itsm-gamma.vercel.app): a service desk built to showcase Jev, TypeSafe's System One decision model, against rules and an LLM
 - [Uniblock](https://uniblock-web.vercel.app): Chrome MV3 blocker, ~109,000 filters compiled to ~13,000 rules on the device
 - [LMVersity](https://lmversity.com): free AI-engineering curriculum, 33 tracks

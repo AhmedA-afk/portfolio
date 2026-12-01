@@ -9,7 +9,7 @@ import t from "./tech.module.css";
 import w from "./writing.module.css";
 
 // Writing, as a document register: numbered, dated, with a status. Published essays are on Medium;
-// the drafts are the two "coming soon" posts from the old blog page, with his own titles and excerpts.
+// only what's out.
 type Post = {
   id: string;
   date: string;
@@ -46,27 +46,6 @@ const posts: Post[] = [
       "Exploring the potential of generative AI in education: from the fear of cheating to personalised learning, operational efficiency and creative empowerment.",
     tags: ["Education", "GenAI"],
   },
-  {
-    id: "003",
-    date: "—",
-    title:
-      "Understanding LLM Quantization: GGUF & The Future of Local Inference",
-    status: "In draft",
-    where: "Coming later",
-    abstract:
-      "How quantisation techniques like GGUF recalibrate weights to run large models on consumer hardware without significant accuracy loss.",
-    tags: ["Local LLMs"],
-  },
-  {
-    id: "004",
-    date: "—",
-    title: "Building Agentic Workflows with LangChain",
-    status: "In draft",
-    where: "Coming later",
-    abstract:
-      "Constructing agents that can reason, plan and carry out multi-step tasks.",
-    tags: ["Agents"],
-  },
 ];
 
 export function Writing() {
@@ -76,9 +55,9 @@ export function Writing() {
     <section id="writing" className={w.section} aria-labelledby="writing-title">
       <div className={w.head}>
         <OutlineWord text="Writing" />
-        <TitleBlock sheet={4} title="Writing" />
+        <TitleBlock sheet={5} title="Writing" />
         <p className={t.label} data-reveal>
-          <span>04</span> <Decode text="Writing" />
+          <span>05</span> <Decode text="Writing" />
         </p>
         <h2 id="writing-title" className={w.title}>
           <span className={w.mask} data-reveal="line">
@@ -86,7 +65,7 @@ export function Writing() {
           </span>
         </h2>
         <p className={w.sub} data-reveal>
-          Long-form, on Medium. Two out, two in draft.
+          Long-form, on Medium.
         </p>
       </div>
 

@@ -78,7 +78,7 @@ const RULES: Rule[] = [
   {
     test: /motadata|itsm|assistant|red team|text.?to.?sql|work experience|experience|job history/i,
     say: [
-      "At Motadata he built a multi-user AI assistant over 41 ITSM modules (about 8,500 chunks, a four-server MCP layer, ~500 tests), red-teamed a shipping LLM feature, and took Text-to-SQL from about 50% to 80%.",
+      "At Motadata he built KBCC, the Knowledge Base Command Center: source code, documentation and his Functional Knowledge Map of the product, with agent tools on a four-server MCP layer (41 ITSM modules, ~500 tests), red-teamed a shipping LLM feature, and took Text-to-SQL from about 50% to 80%.",
     ],
     g: "nod",
   },

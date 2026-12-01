@@ -112,6 +112,8 @@ export function HoldButton({
   };
 
   return (
+    // the box under the button is its depth: the button sits on it like the top of a block, and sinks into it when pressed
+    <span className={`${s.holdBox} ${tone === "tech" ? s.holdTech : s.holdArt}`}>
     <button
       ref={btn}
       type="button"
@@ -167,5 +169,6 @@ export function HoldButton({
       </span>
       <span className={s.holdTicks} aria-hidden="true" />
     </button>
+    </span>
   );
 }

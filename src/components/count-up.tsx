@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * A number that counts up the first time `run` is true while it is on screen. Anything that is not a plain number
+ * A number that counts up the first time `run` is true while it is on screen (until then it shows its real value). Anything that is not a plain number
  * ("50→80%", "GGUF", "0.13.7") is shown as it is. The server renders the final value, so nothing is lost without JS.
  */
 export function CountUp({
@@ -21,7 +21,7 @@ export function CountUp({
   const done = useRef(false);
   const armed = useRef(false);
 
-  // on the pinned desktop timeline, numbers wait at zero until their stop is reached
+  // on the pinned desktop timeline, a number counts up when its stop is reached
   useEffect(() => {
     if (!numeric) return;
     const mq = window.matchMedia(
@@ -31,10 +31,8 @@ export function CountUp({
       done.current = true;
       return;
     }
+    // stops not reached yet show their real numbers (zeros read as broken data); reaching one counts it up afresh
     armed.current = true;
-    const t = window.setTimeout(() => {
-      if (!done.current) setShown(value.replace(/\d/g, "0"));
-    }, 0);
     // the timeline unpins (a narrower window, a rotated tablet): its numbers just show, they'd never count up now
     const onChange = () => {
       if (mq.matches) return;
@@ -43,10 +41,7 @@ export function CountUp({
       setShown(value);
     };
     mq.addEventListener("change", onChange);
-    return () => {
-      window.clearTimeout(t);
-      mq.removeEventListener("change", onChange);
-    };
+    return () => mq.removeEventListener("change", onChange);
   }, [numeric, value]);
 
   // once a count starts it runs to the end, even if the timeline has already moved on

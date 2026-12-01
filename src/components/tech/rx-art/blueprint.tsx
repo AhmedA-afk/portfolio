@@ -111,13 +111,15 @@ function Glyph({ kind, x, y }: { kind: Icon; x: number; y: number }) {
       return (
         <g transform={t} className={a.ln}>
           <path d="M9 5 H20 L25 10 V27 H9 Z" />
-          <path d="M20 5 V10 H25 M12 15 H22 M12 19 H22 M12 23 H18" className={a.thin} />
+          <path d="M20 5 V10 H25 M12 15 H22 M12 19 H18" className={a.thin} />
+          <rect x="6" y="20" width="14" height="7" rx="1" className={a.pdfFill} />
         </g>
       );
     case "voice":
       return (
         <g transform={t} className={a.ln}>
-          <path d="M6 16 V16 M10 12 V20 M14 8 V24 M18 11 V21 M22 7 V25 M26 13 V19" />
+          <circle cx="6" cy="16" r="3" className={a.recDot} />
+          <path d="M12 12 V20 M16 8 V24 M20 11 V21 M24 7 V25 M28 13 V19" />
         </g>
       );
     case "text":
@@ -204,9 +206,16 @@ function Button({ label, glyph, y, w }: { label: string; glyph: "plus" | "mic"; 
 }
 
 /** a callout: its number and name, the lines under it, and in the wide arrangement a leader to what it's about */
-function Callout({ id, at, lh, title, lines, leader }: { id: string; at: Pt; lh: number; title: string; lines: string[]; leader?: number }) {
+function Callout({ id, at, lh, title, lines, leader, wide }: { id: string; at: Pt; lh: number; title: string; lines: string[]; leader?: number; wide: boolean }) {
   return (
     <g data-call={id} className={a.call}>
+      <rect
+        className={a.callHl}
+        x={at.x - 7}
+        y={at.y - (wide ? 14 : 18)}
+        width={title.length * (wide ? 8.3 : 10.5) + 12}
+        height={wide ? 20 : 25}
+      />
       {leader !== undefined && (
         <>
           <path d={`M898 ${leader} H862`} className={`${a.ln} ${a.thin}`} />
@@ -244,9 +253,17 @@ function Drawing({ L }: { L: Layout }) {
     const cite = q("[data-cite]")[0] as SVGPathElement;
     const chip = q("[data-chip]")[0];
     const send = q("[data-send]")[0];
+    const mouse = q("[data-mouse]")[0];
+    const field = q("[data-field]")[0];
     const [cSave, cAsk, cAnswer, cKept] = ["save", "ask", "answer", "kept"].map((k) => q(`[data-call="${k}"]`)[0]);
     const len = cite.getTotalLength();
     const on = (els: Element[], v: boolean) => els.forEach((e) => (v ? e.setAttribute("data-on", "") : e.removeAttribute("data-on")));
+    // one step lit at a time: 01 save, 02 ask, 03 answer, 04 kept
+    const calls = [cSave, cAsk, cAnswer, cKept];
+    const step = (c: Element | null) => {
+      on(calls, false);
+      if (c) on([c], true);
+    };
 
     // the start: what was already saved, nothing asked
     tl.set(cards, { autoAlpha: 0, y: SLOT(0) }, 0)
@@ -260,7 +277,8 @@ function Drawing({ L }: { L: Layout }) {
       .set(cite, { strokeDasharray: len, strokeDashoffset: len, autoAlpha: 0 }, 0)
       .set(ph, { autoAlpha: 1 }, 0)
       .set(packet, { autoAlpha: 0 }, 0)
-      .call(() => on([...srcs, ...cards, cSave, cAsk, cAnswer, cKept], false), [], 0);
+      .set(mouse, { autoAlpha: 0, x: 700, y: 320, scale: 1 }, 0)
+      .call(() => on([...srcs, ...cards, ...calls, field], false), [], 0);
 
     LOOP.forEach((_, i) => {
       const at = `L${i}`;
@@ -269,8 +287,8 @@ function Drawing({ L }: { L: Layout }) {
       tl.call(
         () => {
           on(srcs, false);
-          on([cAsk, cAnswer, cKept], false);
-          on([srcs[i], cSave], true);
+          on([srcs[i]], true);
+          step(cSave);
         },
         [],
         at,
@@ -286,24 +304,43 @@ function Drawing({ L }: { L: Layout }) {
       const before = [...cards.slice(0, i).reverse(), ...base];
       tl.to(before, { y: (k: number) => SLOT(k + 1), duration: 0.45, ease: "power3.inOut" }, `${at}+=1.5`)
         .set(packet, { autoAlpha: 0 }, `${at}+=1.75`)
-        .fromTo(cards[i], { autoAlpha: 0, y: SLOT(0) - 10 }, { autoAlpha: 1, y: SLOT(0), duration: 0.4 }, `${at}+=1.75`)
-        .call(() => on([cKept], true), [], `${at}+=1.75`);
-      // 2. ask: the question types itself
-      tl.call(() => on([cAsk], true), [], "+=0.3")
+        .fromTo(cards[i], { autoAlpha: 0, y: SLOT(0) - 10 }, { autoAlpha: 1, y: SLOT(0), duration: 0.4 }, `${at}+=1.75`);
+      // 2. ask: this is the visitor's part, so a pointer does it: it goes to the box, clicks, the question is typed,
+      // and it presses send
+      tl.call(
+        () => {
+          on(srcs, false);
+          step(cAsk);
+        },
+        [],
+        "+=0.3",
+      )
+        .set(mouse, { autoAlpha: 1, x: 700, y: 330 }, "<")
+        .to(mouse, { x: 560, y: 140, duration: 0.75, ease: "power2.inOut" })
+        .to(mouse, { scale: 0.82, transformOrigin: "0% 0%", duration: 0.08 })
+        .to(mouse, { scale: 1, duration: 0.14 })
+        .call(() => on([field], true), [], "<")
         .to(ph, { autoAlpha: 0, duration: 0.1 }, "<")
         .set(qs[i], { autoAlpha: 1 }, "<")
         .to(qs[i].querySelectorAll("tspan"), { opacity: 1, duration: 0.01, stagger: 0.042, ease: "none" })
-        .to(send, { scale: 0.86, transformOrigin: "50% 50%", duration: 0.08 }, "+=0.15")
-        .to(send, { scale: 1, duration: 0.15 });
+        .to(mouse, { x: 800, y: 138, duration: 0.45, ease: "power2.inOut" }, "+=0.1")
+        .to(mouse, { scale: 0.82, duration: 0.08 })
+        .to(send, { scale: 0.86, transformOrigin: "50% 50%", duration: 0.08 }, "<")
+        .to(mouse, { scale: 1, duration: 0.14 })
+        .to(send, { scale: 1, duration: 0.15 }, "<")
+        .to(mouse, { autoAlpha: 0, x: 830, y: 170, duration: 0.3 });
       // 3. answer: it opens, and its citation points at the note it came from
-      tl.call(() => on([cAnswer], true), [], "+=0.1")
+      tl.call(() => step(cAnswer), [], "-=0.2")
         .to(answer, { scaleY: 1, duration: 0.4, ease: "power3.inOut" }, "<")
         .fromTo(ans[i], { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.4 }, "-=0.1")
         .to(chip, { autoAlpha: 1, duration: 0.25 }, "-=0.15")
         .set(cite, { autoAlpha: 1 })
         .to(cite, { strokeDashoffset: 0, duration: 0.45, ease: "power2.inOut" })
         .call(() => on([cards[i]], true))
-        .to({}, { duration: 1.9 });
+        .to({}, { duration: 1.1 })
+        // 4. kept: and it's all still there, on your computer
+        .call(() => step(cKept))
+        .to({}, { duration: 1.5 });
       // clear for the next one
       tl.to([ans[i], qs[i], chip], { autoAlpha: 0, duration: 0.3 })
         .to(cite, { strokeDashoffset: len, duration: 0.3 }, "<")
@@ -311,7 +348,7 @@ function Drawing({ L }: { L: Layout }) {
         .set(cite, { autoAlpha: 0 })
         .set(qs[i].querySelectorAll("tspan"), { opacity: 0 })
         .to(ph, { autoAlpha: 1, duration: 0.2 })
-        .call(() => on([cards[i]], false));
+        .call(() => on([cards[i], field], false));
     });
     // put everything back for the next round
     tl.to(cards, { autoAlpha: 0, duration: 0.4 }, "+=0.3").to(base, { y: (k: number) => SLOT(k), duration: 0.5, ease: "power3.inOut" });
@@ -326,7 +363,7 @@ function Drawing({ L }: { L: Layout }) {
       aria-label="Diagram of ReticulOS. Things come in four ways: a PDF from the + menu, a lecture with Record, text selected on a web page with Control Option S, and a part of the screen with Control Option 4. Each lands in the ReticulOS window. You ask a question in your own words, and the answer comes back with a link to the note it came from. Everything is kept encrypted on your computer."
     >
       {/* ---------------- where things come from, and how each gets in */}
-      <Callout id="save" at={L.save} lh={L.lh} title="01 Save" lines={["Shortcuts from any app, the + menu, or Record."]} />
+      <Callout id="save" wide={wide} at={L.save} lh={L.lh} title="01 Save" lines={["Shortcuts from any app, the + menu, or Record."]} />
 
       <g data-src="0" className={a.src} data-on="">
         <path data-flow d={L.flow[0]} className={a.flow} />
@@ -334,7 +371,7 @@ function Drawing({ L }: { L: Layout }) {
           <path d="M40 62 H140 L162 84 V152 H40 Z" className={`${a.ln} ${a.card}`} />
           <path d="M140 62 V84 H162" className={a.ln} />
           <path d="M54 96 H146 M54 108 H146 M54 120 H130 M54 132 H140" className={`${a.ln} ${a.thin} ${a.faint}`} />
-          <rect x="120" y="134" width="34" height="13" className={a.inkFill} />
+          <rect x="120" y="134" width="34" height="13" className={a.pdfFill} />
           <text x="125" y="144.5" className={a.tag}>
             PDF
           </text>
@@ -349,8 +386,9 @@ function Drawing({ L }: { L: Layout }) {
         <path data-flow d={L.flow[1]} className={a.flow} />
         <g transform={mv(L.src[1])}>
           <rect x="40" y="196" width="222" height="52" rx="26" className={`${a.ln} ${a.card}`} />
-          <circle cx="66" cy="222" r="13" className={a.ln} />
-          <path d="M66 214.5 a3 3 0 0 1 3 3 V222 a3 3 0 0 1 -6 0 V217.5 a3 3 0 0 1 3 -3 Z M61 221.5 a5 5 0 0 0 10 0 M66 226.5 V229.5" className={`${a.ln} ${a.thin}`} />
+          {/* recording: the red dot */}
+          <circle cx="66" cy="222" r="12" className={a.recRing} />
+          <circle cx="66" cy="222" r="7" className={a.recDot} />
           {Array.from({ length: 24 }, (_, k) => {
             const h = 5 + Math.round(Math.abs(Math.sin(k * 1.3) * 12) + ((k * 7) % 5));
             return <line key={k} x1={92 + k * 6.5} x2={92 + k * 6.5} y1={222 - h} y2={222 + h} className={`${a.ln} ${a.thin}`} />;
@@ -366,9 +404,13 @@ function Drawing({ L }: { L: Layout }) {
         <path data-flow d={L.flow[2]} className={a.flow} />
         <g transform={mv(L.src[2])}>
           <rect x="40" y="290" width="222" height="86" rx="5" className={`${a.ln} ${a.card}`} />
-          <path d="M48 306 V298 a3 3 0 0 1 3 -3 H118 a3 3 0 0 1 3 3 V306" className={`${a.ln} ${a.thin}`} />
-          <path d="M56 301 H108" className={`${a.ln} ${a.thin} ${a.faint}`} />
-          <rect x="130" y="296" width="122" height="7" rx="3.5" className={`${a.ln} ${a.thin}`} />
+          {/* a browser: its three window buttons, a tab, the address bar */}
+          <circle cx="49" cy="298" r="2.6" className={a.tlRed} />
+          <circle cx="57" cy="298" r="2.6" className={a.tlAmber} />
+          <circle cx="65" cy="298" r="2.6" className={a.tlGreen} />
+          <path d="M74 306 V298 a3 3 0 0 1 3 -3 H124 a3 3 0 0 1 3 3 V306" className={`${a.ln} ${a.thin}`} />
+          <path d="M82 301 H116" className={`${a.ln} ${a.thin} ${a.faint}`} />
+          <rect x="134" y="296" width="118" height="7" rx="3.5" className={`${a.ln} ${a.thin}`} />
           <path d="M40 306 H262" className={a.ln} />
           <rect x="52" y="316" width="62" height="48" className={`${a.ln} ${a.thin} ${a.hatch}`} />
           {/* the text you select */}
@@ -385,10 +427,12 @@ function Drawing({ L }: { L: Layout }) {
       <g data-src="3" className={a.src}>
         <path data-flow d={L.flow[3]} className={a.flow} />
         <g transform={mv(L.src[3])}>
-          <rect x="40" y="422" width="182" height="80" className={`${a.ln} ${a.card}`} />
-          <path d="M46 496 L92 448 L120 474 L138 458 L216 496" className={a.ln} />
-          <path d="M92 448 L104 472 L120 474" className={`${a.ln} ${a.thin}`} />
-          <circle cx="186" cy="442" r="9" className={a.ln} />
+          {/* a picture: sky, sun, hills */}
+          <rect x="40" y="422" width="182" height="80" className={a.sky} />
+          <circle cx="186" cy="442" r="9" className={a.sun} />
+          <path d="M112 502 L152 468 L170 480 L222 446 V502 Z" className={a.hillBack} />
+          <path d="M40 502 L92 448 L120 474 L138 458 L190 502 Z" className={a.hill} />
+          <rect x="40" y="422" width="182" height="80" className={a.ln} />
           {/* the part of the screen you drag out */}
           <g className={a.area}>
             <rect x="82" y="432" width="116" height="62" />
@@ -419,7 +463,7 @@ function Drawing({ L }: { L: Layout }) {
         <path d="M806 71 L810 75 L814 71" className={`${a.ln} ${a.thin}`} />
 
         {/* the ask field */}
-        <rect x="420" y="112" width="400" height="44" rx="7" className={`${a.ln} ${a.card}`} />
+        <rect data-field x="420" y="112" width="400" height="44" rx="7" className={`${a.ln} ${a.card} ${a.field}`} />
         <text data-ph x="436" y="139" className={a.placeholder} opacity="0">
           Ask anything…
         </text>
@@ -435,15 +479,19 @@ function Drawing({ L }: { L: Layout }) {
 
         {/* the answer, and its citation pointing down at the note it came from */}
         <g data-answer>
-          <rect x="420" y="166" width="400" height="56" rx="7" className={`${a.ln} ${a.card}`} />
+          {/* Ret's answer, in its own colour so it reads as the reply */}
+          <rect x="420" y="166" width="400" height="56" rx="7" className={a.answerBox} />
+          <text x="436" y="184" className={a.answerBy}>
+            Ret
+          </text>
           {LOOP.map((Q, i) => (
-            <text key={i} data-a={i} x="436" y="199" className={a.answerText} opacity={i === 0 ? 1 : 0}>
+            <text key={i} data-a={i} x="436" y="207" className={a.answerText} opacity={i === 0 ? 1 : 0}>
               {Q.a}
             </text>
           ))}
           <g data-chip>
-            <rect x="772" y="183" width="36" height="22" rx="5" className={a.vioFill} />
-            <text x="790" y="198.5" textAnchor="middle" className={a.chipText}>
+            <rect x="772" y="183" width="36" height="22" rx="5" className={a.chipW} />
+            <text x="790" y="198.5" textAnchor="middle" className={a.chipTextVio}>
               #1
             </text>
           </g>
@@ -464,6 +512,11 @@ function Drawing({ L }: { L: Layout }) {
             <rect x="410" y="230" width="420" height="292" />
           </clipPath>
         </defs>
+
+        {/* the visitor's pointer, for the part they'd do */}
+        <g data-mouse opacity="0" transform="translate(700 320)">
+          <path d="M0 0 L0 20 L5.5 15 L9.5 23.5 L13 22 L9 13.5 L16 13 Z" className={a.pointer} />
+        </g>
       </g>
 
       {/* the thing in flight */}
@@ -473,10 +526,11 @@ function Drawing({ L }: { L: Layout }) {
       </g>
 
       {/* ---------------- the callouts */}
-      <Callout id="ask" at={L.ask} lh={L.lh} title="02 Ask" lines={["In your own words."]} leader={wide ? 134 : undefined} />
-      <Callout id="answer" at={L.answer} lh={L.lh} title="03 Answer" lines={["With a link to the note it came from."]} leader={wide ? 194 : undefined} />
+      <Callout id="ask" wide={wide} at={L.ask} lh={L.lh} title="02 Ask" lines={["In your own words."]} leader={wide ? 134 : undefined} />
+      <Callout id="answer" wide={wide} at={L.answer} lh={L.lh} title="03 Answer" lines={["With a link to the note it came from."]} leader={wide ? 194 : undefined} />
       <Callout
         id="kept"
+        wide={wide}
         at={L.kept}
         lh={L.lh}
         title="04 Kept"

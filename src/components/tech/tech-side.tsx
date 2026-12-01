@@ -10,11 +10,12 @@ import Lenis from "lenis";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Glitch } from "@/components/glitch";
 import { SheetFrame } from "./sheet-frame";
 import { DetailSheet } from "./detail-sheet";
 import { Flagship } from "./flagship";
+import { Work } from "./work";
 import { Logo } from "@/components/logo";
 import { NameSlice } from "./name-slice";
 import { isLite } from "@/components/perf-tier";
@@ -28,6 +29,7 @@ import { Writing } from "./writing";
 import { CommandPalette } from "./command-palette";
 import t from "./tech.module.css";
 
+const WorkM = memo(Work);
 const FlagshipM = memo(Flagship);
 const ExpertiseM = memo(Expertise);
 const WritingM = memo(Writing);
@@ -37,6 +39,7 @@ const noop = () => () => {};
 
 const NAV = [
   { id: "journey", label: "Journey" },
+  { id: "work", label: "Work" },
   { id: "flagship", label: "Flagship" },
   { id: "expertise", label: "Expertise" },
   { id: "writing", label: "Writing" },
@@ -89,6 +92,24 @@ function drawRail(inner: HTMLElement, band: HTMLElement): Rail | null {
     build: "",
     future: `M${last} ${y} H${w}`,
   };
+}
+
+/**
+ * A stop's dates as calendar blocks: "Aug 2024 — May 2025" becomes Aug / 2024 → May / 2025. A month without a year
+ * takes the year after it ("May — Jul 2024"), and "now" is its own block.
+ */
+function dateParts(when: string) {
+  const raw = when.split(" — ").map((p) => p.trim());
+  const parts = raw.map((p) => {
+    if (/^now$/i.test(p)) return { m: "", y: "Now", now: true };
+    const w = p.split(" ");
+    const last = w[w.length - 1];
+    return /^\d{4}$/.test(last) ? { m: w.slice(0, -1).join(" "), y: last, now: false } : { m: p, y: "", now: false };
+  });
+  parts.forEach((p, k) => {
+    if (!p.y) p.y = parts.slice(k + 1).find((q) => /^\d{4}$/.test(q.y))?.y ?? "";
+  });
+  return parts;
 }
 
 /** The technical side: one long scroll, section by section. Lenis smooths it; GSAP pins the journey. */
@@ -324,6 +345,8 @@ export function TechSide() {
         // keyboard focus inside the track scrolls the page until that stop reaches the playhead
         const onFocus = (e: FocusEvent) => {
           const st = tween.scrollTrigger;
+          // only keyboard focus: a click's focus would move the card out from under the pointer before the click lands
+          if (!(e.target as HTMLElement).matches(":focus-visible")) return;
           const li = (e.target as HTMLElement).closest("li");
           if (!st || !li || !xs.length) return;
           const i = Array.from(li.parentElement?.children ?? []).indexOf(li);
@@ -610,24 +633,6 @@ export function TechSide() {
                 {journeyIntro.status}
               </p>
             </div>
-            {/* the flagship, first on screen: the message lands at the start, and it leads into the page */}
-            <a href="#flagship" className={t.flagCard}>
-              <Image src="/logos/reticulos.svg" alt="" width={44} height={44} className={t.flagMark} />
-              <span className={t.flagText}>
-                <span className={t.flagKicker}>Flagship · designed, built and shipped alone</span>
-                <span className={t.flagName}>ReticulOS</span>
-                <span className={t.flagLine}>
-                  Drop it in. Take it further. Your notes, files and an AI that answers with sources and can work
-                  your browser and apps for you.
-                </span>
-              </span>
-              <span className={t.flagGo}>
-                See it work
-                <svg viewBox="0 0 12 16" aria-hidden="true">
-                  <path d="M6 1 V14 M1 9 L6 14 L11 9" />
-                </svg>
-              </span>
-            </a>
           </div>
 
           <p className={t.cue} aria-hidden="true">
@@ -664,7 +669,7 @@ export function TechSide() {
                     <i className={t.keyBuild} /> build
                   </li>
                   <li>
-                    <i className={t.keyShip} /> shipped
+                    <i className={t.keyShip} /> ship
                   </li>
                 </ul>
               </div>
@@ -715,11 +720,28 @@ export function TechSide() {
                       <article className={t.card}>
                         {/* the spaces don't render (flex items, block boundaries); they keep fields apart for crawlers */}
                         <header className={t.cardHead}>
-                          <span className={`${t.tag} ${TAG_CLASS[st.tag]}`}>
-                            {st.tag}
-                          </span>{" "}
-                          <span>{st.when}</span>{" "}
-                          <span className={t.where}>{st.where}</span>
+                          <span className={t.when} aria-hidden="true">
+                            {dateParts(st.when).map((p, k) => (
+                              <Fragment key={k}>
+                                {k > 0 && (
+                                  <svg className={t.whenArrow} viewBox="0 0 24 10">
+                                    <path d="M0 5 H22 M17 1 L22 5 L17 9" />
+                                  </svg>
+                                )}
+                                <span className={t.date} data-now={p.now ? "" : undefined}>
+                                  <small>{p.m || "\u00a0"}</small>
+                                  <b>{p.y}</b>
+                                </span>
+                              </Fragment>
+                            ))}
+                          </span>
+                          <span className={t.srOnly}>{st.when}</span>{" "}
+                          <span className={t.cardMeta}>
+                            <span className={`${t.tag} ${TAG_CLASS[st.tag]}`}>
+                              {st.tag}
+                            </span>{" "}
+                            <span className={t.where}>{st.where}</span>
+                          </span>
                         </header>{" "}
                         <h3 className={t.cardTitle}>{st.title}</h3>{" "}
                         <p className={t.org}>{st.org}</p>{" "}
@@ -786,6 +808,7 @@ export function TechSide() {
           />
         )}
 
+        <WorkM />
         <FlagshipM />
         <ExpertiseM />
         <WritingM />

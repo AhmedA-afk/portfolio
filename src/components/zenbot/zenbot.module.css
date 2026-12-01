@@ -815,3 +815,19 @@ button.dock:focus-visible {
 .botMsg a:hover {
   color: var(--zb-accent);
 }
+
+/* out of the way while the visitor scrolls down to read (the attribute is set by the bot) */
+.zone,
+.dock {
+  transition:
+    opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    translate 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:global(html[data-chrome="away"]) .zone:not(:has([data-open])),
+:global(html[data-chrome="away"]) .dock {
+  opacity: 0;
+  translate: 0 24px;
+  pointer-events: none;
+}

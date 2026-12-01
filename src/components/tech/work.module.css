@@ -1,0 +1,452 @@
+/* Work: the work I shipped, in order, one piece at a time. One drawing stays pinned beside the words and redraws for
+   whichever piece is in the middle of the screen. Tokens come from .root (tech.module.css). */
+
+.story {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 0 clamp(40px, 5vw, 96px);
+  align-items: start;
+}
+
+/* ---- the pinned drawing */
+
+.stage {
+  position: sticky;
+  top: 64px;
+  display: flex;
+  align-items: center;
+  height: calc(100vh - 64px);
+  height: calc(100svh - 64px);
+}
+
+.frame {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow: inset 0 0 0 1.2px var(--ink);
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+}
+
+.frameBar {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  padding: 11px 22px 10px;
+  background: var(--ink);
+  color: rgba(255, 255, 255, 0.72);
+  font: 500 10.5px/1 var(--font-mono), monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.frameBar b {
+  color: var(--violet-soft);
+  font-weight: 700;
+}
+
+.frameFig {
+  padding: clamp(20px, 2.6vw, 40px);
+}
+
+/* before the story arrives the drawing waits, finished, so it can draw itself when it does */
+.frameFig[data-rest] * {
+  animation: none !important;
+}
+
+/* ---- the words, passing through the middle of the screen */
+
+.steps {
+  margin: 0;
+  padding: 22vh 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 72vh;
+  transition: opacity 0.5s var(--ease-out);
+}
+
+:global(html[data-js]) .step:not([data-on]) {
+  opacity: 0.24;
+}
+
+.stepNo {
+  margin: 0;
+  font: 500 11px/1 var(--font-mono), monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stepNo b {
+  color: var(--violet);
+  font-weight: 700;
+}
+
+.stepTitle {
+  margin: 16px 0 0;
+  font-size: clamp(28px, 2.6vw, 42px);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+
+.stepLine {
+  max-width: 46ch;
+  margin: 18px 0 0;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.result {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 40px;
+  margin: 28px 0 0;
+}
+
+.result div {
+  display: grid;
+  gap: 6px;
+}
+
+.result dd {
+  margin: 0;
+  font-size: clamp(26px, 2.2vw, 36px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.result div:first-child dd {
+  color: var(--violet);
+}
+
+.result dt {
+  font: 500 10px/1.3 var(--font-mono), monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* each piece's own drawing: only used where the stage isn't (phones) */
+.stepFig {
+  display: none;
+}
+
+/* ---- the drawings */
+
+.fig {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.ln,
+.lnVio {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lnVio {
+  stroke: var(--violet);
+  stroke-width: 2;
+}
+
+.thin {
+  fill: none;
+  stroke: rgba(21, 17, 29, 0.4);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.hair {
+  fill: none;
+  stroke: rgba(21, 17, 29, 0.12);
+  stroke-width: 1;
+}
+
+.card {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+.cellOff {
+  fill: #fff;
+  stroke: rgba(21, 17, 29, 0.3);
+  stroke-width: 1.2;
+}
+
+.node {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+.inkFill {
+  fill: var(--ink);
+}
+
+.vioFill {
+  fill: var(--violet);
+}
+
+.mute {
+  fill: rgba(21, 17, 29, 0.18);
+}
+
+.xMark {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.lab,
+.labV,
+.labW,
+.labInk {
+  font: 600 11px var(--font-mono), monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  fill: var(--muted);
+}
+
+.labV {
+  fill: var(--violet);
+}
+
+.labW {
+  fill: rgba(255, 255, 255, 0.74);
+}
+
+.labInk {
+  fill: var(--ink);
+}
+
+.t,
+.tS,
+.tW,
+.tWS {
+  font: 700 15px var(--font-archivo), sans-serif;
+  fill: var(--ink);
+}
+
+.tS,
+.tWS {
+  font-size: 13px;
+}
+
+.tW,
+.tWS {
+  fill: #fff;
+}
+
+.hub {
+  font: 800 12px var(--font-archivo), sans-serif;
+  letter-spacing: 0.04em;
+  fill: #fff;
+}
+
+.ask {
+  font: 500 17px var(--font-archivo), sans-serif;
+  fill: var(--ink);
+}
+
+.mono,
+.monoW {
+  font: 500 13px var(--font-mono), monospace;
+  fill: var(--ink);
+}
+
+.monoW {
+  font-size: 14px;
+  fill: #f2eeff;
+}
+
+.kw {
+  fill: var(--violet-soft);
+}
+
+.big {
+  font: 800 32px var(--font-archivo), sans-serif;
+  letter-spacing: -0.02em;
+  fill: var(--violet);
+}
+
+.key rect {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+
+.key path {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cursor {
+  fill: var(--ink);
+  stroke: #fff;
+  stroke-width: 1;
+}
+
+.scan {
+  transform: translate(128px, 206px);
+}
+
+/* the cover over a line of SQL: gone when finished, so without motion the code simply shows */
+.cover {
+  fill: var(--ink);
+  transform-box: fill-box;
+  transform-origin: right center;
+  transform: scaleX(0);
+}
+
+.spin {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* ---- the drawings draw themselves (each one when it reaches the stage; on a phone, when it comes into view) */
+
+@media (prefers-reduced-motion: no-preference) {
+  .pop {
+    animation: figPop 0.5s var(--ease-out) var(--d, 0s) both;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .draw {
+    stroke-dasharray: 1;
+    animation: figDraw 0.7s var(--ease-out) var(--d, 0s) both;
+  }
+
+  .grow {
+    transform-box: fill-box;
+    transform-origin: left center;
+    animation: figGrow 0.9s var(--ease-out) var(--d, 0s) both;
+  }
+
+  .cover {
+    animation: figType 0.55s steps(24, end) var(--d, 0s) both;
+  }
+
+  .spin {
+    animation: figSpin 2.4s linear var(--d, 0s) infinite;
+  }
+
+  .scan {
+    animation: fkmScan 4.8s steps(1, end) 0.6s infinite;
+  }
+
+  .key path {
+    animation: fkmTick 4.8s steps(1, end) calc(0.6s + var(--k) * 0.6s) infinite;
+  }
+
+  .stepFig:not([data-in]) * {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes figPop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes figDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes figGrow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes figType {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes figSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fkmScan {
+  0% { transform: translate(48px, 154px); }
+  12.5% { transform: translate(88px, 154px); }
+  25% { transform: translate(128px, 154px); }
+  37.5% { transform: translate(48px, 180px); }
+  50% { transform: translate(88px, 180px); }
+  62.5% { transform: translate(128px, 180px); }
+  75% { transform: translate(48px, 206px); }
+  87.5% { transform: translate(88px, 206px); }
+}
+
+@keyframes fkmTick {
+  0%, 100% { opacity: 0; }
+  2% { opacity: 1; }
+  90% { opacity: 1; }
+  95% { opacity: 0; }
+}
+
+/* ---- phones and narrow windows: no pinned stage; each piece is one screen, its drawing above its words */
+
+@media (max-width: 899px) {
+  .story {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage {
+    display: none;
+  }
+
+  .steps {
+    display: grid;
+    gap: var(--gap-chapter);
+    padding: 0;
+  }
+
+  .step {
+    min-height: 0;
+  }
+
+  :global(html[data-js]) .step:not([data-on]) {
+    opacity: 1;
+  }
+
+  .stepFig {
+    display: block;
+    margin-bottom: 28px;
+    padding: 16px;
+    background: rgba(255, 255, 255, 0.42);
+    box-shadow: inset 0 0 0 1.2px var(--ink);
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  }
+}

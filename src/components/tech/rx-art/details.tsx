@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { gsap } from "gsap";
 import { chars, useLoop } from "./use-loop";
 import a from "./rx-art.module.css";
@@ -10,6 +10,8 @@ import a from "./rx-art.module.css";
  * against RETICULOS-FEATURES.md). Without motion each shows its finished state.
  */
 
+type Turn = { active?: boolean; onDone?: () => void };
+
 const type = (tl: gsap.core.Timeline, el: Element, at?: string | number, each = 0.045) =>
   tl.to(el.querySelectorAll("tspan"), { opacity: 1, duration: 0.01, stagger: each, ease: "none" }, at);
 
@@ -18,7 +20,7 @@ const type = (tl: gsap.core.Timeline, el: Element, at?: string | number, each = 
 
 const STEPS = ["Open the booking page", "Fill in the traveller", "Pick the 9:40 train", "Pay: waits for you"];
 
-function AgentArt() {
+function AgentArt({ active, onDone }: Turn) {
   const root = useRef<SVGSVGElement>(null);
   useLoop(root, (tl, q) => {
     const cur = q("[data-cur]")[0];
@@ -51,7 +53,7 @@ function AgentArt() {
       .to(cur, { x: 392, y: 214, duration: 0.5, ease: "power2.inOut" }, "<")
       .to(card, { autoAlpha: 1, y: 0, duration: 0.4 }, "+=0.15")
       .to({}, { duration: 2.2 });
-  });
+  }, { active, onDone });
   return (
     <svg ref={root} viewBox="0 0 480 300" className={a.detailArt} aria-hidden="true">
       {/* its live checklist */}
@@ -132,7 +134,7 @@ const FIELDS: [string, string, boolean][] = [
   ["Password", "never touched", false],
 ];
 
-function FormArt() {
+function FormArt({ active, onDone }: Turn) {
   const root = useRef<SVGSVGElement>(null);
   useLoop(root, (tl, q) => {
     const lines = q("[data-flow]") as SVGPathElement[];
@@ -149,7 +151,7 @@ function FormArt() {
         .to(tags[i], { autoAlpha: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, "<");
     });
     tl.to(skip, { autoAlpha: 1, duration: 0.3 }, "+=0.2").to({}, { duration: 2.4 });
-  });
+  }, { active, onDone });
   return (
     <svg ref={root} viewBox="0 0 480 300" className={a.detailArt} aria-hidden="true">
       {/* what it knows: a note you saved */}
@@ -205,7 +207,7 @@ function FormArt() {
 
 // ------------------------------------------------------------------ search by meaning: a photo, a page, a moment
 
-function SearchArt() {
+function SearchArt({ active, onDone }: Turn) {
   const root = useRef<SVGSVGElement>(null);
   useLoop(root, (tl, q) => {
     const qt = q("[data-q]")[0];
@@ -214,7 +216,7 @@ function SearchArt() {
     tl.to(qt.querySelectorAll("tspan"), { opacity: 1, duration: 0.01, stagger: 0.045, ease: "none" }, 0.4)
       .to(res, { autoAlpha: 1, x: 0, duration: 0.35, stagger: 0.2 }, "+=0.25")
       .to({}, { duration: 2.2 });
-  });
+  }, { active, onDone });
   const RES: [string, string, string][] = [
     ["photo", "IMG_2041", "Picture · matched by what’s in it"],
     ["pdf", "Hotel bill.pdf", "Page 3 · the line about the deposit"],
@@ -261,7 +263,7 @@ function SearchArt() {
 
 const APPS = ["Claude Code", "Cursor", "Claude Desktop"];
 
-function McpArt() {
+function McpArt({ active, onDone }: Turn) {
   const root = useRef<SVGSVGElement>(null);
   useLoop(root, (tl, q) => {
     const links = q("[data-link]") as SVGPathElement[];
@@ -274,24 +276,24 @@ function McpArt() {
     pulses.forEach((pl, i) => {
       tl.fromTo(
         pl,
-        { autoAlpha: 1, attr: { cx: 150, cy: 70 + i * 70 } },
+        { autoAlpha: 1, attr: { cx: 180, cy: 70 + i * 70 } },
         { attr: { cx: 300, cy: 150 }, duration: 0.7, ease: "power1.in" },
         1.1 + i * 0.35,
       ).to(pl, { autoAlpha: 0, duration: 0.15 });
     });
     tl.to(ask, { autoAlpha: 1, y: 0, duration: 0.4 }, "+=0.2").to({}, { duration: 2.2 });
-  });
+  }, { active, onDone });
   return (
     <svg ref={root} viewBox="0 0 480 300" className={a.detailArt} aria-hidden="true">
       {APPS.map((app, i) => (
         <g key={app}>
-          <rect x="14" y={50 + i * 70} width="136" height="40" rx="6" className={`${a.ln} ${a.card}`} />
-          <path d={`M26 ${64 + i * 70} l6 6 l-6 6 M36 ${78 + i * 70} H44`} className={`${a.ln} ${a.thin}`} />
-          <text x="54" y={75 + i * 70} className={a.cardTitle}>
+          <rect x="8" y={50 + i * 70} width="172" height="40" rx="6" className={`${a.ln} ${a.card}`} />
+          <path d={`M18 ${64 + i * 70} l6 6 l-6 6 M28 ${78 + i * 70} H36`} className={`${a.ln} ${a.thin}`} />
+          <text x="44" y={75 + i * 70} className={a.cardTitle}>
             {app}
           </text>
-          <path data-link d={`M150 ${70 + i * 70} C 220 ${70 + i * 70}, 240 150, 300 150`} className={a.cite} pathLength={1} />
-          <circle data-pulse cx="150" cy={70 + i * 70} r="4" className={a.vioFill} />
+          <path data-link d={`M180 ${70 + i * 70} C 236 ${70 + i * 70}, 250 150, 300 150`} className={a.cite} pathLength={1} />
+          <circle data-pulse cx="180" cy={70 + i * 70} r="4" className={a.vioFill} />
         </g>
       ))}
       {/* your notes, in ReticulOS */}
@@ -323,7 +325,7 @@ function McpArt() {
 
 const BARS = Array.from({ length: 46 }, (_, k) => 6 + Math.round(Math.abs(Math.sin(k * 0.9) * 26) + ((k * 7) % 9)));
 
-function AudioArt() {
+function AudioArt({ active, onDone }: Turn) {
   const root = useRef<SVGSVGElement>(null);
   const AT = Math.round(60 + (1116 / 3130) * 360); // 18:36 of 52:10
   useLoop(root, (tl, q) => {
@@ -338,7 +340,7 @@ function AudioArt() {
     tl.to(found, { autoAlpha: 1, duration: 0.3 }, "+=0.2")
       .to(head, { x: AT - 60, duration: 0.6, ease: "power3.inOut" }, "<")
       .to({}, { duration: 1.8 });
-  });
+  }, { active, onDone });
   return (
     <svg ref={root} viewBox="0 0 480 300" className={a.detailArt} aria-hidden="true">
       <circle cx="78" cy="44" r="16" className={a.ln} />
@@ -379,7 +381,7 @@ function AudioArt() {
 
 // ------------------------------------------------------------------ E. a vault for passwords
 
-function VaultArt() {
+function VaultArt({ active, onDone }: Turn) {
   const root = useRef<SVGSVGElement>(null);
   useLoop(root, (tl, q) => {
     const dots = q("[data-dot]");
@@ -387,29 +389,34 @@ function VaultArt() {
     const list = q("[data-entry]");
     const gate = q("[data-gate]")[0];
     tl.set(dots, { autoAlpha: 0 }, 0)
-      .set(shackle, { y: 0, rotate: 0, transformOrigin: "100% 100%" }, 0)
+      .set(shackle, { y: 0 }, 0)
       .set(list, { autoAlpha: 0, x: -6 }, 0)
       .set(gate, { autoAlpha: 1 }, 0)
       .to(dots, { autoAlpha: 1, duration: 0.01, stagger: 0.12 }, 0.5)
-      .to(shackle, { y: -12, rotate: -18, duration: 0.45, ease: "back.out(2)" }, "+=0.25")
+      // the right password: the shackle lifts clear of the body on one side
+      .to(shackle, { y: -16, duration: 0.4, ease: "back.out(2)" }, "+=0.25")
       .to(gate, { autoAlpha: 0, duration: 0.25 }, "<")
       .to(list, { autoAlpha: 1, x: 0, duration: 0.35, stagger: 0.12 }, "<0.1")
       .to({}, { duration: 1.6 })
+      // and it locks again
       .to(list, { autoAlpha: 0, duration: 0.3 })
-      .to(shackle, { y: 0, rotate: 0, duration: 0.35, ease: "power3.in" }, "<")
+      .to(shackle, { y: 0, duration: 0.3, ease: "power3.in" }, "<")
+      .to(gate, { autoAlpha: 1, duration: 0.3 })
       .to({}, { duration: 0.6 });
-  });
+  }, { active, onDone });
   return (
     <svg ref={root} viewBox="0 0 480 300" className={a.detailArt} aria-hidden="true">
       {/* the lock, drawn in section: the body hatched, the shackle free to lift */}
-      <path data-shackle d="M98 128 V104 a30 30 0 0 1 60 0 V128" className={a.shackle} transform="translate(0 -12) rotate(-18 158 128)" />
+      {/* the shackle's legs run down into the body (its right leg deeper, so it stays held when it lifts) */}
+      <path data-shackle d="M100 134 V106 a28 28 0 0 1 56 0 V152" className={a.shackle} />
+      <rect x="84" y="124" width="88" height="80" rx="8" className={a.lockBody} />
       <rect x="84" y="124" width="88" height="80" rx="8" className={`${a.ln} ${a.hatch}`} />
       <circle cx="128" cy="158" r="8" className={`${a.ln} ${a.card}`} />
       <path d="M128 166 V182" className={a.ln} strokeWidth="5" />
       <text x="128" y="234" textAnchor="middle" className={a.figure}>
         Its own password
       </text>
-      <g data-gate opacity="0">
+      <g data-gate>
         <rect x="212" y="116" width="220" height="40" rx="6" className={`${a.ln} ${a.card}`} />
         {Array.from({ length: 9 }, (_, i) => (
           <circle key={i} data-dot cx={232 + i * 17} cy="136" r="4" className={a.inkFill} />
@@ -479,23 +486,89 @@ const DETAILS = [
   },
 ]
 
-/** The six things ReticulOS does best, each as a small looping drawing, the agent first. */
+/**
+ * What ReticulOS does, as a reel: one feature on the stage at a time. Each one plays its drawing, then hands over to
+ * the next; the tabs name all six and jump to any of them; pointing at the stage holds it. Without motion nothing
+ * advances by itself, and each drawing shows its finished state.
+ */
 export function RxDetails() {
+  const [at, setAt] = useState(0);
+  const [seen, setSeen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const held = useRef(false);
+  const pending = useRef(false);
+
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const go = useCallback((n: number) => {
+    pending.current = false;
+    setAt((n + DETAILS.length) % DETAILS.length);
+  }, []);
+  // when a drawing has played: on to the next, unless the visitor is looking at this one
+  const done = useCallback(() => {
+    if (held.current) pending.current = true;
+    else setAt((n) => (n + 1) % DETAILS.length);
+  }, []);
+
+  const { kicker, title, line, Art } = DETAILS[at];
   return (
-    <ul className={a.details}>
-      {DETAILS.map(({ kicker, title, line, Art }, i) => (
-        <li key={kicker} className={a.detail} data-reveal>
-          <div className={a.detailHead}>
-            <span className={a.bubble} aria-hidden="true">
-              {i + 1}
-            </span>
-            <span className={a.detailNo}>{kicker}</span>
+    <div
+      ref={root}
+      className={a.reel}
+      onPointerEnter={() => (held.current = true)}
+      onPointerLeave={() => {
+        held.current = false;
+        if (pending.current) go(at + 1);
+      }}
+    >
+      <div className={a.tabs} role="tablist" aria-label="What ReticulOS does">
+        {DETAILS.map((d, i) => (
+          <button
+            key={d.kicker}
+            type="button"
+            role="tab"
+            id={`rx-tab-${i}`}
+            aria-selected={i === at}
+            aria-controls="rx-reel"
+            className={a.tab}
+            onClick={() => go(i)}
+          >
+            <span className={a.tabNo}>{i + 1}</span>
+            {d.kicker}
+          </button>
+        ))}
+      </div>
+
+      <div id="rx-reel" role="tabpanel" aria-labelledby={`rx-tab-${at}`} className={a.reelBody}>
+        <div key={at} className={a.reelStage}>
+          <Art active={seen} onDone={done} />
+        </div>
+        <div key={`c${at}`} className={a.reelCaption}>
+          <p className={a.reelNo}>
+            <b>{String(at + 1).padStart(2, "0")}</b> / {String(DETAILS.length).padStart(2, "0")} · {kicker}
+          </p>
+          <h4 className={a.reelTitle}>{title}</h4>
+          <p className={a.reelLine}>{line}</p>
+          <div className={a.reelNav}>
+            <button type="button" onClick={() => go(at - 1)} aria-label="Previous">
+              <svg viewBox="0 0 24 12" aria-hidden="true">
+                <path d="M24 6 H3 M8 1 L2 6 L8 11" />
+              </svg>
+            </button>
+            <button type="button" onClick={() => go(at + 1)} aria-label="Next">
+              <svg viewBox="0 0 24 12" aria-hidden="true">
+                <path d="M0 6 H21 M16 1 L22 6 L16 11" />
+              </svg>
+            </button>
           </div>
-          <Art />
-          <h4 className={a.detailTitle}>{title}</h4>
-          <p className={a.detailLine}>{line}</p>
-        </li>
-      ))}
-    </ul>
+        </div>
+      </div>
+    </div>
   );
 }

@@ -118,6 +118,7 @@ export function Music() {
                   style={{ ["--d" as string]: d, zIndex: 100 - Math.abs(d) * 2 + (d < 0 ? -50 : 0) } as React.CSSProperties}
                   tabIndex={d === 0 ? 0 : -1}
                   aria-hidden={d !== 0}
+                  aria-label={d === 0 ? `Play ${p.name}` : undefined}
                   onClick={() => (d === 0 ? setPlaying(p.id) : flip(d))}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}

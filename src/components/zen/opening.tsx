@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { createScene, type Scene } from "./scene-gl";
 import { findSecret } from "@/lib/secrets";
 import { playSample } from "@/lib/sound";
@@ -198,6 +199,15 @@ export function Opening() {
             The side of me that draws, writes and plays. Pencil drawings, mostly anime. Poems. And the books, music and
             games I keep going back to.
           </p>
+          {/* for a recruiter who landed on the wrong side: the way to the work, said plainly */}
+          <Link href="/ahmed" className={z.crossHint}>
+            <svg className={z.crossArrow} viewBox="0 0 24 12" aria-hidden="true">
+              <path d="M24 6 H3 M8 1 L2 6 L8 11" />
+            </svg>
+            <span>
+              Here to hire? <b>My work portfolio and résumé are on the technical side</b>
+            </span>
+          </Link>
         </div>
         <p className={z.sr}>
           A painting of me at dusk, sitting on an old stone balustrade under ivy-covered arches with a sketchbook on my

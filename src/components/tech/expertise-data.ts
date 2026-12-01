@@ -17,22 +17,23 @@ export type Sheet = {
 
 export const sheets: Sheet[] = [
   {
-    part: "ITS-01",
-    name: "ITSM assistant",
-    kind: "Multi-user AI assistant",
+    part: "KBC-01",
+    name: "KBCC",
+    kind: "Knowledge Base Command Center",
     status: "In production",
     live: true,
     year: "2025 — 2026",
     role: "Proposed, led and built",
-    line: "An assistant over an ITSM product's whole knowledge base, with tools to act on it. Workflow setup went from as much as two hours to about five minutes.",
+    line: "Everything about Motadata's ITSM and ServiceOps products in one place an AI can use: the source code, the documentation and my Functional Knowledge Map, with retrieval and agent tools on top. Workflow setup went from as much as two hours to about five minutes.",
     flow: [
-      ["41 modules", "~8,500 chunks"],
+      ["Code + docs", "41 modules"],
+      ["FKM", "every button"],
       ["Retrieve", "dense + Postgres FTS"],
-      ["Agent", "memory, auth"],
       ["Tools", "4 MCP servers"],
-      ["Team", "8 daily users"],
+      ["Your Claude", "own subscription"],
     ],
     specs: [
+      ["Sources", "Code, docs, FKM"],
       ["Corpus", "~8,500 chunks, 41 modules"],
       ["Tooling", "Four-server MCP layer"],
       ["Tests", "~500"],

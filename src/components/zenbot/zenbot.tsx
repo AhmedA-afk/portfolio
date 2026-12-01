@@ -72,6 +72,7 @@ function Linked({ text }: { text: string }) {
 /** What Zenbot says the first time a chapter comes into view (once per visit). */
 const QUIPS: Record<string, [string, Gesture]> = {
   journey: ["Scroll and the years go by sideways. Don't ask me how.", "wave"],
+  work: ["The work people actually used. KBCC first: it knew the product better than I do.", "nod"],
   flagship: ["That's the flagship! My cousin Retty lives in there.", "dance"],
   expertise: ["Pick a layer. They come apart. On purpose.", "think"],
   writing: ["He writes too. I mostly beep.", "nod"],
@@ -88,7 +89,10 @@ const KEY_CHAT = "zenbot-chat";
 const shownListeners = new Set<() => void>();
 function readShown() {
   try {
-    return window.localStorage.getItem(KEY_SHOWN) !== "off";
+    const v = window.localStorage.getItem(KEY_SHOWN);
+    // on a phone it would sit on the text, so until it's summoned it waits in its dock
+    if (v === null) return !window.matchMedia("(max-width: 640px)").matches;
+    return v !== "off";
   } catch {
     return true;
   }
@@ -625,6 +629,30 @@ export function Zenbot() {
     openNow.current = open;
   }, [open]);
 
+  // While the visitor scrolls down to read, the floating controls (this bot, its dock, the phone's section menu)
+  // step out of the way; they come back when the scrolling stops or turns back up.
+  useEffect(() => {
+    const html = document.documentElement;
+    let last = window.scrollY;
+    let idle = 0;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const down = y > last + 2;
+      const up = y < last - 2;
+      last = y;
+      if (down && y > 200 && !openNow.current) html.setAttribute("data-chrome", "away");
+      if (up) html.removeAttribute("data-chrome");
+      window.clearTimeout(idle);
+      idle = window.setTimeout(() => html.removeAttribute("data-chrome"), 1100);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(idle);
+      html.removeAttribute("data-chrome");
+    };
+  }, []);
+
   // other parts of the site can make it say something: { text, gesture } (a bubble on wide screens, the gesture always)
   const sayTimer = useRef(0);
   useEffect(() => {
@@ -661,10 +689,18 @@ export function Zenbot() {
     } catch {}
     let hideT = 0;
     let lastAt = 0;
+    let saying = "";
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
           const id = e.target.id;
+          // a line about a section goes when the section does
+          if (!e.isIntersecting && id === saying) {
+            saying = "";
+            window.clearTimeout(hideT);
+            setQuip(null);
+            continue;
+          }
           if (!e.isIntersecting || seen.includes(id) || openNow.current)
             continue;
           if (performance.now() - lastAt < 6000) continue; // not chatty
@@ -678,6 +714,7 @@ export function Zenbot() {
           // phones get the gesture without the bubble: there it would sit on the text
           if (window.matchMedia("(max-width: 640px)").matches) continue;
           window.clearTimeout(hideT);
+          saying = id;
           setQuip(text);
           hideT = window.setTimeout(() => setQuip(null), 4600);
         }

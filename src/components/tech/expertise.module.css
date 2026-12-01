@@ -3,7 +3,7 @@
 
 .section {
   position: relative;
-  padding: 18vh var(--pad) 14vh;
+  padding: var(--gap-section) var(--pad) calc(var(--gap-section) * 0.5);
 }
 
 .head,
@@ -12,7 +12,7 @@
   isolation: isolate;
   display: grid;
   gap: 18px;
-  margin-bottom: 7vh;
+  margin-bottom: var(--gap-head);
 }
 
 .sheetsHead {
@@ -883,4 +883,11 @@
 /* chamfered, so the focus ring is drawn inside (outside it would be clipped away) */
 a.link:focus-visible {
   outline-offset: -4px;
+}
+
+/* a big title wraps before it reaches the sheet's title block in the corner */
+@media (min-width: 900px) {
+  .head .title {
+    max-width: calc(100% - 230px);
+  }
 }

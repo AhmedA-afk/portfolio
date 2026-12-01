@@ -13,7 +13,7 @@ export const FAQ: [string, string][] = [
   ],
   [
     "What did Ahmed build at Motadata?",
-    "At Motadata (2024 to 2026) I built a multi-user AI assistant over 41 ITSM modules and about 8,500 knowledge chunks with a four-server MCP tool layer and about 500 tests, red-teamed a shipping LLM feature, designed an AI programme for about 200 people, and raised Text-to-SQL accuracy from about 50% to 80%.",
+    "At Motadata (2024 to 2026) I built KBCC, the Knowledge Base Command Center: the source code, the documentation and my Functional Knowledge Map of the ITSM and ServiceOps products in one place, with agent tools on a four-server MCP layer and about 500 tests. I also red-teamed a shipping LLM feature, designed an AI programme for about 200 people, and raised Text-to-SQL accuracy from about 50% to 80%.",
   ],
   [
     "Is Ahmed Raza Ansari available for hire?",

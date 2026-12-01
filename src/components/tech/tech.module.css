@@ -15,6 +15,12 @@
   /* names the shared hold-to-act button expects */
   --tech-ink: #15111d;
   --pad: clamp(20px, 4vw, 64px);
+  /* one spacing scale for the whole sheet, so every section breathes the same way */
+  --gap-section: clamp(112px, 19vh, 210px); /* above a section's title */
+  --gap-head: clamp(56px, 9vh, 104px); /* from a section's title to what's in it */
+  --gap-chapter: clamp(112px, 17vh, 190px); /* between the parts of a section */
+  --gap-lead: clamp(28px, 4.5vh, 48px); /* from a part's title to its body */
+  --gap-block: clamp(48px, 7vh, 80px); /* between blocks inside a part */
   --ease: cubic-bezier(0.83, 0, 0.17, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --chamfer: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
@@ -591,96 +597,6 @@
   animation: rise 0.9s var(--ease-out) 0.95s both;
 }
 
-/* the flagship, the first thing to arrive: a dark plate that leads down to it */
-.flagCard {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  column-gap: 16px;
-  row-gap: 12px;
-  width: min(440px, 100%);
-  padding: 18px 20px 16px;
-  background: var(--ink);
-  color: #fff;
-  text-decoration: none;
-  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
-  box-shadow: inset 0 0 0 1.5px rgba(169, 140, 255, 0.55);
-  animation: flagIn 1s var(--ease-out) 0.3s both;
-  transition: transform 0.4s var(--ease-out);
-}
-
-@keyframes flagIn {
-  from { opacity: 0; transform: translateY(24px); clip-path: polygon(0 0, 0 0, 0 100%, 0 100%, 0 100%, 0 100%); }
-}
-
-.flagCard:hover {
-  transform: translateY(-3px);
-}
-
-.flagMark {
-  grid-row: 1 / 3;
-  width: 44px;
-  height: 44px;
-}
-
-.flagText {
-  display: grid;
-  gap: 4px;
-}
-
-.flagKicker {
-  font-family: var(--font-mono), monospace;
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #b6a6ff;
-}
-
-.flagName {
-  color: #fff;
-  font-size: clamp(24px, 2.1vw, 32px);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
-
-.flagLine {
-  font-size: 14px;
-  line-height: 1.45;
-  color: rgba(255, 255, 255, 0.78);
-}
-
-.flagGo {
-  grid-column: 2;
-  color: #fff;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  justify-self: start;
-  padding: 7px 12px;
-  background: var(--violet);
-  font-family: var(--font-mono), monospace;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.flagGo svg {
-  width: 10px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  animation: flagDown 1.6s var(--ease-out) infinite;
-}
-
-@keyframes flagDown {
-  0%, 100% { transform: translateY(-1px); }
-  50% { transform: translateY(3px); }
-}
-
 .about {
   max-width: 44ch;
   margin: 0;
@@ -1131,15 +1047,61 @@
   border-left-color: var(--violet);
 }
 
+/* the dates as calendar blocks (month over year, an arrow between), then the kind of stop and where */
 .cardHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
   font-family: var(--font-mono), monospace;
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+.when {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.date {
+  display: grid;
+  gap: 3px;
+}
+
+.date small {
+  font: 600 10px/1 var(--font-mono), monospace;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
+.date b {
+  font: 800 clamp(22px, 1.95vw, 30px)/1 var(--font-archivo), sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+.date[data-now] b {
+  color: var(--violet);
+}
+
+.whenArrow {
+  width: 22px;
+  height: 10px;
+  margin-bottom: 6px;
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
 }
 
 .where {
@@ -1328,6 +1290,19 @@
     transform: translateX(-50%);
   }
 
+  /* out of the way while the visitor scrolls down to read */
+  .jump {
+    transition:
+      opacity 0.35s var(--ease-out),
+      translate 0.45s var(--ease-out);
+  }
+
+  :global(html[data-chrome="away"]) .jump {
+    opacity: 0;
+    translate: 0 24px;
+    pointer-events: none;
+  }
+
   .jump select {
     appearance: none;
     -webkit-appearance: none;
@@ -1474,8 +1449,7 @@
     grid-template-columns: 1fr auto;
   }
 
-  .nav,
-  .topLink {
+  .nav {
     display: none;
   }
 
@@ -1499,16 +1473,17 @@
     font-size: clamp(46px, 14.5vw, 96px);
   }
 
+  /* who and what first, on the first screen; the portrait after */
   .heroChip {
     grid-column: 1;
-    grid-row: 3;
+    grid-row: 4;
     justify-self: start;
     height: auto;
     width: min(78vw, 420px);
   }
 
   .heroFoot {
-    grid-row: 4;
+    grid-row: 3;
   }
 
   .cue {
@@ -1539,7 +1514,6 @@
   .line,
   .heroChip,
   .heroFoot > *,
-  .flagGo svg,
   .cue,
   .caret,
   .stop[data-tag="Next"] .node,
@@ -1803,7 +1777,7 @@
   white-space: nowrap;
 }
 
-@media (min-width: 900px) and (max-width: 1180px) {
+@media (min-width: 900px) and (max-width: 1280px) {
   .navNum {
     display: none;
   }
@@ -1814,6 +1788,36 @@
 
   .topRight {
     gap: 16px;
+  }
+}
+
+/* with six sheets in the nav, the way home is its icon alone until there's room to say it */
+.markHome {
+  white-space: nowrap;
+}
+
+@media (min-width: 900px) and (max-width: 1399px) {
+  .markHomeText {
+    display: none;
+  }
+
+  .markHome {
+    padding: 5px;
+  }
+}
+
+/* phones: the name, the way home, sound, the résumé and the way across, all inside the screen */
+@media (max-width: 560px) {
+  .markSide {
+    display: none;
+  }
+
+  .top .topRight {
+    gap: 12px;
+  }
+
+  .switch {
+    padding: 0 10px;
   }
 }
 

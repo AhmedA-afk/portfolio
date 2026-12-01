@@ -1,237 +1,94 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { TitleBlock } from "./title-block";
 import { OutlineWord } from "./outline-word";
 import { Decode } from "@/components/decode";
-import { tick } from "@/lib/sound";
 import { RxBlueprint } from "./rx-art/blueprint";
 import { RxDetails } from "./rx-art/details";
 import { RxDefs } from "./rx-art/defs";
-import { Pipeline } from "./pipeline";
 import t from "./tech.module.css";
 import f from "./flagship.module.css";
 
 // Every line here is from the ReticulOS code and site (research-reticulos.md): nothing estimated.
 
-const GATES = [
-  "Validate",
-  "Policy",
-  "Hard rules",
-  "Guardian",
-  "Approval",
-  "Run",
-  "Audit",
+// the drawing's revision block, newest first, as a real sheet keeps it
+const REVISIONS = [
+  { rev: "0.13.7", date: "Nov 2026", what: "Connectors and calls" },
+  { rev: "0.13.5", date: "Oct 2026", what: "Retty, the octopus" },
+  { rev: "0.13", date: "Oct 2026", what: "The Mac app and Ret Agent" },
+  { rev: "0.10", date: "Jul 2026", what: "Ask your notes" },
+  { rev: "0.8", date: "Jun 2026", what: "Encryption at rest" },
+  { rev: "Beta", date: "Mar 2026", what: "First betas" },
 ];
 
-type Demo = { call: string; risk: "low" | "high"; note: string };
-const DEMOS: Demo[] = [
-  {
-    call: 'search_notes("tax receipts 2026")',
-    risk: "low",
-    note: "Read-only, low risk: runs without asking.",
-  },
-  {
-    call: "delete_notes(3)",
-    risk: "high",
-    note: "Can't be undone: the guardian flags it and Ret asks you first.",
-  },
-  {
-    call: 'browser.fill_form("checkout")',
-    risk: "high",
-    note: "Leaves the app and acts in the world: approval required.",
-  },
+const NUMBERS: [string, string][] = [
+  ["0.13.7", "Latest release"],
+  ["~100k", "Lines of source, Mac app"],
+  ["~3,000", "Labelled checks"],
+  ["12", "Audited note tools"],
+  ["3", "Platforms"],
+  ["1", "Engineer"],
 ];
 
-const RELEASES = [
-  { when: "Mar 2026", what: "First betas" },
-  { when: "Jun", what: "0.8: encryption at rest" },
-  { when: "Jul", what: "0.10: ask your notes" },
-  { when: "Oct", what: "0.13: the Mac app and Ret Agent" },
-  { when: "Oct", what: "0.13.5: Retty" },
-  { when: "Nov", what: "0.13.7: connectors and calls" },
-];
+const CHAPTERS = 3;
 
-/** The harness, run as a little play: a tool call walks down the gates; risky ones stop and ask you. */
-function Harness() {
-  const [demo, setDemo] = useState(0);
-  const [gate, setGate] = useState(-1);
-  const [ask, setAsk] = useState(false);
-  const [verdict, setVerdict] = useState<null | "ran" | "stopped">(null);
-  const [log, setLog] = useState<string[]>([]);
+/** The chapters, and which one is being read: the one crossing the middle of the screen, the others stepping back. */
+function Chapters({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
-  const started = useRef(false);
-  const d = DEMOS[demo];
-
-  // walk down the gates; a risky call waits at Approval for the visitor
-  useEffect(() => {
-    if (gate < 0 || ask || verdict) return;
-    const stopAt = GATES.indexOf("Approval");
-    if (d.risk === "high" && gate === stopAt) {
-      const t0 = window.setTimeout(() => setAsk(true), 0);
-      return () => window.clearTimeout(t0);
-    }
-    if (gate >= GATES.length - 1) {
-      const t1 = window.setTimeout(() => {
-        setVerdict("ran");
-        setLog((l) => [`✓ ${d.call}: ran, logged`, ...l].slice(0, 4));
-      }, 380);
-      return () => window.clearTimeout(t1);
-    }
-    const t2 = window.setTimeout(() => {
-      setGate((g) => g + 1);
-      tick(0.7 + gate * 0.05);
-    }, 520);
-    return () => window.clearTimeout(t2);
-  }, [gate, ask, verdict, d]);
-
-  // start on sight
   useEffect(() => {
     const el = root.current;
     if (!el) return;
+    const chapters = Array.from(el.querySelectorAll<HTMLElement>("[data-chapter]"));
     const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting && !started.current) {
-          started.current = true;
-          setGate(0);
-        }
+      (entries) => {
+        const hit = entries.find((e) => e.isIntersecting)?.target;
+        if (!hit) return;
+        el.setAttribute("data-reading", "");
+        chapters.forEach((c) => c.toggleAttribute("data-focus", c === hit));
       },
-      { threshold: 0.4 },
+      { rootMargin: "-42% 0px -42% 0px" },
     );
-    io.observe(el);
+    chapters.forEach((c) => io.observe(c));
     return () => io.disconnect();
   }, []);
-
-  const run = (n: number) => {
-    setDemo(n);
-    setVerdict(null);
-    setAsk(false);
-    setGate(0);
-  };
-  const decide = (allow: boolean) => {
-    setAsk(false);
-    if (allow) setGate(GATES.indexOf("Run"));
-    else {
-      setVerdict("stopped");
-      setLog((l) =>
-        [`✕ ${d.call}: you said no, nothing ran`, ...l].slice(0, 4),
-      );
-    }
-  };
-
   return (
-    <div ref={root} className={f.harness}>
-      <div className={f.harnessHead}>
-        <h3 className={f.h3}>Ret Agent&apos;s harness</h3>
-        <p className={f.p}>
-          My own agent loop. Every tool call goes through the same pipeline,
-          and anything that can&apos;t be undone stops and asks. Pick a call and
-          watch it go through.
-        </p>
-        <div className={f.demos}>
-          {DEMOS.map((x, n) => (
-            <button
-              key={x.call}
-              type="button"
-              onClick={() => run(n)}
-              aria-pressed={n === demo}
-            >
-              <code>{x.call}</code>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <ol className={f.gates} aria-label="The gates a tool call passes through">
-        {GATES.map((g, n) => {
-          const state =
-            verdict === "stopped" && n >= GATES.indexOf("Approval")
-              ? n === GATES.indexOf("Approval")
-                ? "blocked"
-                : "skipped"
-              : n < gate || (n === gate && verdict === "ran")
-                ? "passed"
-                : n === gate
-                  ? ask && g === "Approval"
-                    ? "asking"
-                    : g === "Guardian" && d.risk === "high"
-                      ? "flagged"
-                      : "here"
-                  : "ahead";
-          return (
-            <li key={g} data-state={state}>
-              <span className={f.gateDot} aria-hidden="true" />
-              <span className={f.gateName}>{g}</span>
-              {g === "Guardian" && n <= gate && (
-                <span className={f.gateNote}>
-                  {d.risk === "high" ? "risk: high" : "risk: low"}
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-
-      <div className={f.console} aria-live="polite">
-        <p className={f.call}>
-          <span>tool_call</span> {d.call}
-        </p>
-        <p className={f.note}>{d.note}</p>
-        {ask && (
-          <div className={f.ask} role="group" aria-label="Approval">
-            <p>
-              Ret wants to run <code>{d.call}</code>. This can&apos;t be undone.
-            </p>
-            <div>
-              <button type="button" onClick={() => decide(true)}>
-                Allow once
-              </button>
-              <button type="button" onClick={() => decide(false)}>
-                Don&apos;t
-              </button>
-            </div>
-          </div>
-        )}
-        <ul className={f.log}>
-          {log.map((l, i) => (
-            <li key={`${l}-${i}`}>{l}</li>
-          ))}
-        </ul>
-        <p className={f.budget}>
-          Budgets: 150 steps · 30 minutes · 2M weighted tokens · loop detection
-          · compaction
-        </p>
-      </div>
+    <div ref={root} className={f.chapters}>
+      {children}
     </div>
   );
 }
 
+/** One chapter: its number, its title and one line, then the thing itself. */
+function Chapter({ n, title, lead, children }: { n: number; title: string; lead: string; children: React.ReactNode }) {
+  return (
+    <section className={f.chapter} data-chapter={n} aria-label={title}>
+      <p className={f.chapterNo} aria-hidden="true">
+        <b>{String(n).padStart(2, "0")}</b> / {String(CHAPTERS).padStart(2, "0")}
+      </p>
+      <h3 className={f.h3}>{title}</h3>
+      <p className={f.p}>{lead}</p>
+      <div className={f.chapterBody}>{children}</div>
+    </section>
+  );
+}
+
 /**
- * The flagship. ReticulOS, the desktop knowledge app he designed, built and ships alone: the product on a screen,
- * the AI inside it as a working pipeline, the agent's harness as something you can poke, and the road so far.
+ * The flagship. ReticulOS, the desktop knowledge app I designed, built and ship alone: how it works, what it does,
+ * and where it stands.
  */
 export function Flagship() {
   return (
-    <section
-      id="flagship"
-      className={f.section}
-      aria-labelledby="flagship-title"
-    >
+    <section id="flagship" className={f.section} aria-labelledby="flagship-title">
       <div className={f.head}>
         <OutlineWord text="Flagship" />
-        <TitleBlock sheet={2} title="Flagship" />
+        <TitleBlock sheet={3} title="Flagship" />
         <p className={t.label} data-reveal>
-          <span>02</span> <Decode text="Flagship" />
+          <span>03</span> <Decode text="Flagship" />
         </p>
         <h2 id="flagship-title" className={f.title}>
-          <Image
-            src="/logos/reticulos.svg"
-            alt=""
-            width={64}
-            height={64}
-            className={f.mark}
-          />
+          <Image src="/logos/reticulos.svg" alt="" width={64} height={64} className={f.mark} />
           <span className={f.mask} data-reveal="line">
             <span>ReticulOS</span>
           </span>
@@ -240,10 +97,9 @@ export function Flagship() {
           Drop it in. Take it further.
         </p>
         <p className={f.sub} data-reveal>
-          A private desktop workspace where your notes, files and AI live
-          together. Save from any app, find things by describing them, and ask
-          for an answer with sources or a task done in your browser and apps. I
-          designed it, built it and ship it alone.
+          A private desktop workspace where your notes, files and AI live together. Save from any app, find things by
+          describing them, and ask for an answer with sources or a task done in your browser and apps. I designed it,
+          built it and ship it alone.
         </p>
         <p className={f.meta} data-reveal>
           <span>Founder · sole engineer</span>
@@ -254,96 +110,65 @@ export function Flagship() {
         </p>
       </div>
 
-      {/* the product, drawn on the sheet: how it works, then what it keeps */}
       <RxDefs />
-      <div className={f.how} data-reveal>
-        <h3 className={f.h3}>How it works</h3>
-        <p className={f.p}>
-          Save from any app, ask in your own words, and the answer comes back with the note it came from.
-        </p>
-        <div className={f.blueprintWrap}>
+      <Chapters>
+        <Chapter
+          n={1}
+          title="How it works"
+          lead="Save from any app, ask in your own words, and the answer comes back with the note it came from."
+        >
           <RxBlueprint />
-        </div>
-      </div>
+        </Chapter>
 
-      <div className={f.holds}>
-        <h3 className={f.h3} data-reveal>
-          What it does
-        </h3>
-        <RxDetails />
-      </div>
+        <Chapter n={2} title="What it does" lead="Six things it does best, one at a time. Point at one to hold it; the tabs jump to any of them.">
+          <RxDetails />
+        </Chapter>
 
-      {/* the AI inside, as a pipeline with a query moving through it */}
-      <div className={f.pipeWrap} data-reveal>
-        <h3 className={f.h3}>How the AI lives inside</h3>
-        <p className={f.p}>
-          Nothing leaves your computer to find your notes. Six steps, one at a time.
-        </p>
-        <Pipeline />
-      </div>
+        <Chapter n={3} title="So far" lead="Where it stands, and how it got here.">
+          <dl className={f.numbers} data-reveal>
+            {NUMBERS.map(([v, l]) => (
+              <div key={l}>
+                <dt>{l}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
 
-      <Harness />
+          <div className={f.road}>
+            {/* the releases as the sheet's revision block */}
+            <table className={f.revs} data-reveal>
+              <caption className={f.revsCap}>Revisions</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Rev</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Change</th>
+                </tr>
+              </thead>
+              <tbody>
+                {REVISIONS.map((r, i) => (
+                  <tr key={r.rev} data-latest={i === 0 ? "" : undefined} style={{ "--i": i } as React.CSSProperties}>
+                    <td>{r.rev}</td>
+                    <td>{r.date}</td>
+                    <td>{r.what}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
 
-      <div className={f.bottom}>
-        <dl className={f.numbers} data-reveal>
-          <div>
-            <dt>Latest release</dt>
-            <dd>0.13.7</dd>
+            <figure className={f.retty} data-reveal>
+              <span className={f.rettyArt} aria-hidden="true">
+                <Image src="/reticulos/retty-hello.svg" alt="" width={160} height={173} className={f.rettyA} />
+                <Image src="/reticulos/retty-juggle.svg" alt="" width={160} height={173} className={f.rettyB} />
+              </span>
+              <figcaption>
+                <strong>Retty</strong>, the app&apos;s octopus. Eight arms. Always nine things. (Zenbot&apos;s cousin,
+                it insists.)
+              </figcaption>
+            </figure>
           </div>
-          <div>
-            <dt>Lines of source, Mac app</dt>
-            <dd>~100k</dd>
-          </div>
-          <div>
-            <dt>Labelled checks</dt>
-            <dd>~3,000</dd>
-          </div>
-          <div>
-            <dt>Audited note tools</dt>
-            <dd>12</dd>
-          </div>
-          <div>
-            <dt>Platforms</dt>
-            <dd>3</dd>
-          </div>
-          <div>
-            <dt>Engineers</dt>
-            <dd>1</dd>
-          </div>
-        </dl>
-
-        <ol className={f.releases} data-reveal>
-          {RELEASES.map((r) => (
-            <li key={r.what}>
-              <span>{r.when}</span>
-              {r.what}
-            </li>
-          ))}
-        </ol>
-
-        <figure className={f.retty} data-reveal>
-          <span className={f.rettyArt} aria-hidden="true">
-            <Image
-              src="/reticulos/retty-hello.svg"
-              alt=""
-              width={160}
-              height={173}
-              className={f.rettyA}
-            />
-            <Image
-              src="/reticulos/retty-juggle.svg"
-              alt=""
-              width={160}
-              height={173}
-              className={f.rettyB}
-            />
-          </span>
-          <figcaption>
-            <strong>Retty</strong>, the app&apos;s octopus. Eight arms. Always
-            nine things. (Zenbot&apos;s cousin, it insists.)
-          </figcaption>
-        </figure>
-      </div>
+        </Chapter>
+      </Chapters>
     </section>
   );
 }

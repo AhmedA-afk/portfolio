@@ -15,8 +15,12 @@ isn't answered here, Zenbot says it doesn't know rather than guessing.
 
 ## Work
 - **Motadata** (Mindarray Systems), Ahmedabad, Aug 2024 – Aug 2026: AI/ML Engineer Intern → Associate AI/ML Engineer.
-  - Built and shipped an internal multi-user AI assistant over 41 ITSM modules and ~8,500 knowledge chunks: dense
-    retrieval + PostgreSQL full-text search, auth, per-user credentials, memory, and a four-server MCP tool layer.
+  - Built and shipped KBCC (Knowledge Base Command Center), an internal multi-user AI assistant over the ITSM and
+    ServiceOps products: their source code, the documentation (41 modules, ~8,500 chunks) and his Functional Knowledge
+    Map (FKM), a method he invented where an AI goes through the whole product down to the last button, tries the
+    combinations and writes down how everything works. Dense retrieval + PostgreSQL full-text search, auth, per-user
+    credentials, memory, a four-server MCP tool layer, and users could connect it to their own Claude subscription.
+    Colleagues moved off their own AI tools to use it; product and module owners learned from its map.
     ~500 tests, eight daily users. Cut workflow configuration from 30 min–2 h to about 5 minutes. A three-week proof of
     concept earned approval.
   - Sole adversarial tester (red team) on a shipping LLM feature for about a month: prompt injection, jailbreaks, scope

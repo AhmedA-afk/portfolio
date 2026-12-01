@@ -34,7 +34,7 @@ export const stops: Stop[] = [
     id: "diploma",
     year: 2019,
     when: "2019 — 2022",
-    where: "Gujarat",
+    where: "Morbi",
     lane: "learn",
     tag: "Learn",
     title: "Diploma in Information Technology",
@@ -160,7 +160,7 @@ export const stops: Stop[] = [
     tag: "Ship",
     title: "Associate AI/ML engineer",
     org: "Motadata",
-    line: "A multi-user AI assistant with a four-server MCP tool layer, the red team on a shipping LLM feature, and an AI programme for about 200 people.",
+    line: "KBCC, a command center for the whole product’s knowledge; the red team on a shipping LLM feature; and an AI programme for about 200 people.",
     facts: [
       ["41", "ITSM modules"],
       ["~500", "tests"],
@@ -169,12 +169,13 @@ export const stops: Stop[] = [
     logos: ["motadata"],
     detail: {
       points: [
-        "Shipped an internal multi-user AI assistant over 41 ITSM modules and about 8,500 knowledge chunks: dense retrieval plus PostgreSQL full-text search, authentication, per-user credentials, memory and a four-server MCP tool layer. About 500 tests, eight daily users.",
+        "Shipped KBCC, the Knowledge Base Command Center: the ITSM and ServiceOps source code, the documentation and my Functional Knowledge Map (an AI goes through the whole product down to the last button and writes down how it all works), with retrieval, agent tools on a four-server MCP layer, and a way in from people’s own Claude subscription. About 500 tests, eight daily users.",
         "A three-week proof of concept earned approval; workflow configuration went from 30 minutes to 2 hours down to about 5 minutes, and it replaced the product's own assistant for several users.",
         "Sole adversarial tester on a shipping LLM feature for about a month: prompt injection, jailbreaks, scope escape, client-side exploits. Failures in roughly 25 of 40 use cases, each reproducible.",
         "Designed an AI enablement programme for about 200 people across 9+ departments: prompting, agents, memory and n8n automation.",
         "Also: a hardware and BOQ sizing tool (two days of estimation down to two hours) and a WhatsApp support-ticket automation on Meta's APIs and n8n, serving hundreds of customers a day, with self-healing token refresh.",
       ],
+      links: [{ href: "#work", label: "The work, in detail" }],
     },
   },
   {
@@ -202,7 +203,7 @@ export const stops: Stop[] = [
       ],
       links: [
         { href: "https://www.reticulos.com", label: "reticulos.com" },
-        { href: "#flagship", label: "How the AI works" },
+        { href: "#flagship", label: "How it works" },
       ],
     },
   },

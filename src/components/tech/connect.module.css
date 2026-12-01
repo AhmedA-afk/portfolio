@@ -1,7 +1,7 @@
 /* Connect: a request composer (a code editor with a hold-to-send button), the other endpoints, and the end. */
 
 .section {
-  padding: 18vh var(--pad) 0;
+  padding: var(--gap-section) var(--pad) 0;
 }
 
 .head {
@@ -9,7 +9,7 @@
   isolation: isolate;
   display: grid;
   gap: 18px;
-  margin-bottom: 8vh;
+  margin-bottom: var(--gap-head);
 }
 
 .title {

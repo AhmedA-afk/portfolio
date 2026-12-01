@@ -162,9 +162,9 @@ export function Connect({
     <section id="connect" className={c.section} aria-labelledby="connect-title">
       <div className={c.head}>
         <OutlineWord text="Connect" />
-        <TitleBlock sheet={5} title="Connect" />
+        <TitleBlock sheet={6} title="Connect" />
         <p className={t.label} data-reveal>
-          <span>05</span> <Decode text="Connect" />
+          <span>06</span> <Decode text="Connect" />
         </p>
         <h2 id="connect-title" className={c.title}>
           <span className={c.mask} data-reveal="line">

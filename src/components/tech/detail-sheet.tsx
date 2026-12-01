@@ -131,7 +131,7 @@ export function DetailSheet({
           </p>
         )}
         <footer className={d.block} aria-hidden="true">
-          <span>Sheet 01 / 05</span>
+          <span>Sheet 01 / 06</span>
           <span>{stop.tag}</span>
           <span>A. R. Ansari</span>
         </footer>

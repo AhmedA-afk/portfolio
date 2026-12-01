@@ -67,26 +67,63 @@
   z-index: 1;
   right: clamp(20px, 4vw, 64px);
   top: clamp(24px, 6vh, 64px);
-  display: grid;
-  grid-template-columns: 92px minmax(0, 1fr);
-  grid-template-rows: 1fr auto;
-  width: min(400px, calc(100% - 40px));
-  overflow: hidden;
-  background: #120d22;
-  color: #f2eeff;
+  --side: #a98cff;
+  --side-dark: #4b33c9;
+}
+
+/* the card is the top of a block: its sides are the chamfered outline swept down and right by the depth, so it
+   stands up off the page like a key; on hover it rises */
+.other {
+  --cut: 20px;
+  --depth: 8px;
+  --lift: 0px;
+  isolation: isolate;
+  display: block;
+  width: min(400px, calc(100% - 48px));
   text-decoration: none;
-  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
-  box-shadow: inset 0 0 0 1.5px rgba(169, 140, 255, 0.55);
-  transition: transform 0.4s var(--ease-out, ease);
+  transition: transform 0.35s var(--ease-out, ease);
+}
+
+.other::before {
+  --d: calc(var(--depth) + var(--lift));
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: 0;
+  width: calc(100% + var(--d));
+  height: calc(100% + var(--d));
+  background: linear-gradient(135deg, var(--side) 55%, var(--side-dark));
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--d) - var(--cut)) 0,
+    100% calc(var(--cut) + var(--d)),
+    100% 100%,
+    calc(var(--cut) + var(--d)) 100%,
+    0 calc(100% - var(--d) - var(--cut))
+  );
+  transition: width 0.35s var(--ease-out, ease), height 0.35s var(--ease-out, ease), clip-path 0.35s var(--ease-out, ease);
 }
 
 .other:hover {
-  transform: translateY(-4px);
+  --lift: 4px;
+  transform: translate(-4px, -4px);
+}
+
+.otherFace {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  overflow: hidden;
+  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+  background: #120d22;
+  color: #f2eeff;
+  box-shadow: inset 0 0 0 1.5px rgba(169, 140, 255, 0.55);
 }
 
 .otherPic {
   grid-row: 1 / 3;
-  background: url("/media/sides/zenith-fill.webp") 30% 30% / cover;
+  background: url("/media/sides/zenith-standing-fill.webp") 50% 0% / cover;
 }
 
 .otherBody {
@@ -187,9 +224,13 @@
   .other {
     top: auto;
     left: 12px;
-    right: 12px;
-    bottom: 12px;
+    right: 20px;
+    bottom: 20px;
     width: auto;
+    --depth: 6px;
+  }
+
+  .otherFace {
     grid-template-columns: 76px minmax(0, 1fr);
   }
 

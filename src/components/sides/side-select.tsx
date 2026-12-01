@@ -212,7 +212,13 @@ export function SideSelect() {
           ? `entering ${sides[chosen].side.toLowerCase()}`
           : focusSide
             ? `› ${sides[focusSide].side.toLowerCase()}`
-            : "two sides of me · pick one to enter"}
+            : (
+              <>
+                <span className={s.tabWay}>← portfolio &amp; résumé</span>
+                <span className={s.tabSep} aria-hidden="true" />
+                <span className={s.tabWay}>creative side →</span>
+              </>
+            )}
       </p>
 
       {(["ahmed", "zenith"] as SideId[]).map((id) => (
@@ -227,18 +233,28 @@ export function SideSelect() {
           }}
           onActivate={() => !chosen && open(id)}
           onChoose={() => choose(id)}
+          onOther={() => !chosen && open(id === "ahmed" ? "zenith" : "ahmed")}
           live={intro !== "hold"}
         />
       ))}
 
       {/* The divider: a hairline with a crosshair handle, after KPR's before/after split. */}
       <div className={s.seamLine} aria-hidden="true" />
-      <div className={s.seam} aria-hidden="true">
-        <span className={s.seamA}>A</span>
-        <svg viewBox="0 0 40 40" className={s.seamStar}>
-          <path d={STAR} />
-        </svg>
-        <span className={s.seamZ}>Z</span>
+      <div className={s.seam}>
+        <span className={s.seamA} aria-hidden="true">A</span>
+        {/* the star is the way back to the even split */}
+        <button
+          type="button"
+          className={s.seamBtn}
+          aria-label="Show both sides evenly"
+          onClick={() => !chosen && open(null)}
+          disabled={!!chosen}
+        >
+          <svg viewBox="0 0 40 40" className={s.seamStar} aria-hidden="true">
+            <path d={STAR} />
+          </svg>
+        </button>
+        <span className={s.seamZ} aria-hidden="true">Z</span>
       </div>
 
       {/* Rest here: the light along the bottom edge. A thin strip there is the resting place; the glow and
@@ -280,6 +296,7 @@ function Panel({
   onHover,
   onActivate,
   onChoose,
+  onOther,
   live,
 }: {
   id: SideId;
@@ -288,6 +305,7 @@ function Panel({
   onHover: (pointerType: string) => void;
   onActivate: () => void;
   onChoose: () => void;
+  onOther: () => void;
   live: boolean;
 }) {
   const d = sides[id];
@@ -319,7 +337,7 @@ function Panel({
   const cta = (
     <HoldButton
       label={d.cta}
-      micro="Press and hold to enter"
+      micro="Press and hold to open"
       tone={isTech ? "tech" : "art"}
       disabled={chosen}
       onComplete={onChoose}
@@ -362,7 +380,7 @@ function Panel({
               alt={d.image.alt}
               width={d.image.width}
               height={d.image.height}
-              sizes="(max-width: 760px) 40vw, 32vw"
+              sizes="(max-width: 1100px) 40vw, 32vw"
               priority
             />
           </div>
@@ -376,7 +394,7 @@ function Panel({
               alt={d.image.alt}
               width={d.image.width}
               height={d.image.height}
-              sizes="(max-width: 760px) 100vw, 80vw"
+              sizes="(max-width: 1100px) 100vw, 80vw"
               priority
             />
           </div>
@@ -422,7 +440,7 @@ function Panel({
             <p className={s.audience}>
               {d.audience}{" "}
               <span className={s.audienceCta}>
-                <span className={s.audienceGo}>Start here</span>
+                <span className={s.audienceGo}>{d.go}</span>
                 <svg className={s.audienceArrow} viewBox="0 0 24 12" aria-hidden="true">
                   <path d="M0 6 H21 M16 1 L22 6 L16 11" />
                 </svg>
@@ -490,6 +508,15 @@ function Panel({
                 </>
               ) : (
                 <>
+                  {/* if a recruiter lands here, the way to the portfolio is right there */}
+                  <button type="button" className={s.crossHint} onClick={onOther}>
+                    <svg className={s.crossArrow} viewBox="0 0 24 12" aria-hidden="true">
+                      <path d="M24 6 H3 M8 1 L2 6 L8 11" />
+                    </svg>
+                    <span>
+                      Here to hire? <b>My work portfolio is on the technical side</b>
+                    </span>
+                  </button>
                   <div className={`${s.paper} ${s.paperLarge}`}>
                     <p className={s.why}>{d.why}</p>
                     <p className={s.contentsLabel}>Contents</p>
